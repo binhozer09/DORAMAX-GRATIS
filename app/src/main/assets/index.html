@@ -508,7 +508,6 @@ function appendCatalogGridBatch(){
 }
 function renderCatalog(){
  if(!catalogGrid)return;
- const fallback=[...feed.querySelectorAll('.video')].map(card=>({id:videoId(card.querySelector('iframe')),title:card.querySelector('.title')?.textContent?.trim()||'Vídeo'})).filter(item=>item.id);
  // Usa a ordem normal do catálogo remoto; nenhum vídeo fica preso ao topo.
  const source=remoteCatalogVideos;
  const seen=new Set();
