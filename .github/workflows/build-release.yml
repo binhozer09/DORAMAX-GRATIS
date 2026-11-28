@@ -10,7 +10,6 @@ on:
       - 'settings.gradle*'
       - 'gradle.properties'
       - 'gradlew'
-      - '.github/workflows/build-release.yml'
   workflow_dispatch:
 
 concurrency:
@@ -31,6 +30,44 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Detect and reserve next app version
+        id: app_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, pathlib
+          path = pathlib.Path("app/build.gradle.kts")
+          source = path.read_text()
+          code_match = re.search(r'versionCode\s*=\s*(\d+)', source)
+          name_match = re.search(r'versionName\s*=\s*"([^"]+)"', source)
+          if not code_match or not name_match:
+              raise SystemExit("Não foi possível identificar versionCode/versionName em app/build.gradle.kts")
+          current_code = int(code_match.group(1))
+          current_name = name_match.group(1)
+          parts = current_name.split(".")
+          if not all(p.isdigit() for p in parts):
+              raise SystemExit(f"Formato de versão não suportado: {current_name}")
+          parts[-1] = str(int(parts[-1]) + 1)
+          next_name = ".".join(parts)
+          next_code = current_code + 1
+          updated = source[:code_match.start(1)] + str(next_code) + source[code_match.end(1):]
+          updated = updated[:name_match.start(1)] + next_name + updated[name_match.end(1):]
+          path.write_text(updated)
+          print(f"Versão atual identificada: {current_name} (código {current_code})")
+          print(f"Versão desta compilação: {next_name} (código {next_code})")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"current_name={current_name}\n")
+              out.write(f"current_code={current_code}\n")
+              out.write(f"version_name={next_name}\n")
+              out.write(f"version_code={next_code}\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/build.gradle.kts
+          git commit -m "Reserve next DORAMAX release version"
+          git push origin "HEAD:\${GITHUB_REF_NAME}"
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -85,8 +122,8 @@ jobs:
           test -n "$AAPT" || { echo "Android aapt tool not found"; exit 1; }
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "name='com.meuplayer.app'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='148'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='6.11'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='${{ steps.app_version.outputs.version_code }}'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='${{ steps.app_version.outputs.version_name }}'"
           mkdir -p release
           cp "$APK" release/DORAMAX-GRATIS.apk
 
@@ -96,25 +133,27 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import hashlib, json, pathlib
+          import hashlib, json, pathlib, os
           apk = pathlib.Path("release/DORAMAX-GRATIS.apk")
           data = {
               "enabled": True,
-              "versionCode": 148,
-              "versionName": "6.11",
+              "versionCode": int(os.environ["APP_VERSION_CODE"]),
+              "versionName": os.environ["APP_VERSION_NAME"],
               "apkFile": "DORAMAX-GRATIS.apk",
               "apkSha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
               "apkSizeBytes": apk.stat().st_size,
           }
           pathlib.Path("release/update.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10))
           PY
-          echo "tag=doramax-v6.11" >> "$GITHUB_OUTPUT"
+          echo "tag=doramax-v${{ steps.app_version.outputs.version_name }}" >> "$GITHUB_OUTPUT"
+          echo "APP_VERSION_CODE=${{ steps.app_version.outputs.version_code }}" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=${{ steps.app_version.outputs.version_name }}" >> "$GITHUB_ENV"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.manifest.outputs.tag }}
-          name: DORAMAX-GRATIS 6.11
+          name: DORAMAX-GRATIS ${{ steps.app_version.outputs.version_name }}
           target_commitish: main
           generate_release_notes: true
           files: |
