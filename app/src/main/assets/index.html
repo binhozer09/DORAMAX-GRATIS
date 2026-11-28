@@ -451,11 +451,17 @@ function applyPendingResume(frame,player){
  const id=videoId(frame),target=pendingSeek.get(id);
  if(!id||!Number.isFinite(target)||target<=0)return false;
  try{
+  // O seek só é confiável depois que o YouTube realmente iniciou a reprodução.
+  // Aplicar antes de PLAYING pode ser perdido e o vídeo começa do zero.
+  if(typeof player.getPlayerState==='function'&&player.getPlayerState()!==YT.PlayerState.PLAYING)return false;
+  const duration=player.getDuration();
+  if(!(duration>0))return false;
+  const safeTarget=Math.min(target,Math.max(0,duration-1));
   const current=player.getCurrentTime();
-  if(Number.isFinite(current)&&Math.abs(current-target)<=2.5){pendingSeek.delete(id);pendingSeekLastAttempt.delete(id);return true;}
+  if(Number.isFinite(current)&&Math.abs(current-safeTarget)<=2.5){pendingSeek.delete(id);pendingSeekLastAttempt.delete(id);return true;}
   const now=Date.now(),last=pendingSeekLastAttempt.get(id)||0;
-  if(now-last>=1200&&typeof player.seekTo==='function'){
-   pendingSeekLastAttempt.set(id,now);player.seekTo(target,true);
+  if(now-last>=700&&typeof player.seekTo==='function'){
+   pendingSeekLastAttempt.set(id,now);player.seekTo(safeTarget,true);
   }
  }catch(_){}
  return false;
@@ -650,7 +656,11 @@ function playCatalogVideo(id){
   activateFrame(frame);
   ensurePlayer(frame);
   const player=players.get(frame);
-  if(saved&&player)applyPendingResume(frame,player);
+  if(saved&&player){
+   // Retoma primeiro a reprodução; o evento PLAYING aplica o seek salvo.
+   try{player.playVideo();}catch(_){}
+   applyPendingResume(frame,player);
+  }
  });
 }
 if(backCatalogBtn)backCatalogBtn.addEventListener('click',returnToCatalog);
@@ -1187,7 +1197,12 @@ function resumeVideo(item){
  activateFrame(frame);
  ensurePlayer(frame);
  const player=players.get(frame);
- if(player)applyPendingResume(frame,player);
+ if(player){
+  // Se o player já existe (iframe reutilizado), precisa iniciar novamente.
+  // O seek será aplicado quando o estado mudar para PLAYING.
+  try{player.playVideo();}catch(_){}
+  applyPendingResume(frame,player);
+ }
 }
 window.doramaxPlayUnlockedCard=function(card){
  if(!card)return;
