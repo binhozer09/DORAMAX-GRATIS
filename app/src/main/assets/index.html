@@ -647,14 +647,16 @@ function playCatalogVideo(id){
  }
  openPlayerMode();
  showPlayerControls(target);
+ const frame=target.querySelector('iframe');
+ const saved=history.find(item=>item.id===id);
+ if(saved&&Number(saved.seconds)>0)pendingSeek.set(id,Number(saved.seconds));
+ // Inicia a preparação do iframe/player no próprio toque, sem esperar o próximo frame visual.
+ activeFrame=frame;
+ doramaxWatchStartTimeout(frame);
+ activateFrame(frame);
+ ensurePlayer(frame);
  requestAnimationFrame(()=>{
   target.scrollIntoView({behavior:'auto',block:'start'});
-  const frame=target.querySelector('iframe');
-  const saved=history.find(item=>item.id===id);
-  if(saved&&Number(saved.seconds)>0)pendingSeek.set(id,Number(saved.seconds));
-  activeFrame=frame;
-  activateFrame(frame);
-  ensurePlayer(frame);
   const player=players.get(frame);
   if(saved&&player){
    // Retoma primeiro a reprodução; o evento PLAYING aplica o seek salvo.
@@ -1297,10 +1299,14 @@ const observer=new IntersectionObserver(entries=>{
    activeFrame=frame;
    doramaxWatchStartTimeout(frame);
    const activeIndex=frames.indexOf(frame);
-   // Mantém apenas o player atual e um único próximo, conforme o sentido da rolagem.
+   // Mantém o player atual e prepara até dois próximos na direção da rolagem.
+   // O limite de três iframes evita recriações frequentes sem carregar o catálogo inteiro.
    const nextIndex=activeIndex+scrollDirection;
    const keepFrames=new Set([frame]);
-   if(nextIndex>=0&&nextIndex<frames.length)keepFrames.add(frames[nextIndex]);
+   for(let ahead=1;ahead<=2;ahead++){
+    const warmIndex=activeIndex+(scrollDirection*ahead);
+    if(warmIndex>=0&&warmIndex<frames.length)keepFrames.add(frames[warmIndex]);
+   }
    keepFrames.forEach(readyFrame=>activateFrame(readyFrame));
    [...preparedFrames].forEach(readyFrame=>{
     if(!keepFrames.has(readyFrame)){
