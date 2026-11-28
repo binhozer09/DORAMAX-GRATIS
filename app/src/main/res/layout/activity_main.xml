@@ -23,7 +23,7 @@
             android:visibility="visible"
             android:foregroundGravity="center"
             android:gravity="center"
-            android:background="#090B10" />
+            android:background="@android:color/transparent" />
 
     </LinearLayout>
 
@@ -35,7 +35,7 @@
         android:layout_gravity="top|center_horizontal"
         android:visibility="gone"
         android:gravity="center"
-        android:background="#000000"
+        android:background="@android:color/transparent"
         android:elevation="20dp" />
 
 </FrameLayout>
