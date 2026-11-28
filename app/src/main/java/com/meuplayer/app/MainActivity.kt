@@ -182,26 +182,6 @@ class MainActivity : AppCompatActivity() {
         fun getVersionName(): String = BuildConfig.VERSION_NAME
 
         @JavascriptInterface
-        fun openPaymentCheckout(address: String) {
-            val uri = runCatching { Uri.parse(address) }.getOrNull()
-            val host = uri?.host.orEmpty().lowercase()
-            if (uri == null || uri.scheme != "https" || !(host == "asaas.com" || host.endsWith(".asaas.com"))) {
-                runOnUiThread {
-                    Toast.makeText(this@MainActivity, "Endereço de checkout inválido.", Toast.LENGTH_LONG).show()
-                }
-                return
-            }
-            runOnUiThread {
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
-                } catch (error: Exception) {
-                    Log.e(TAG, "Não foi possível abrir o checkout Asaas", error)
-                    Toast.makeText(this@MainActivity, "Não foi possível abrir o checkout. Use o Pix copia e cola.", Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-
-        @JavascriptInterface
         fun checkForUpdates() {
             checkLatestGitHubRelease()
         }
