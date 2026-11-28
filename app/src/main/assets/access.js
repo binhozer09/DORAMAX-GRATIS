@@ -7,7 +7,7 @@
   if (window.__doramaxAccessLoaded) return;
   window.__doramaxAccessLoaded = true;
   window.__doramaxAccessSource = "local";
-  window.__doramaxAccessVersion = "2026.11.24-asaas-hosted-checkout-v5.66";
+  window.__doramaxAccessVersion = "2026.11.28-rewarded-session-v1";
 
   const SUPABASE_URL = "https://qbwsaahlkovrejwliefv.supabase.co";
   const SUPABASE_KEY = "sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK";
@@ -653,7 +653,6 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && session) {
       loadAccess();
-      checkSupportUnread();
     }
   });
 })();
