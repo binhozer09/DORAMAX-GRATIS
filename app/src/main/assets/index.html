@@ -30,9 +30,6 @@ body.player-open .topbar,body.player-open .donate,body.player-open .video .info,
  .brand{font-size:19px;font-weight:900;letter-spacing:.4px;white-space:nowrap}
     .brand-name{display:inline-block;color:inherit}
     .brand-name b{color:var(--accent)}
-    .brand-flame{display:inline-block;margin-left:2px;font-size:17px;vertical-align:1px;filter:drop-shadow(0 0 5px #ff5a1d);transform-origin:50% 90%;animation:flameDance .55s ease-in-out infinite alternate}
-    @keyframes flameDance{from{transform:rotate(-9deg) scale(.94)}to{transform:rotate(9deg) scale(1.12)}}
-    @media(prefers-reduced-motion:reduce){.brand-flame{animation:none}}
 .top-label{font-size:12px;font-weight:700;background:#0008;padding:7px 11px;border-radius:20px}.top-actions{display:flex;align-items:center;gap:8px;pointer-events:auto}.admin-entry{border:1px solid #ffffff66;border-radius:18px;padding:7px 8px;background:#0009;color:#fff;font-size:10px;font-weight:800;letter-spacing:.2px}.top-actions{gap:5px}
 .donate{position:fixed;z-index:22;top:calc(42px + var(--safe-top));left:14px;right:auto;bottom:auto;width:auto;height:auto;padding:6px 9px;border-radius:14px;background:#071b12;color:#baffd7;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.3px;box-shadow:0 0 5px #16f58b88,0 0 12px #16f58b66,inset 0 0 5px #16f58b44;border:1px solid #48ff9b;pointer-events:auto;-webkit-tap-highlight-color:transparent;animation:donateNeon 2.2s ease-in-out infinite}
     @keyframes donateNeon{0%,100%{opacity:1;text-shadow:0 0 4px #8dffc0,0 0 8px #16f58b;box-shadow:0 0 5px #16f58b88,0 0 12px #16f58b66,inset 0 0 5px #16f58b44}50%{opacity:.62;text-shadow:0 0 2px #8dffc088;box-shadow:0 0 2px #16f58b44,0 0 5px #16f58b33,inset 0 0 2px #16f58b22}}
@@ -87,7 +84,7 @@ body.player-open.player-controls-visible #customSeekBar{display:block;pointer-ev
 
 
 
-<div class="topbar"><div style="display:flex;align-items:center;gap:9px"><div class="brand"><span class="brand-name">DORA<b>MAX</b> GRÁTIS</span><span class="brand-flame" aria-hidden="true">🔥</span></div></div><div class="top-actions"><button class="admin-entry" id="continueBtn" type="button">CONTINUAR ASSISTINDO</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
+<div class="topbar"><div style="display:flex;align-items:center;gap:9px"><div class="brand"><span class="brand-name">DORA<b>MAX</b> GRÁTIS</span></div></div><div class="top-actions"><button class="admin-entry" id="continueBtn" type="button">CONTINUAR ASSISTINDO</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
 <button class="back-catalog" id="backCatalogBtn" type="button">‹ VOLTAR AO CATÁLOGO</button>
 <div id="customSeekBar" role="slider" aria-label="Progresso do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="seek-time-row"><span id="seekCurrentTime">00:00</span><span id="seekTotalTime">00:00</span></div><div class="seek-track"><div class="seek-fill"></div><div class="seek-thumb"></div></div></div>
 
@@ -476,32 +473,9 @@ const backCatalogBtn=document.getElementById('backCatalogBtn');
 function catalogPosterUrl(id,quality='maxresdefault'){
  return 'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+quality+'.jpg';
 }
-const POSTER_CACHE_DB='doramax_poster_cache_v1',POSTER_CACHE_STORE='posters';
-let posterCacheDbPromise=null;
-function openPosterCacheDb(){
- if(!('indexedDB' in window))return Promise.resolve(null);
- if(!posterCacheDbPromise)posterCacheDbPromise=new Promise(resolve=>{
-  try{const request=indexedDB.open(POSTER_CACHE_DB,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(POSTER_CACHE_STORE))db.createObjectStore(POSTER_CACHE_STORE);};request.onsuccess=()=>resolve(request.result);request.onerror=()=>resolve(null);}
-  catch(_){resolve(null);}
- });
- return posterCacheDbPromise;
-}
-async function writeCachedPoster(key,blob){
- const db=await openPosterCacheDb();if(!db||!(blob instanceof Blob))return;
- await new Promise(resolve=>{try{const tx=db.transaction(POSTER_CACHE_STORE,'readwrite');tx.objectStore(POSTER_CACHE_STORE).put(blob,key);tx.oncomplete=tx.onerror=tx.onabort=()=>resolve();}catch(_){resolve();}});
-}
 function loadCatalogPoster(img,id,quality='maxresdefault'){
  const key=id+':'+quality,url=catalogPosterUrl(id,quality);
- // Mostra a capa diretamente, sem esperar pelo cache local ou pela rede.
  if(img.dataset.posterKey!==key){img.dataset.posterKey=key;img.src=url;}
- // Salva uma cópia local em segundo plano para as próximas aberturas.
- if(!img.dataset.posterFetchStarted){
-  img.dataset.posterFetchStarted='1';
-  fetch(url,{mode:'cors',credentials:'omit'}).then(response=>{
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   return response.blob();
-  }).then(blob=>{if(blob.size)writeCachedPoster(key,blob);}).catch(()=>{});
- }
 }
 let catalogRenderItems=[];
 let catalogDisplayItems=[];
