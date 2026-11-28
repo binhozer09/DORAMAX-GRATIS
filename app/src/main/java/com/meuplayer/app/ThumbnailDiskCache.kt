@@ -10,82 +10,87 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 
 /**
- * Cache persistente e limitado para miniaturas do catálogo.
- * Fica em cacheDir (dados descartáveis), separado de histórico, preferências e catálogo.
+ * Cache persistente único para capas do catálogo.
+ * Cache hit: responde diretamente do disco.
+ * Cache miss: deixa o WebView carregar normalmente e aquece o cache em segundo plano,
+ * sem bloquear a requisição do WebView por vários segundos.
  */
 internal class ThumbnailDiskCache(context: Context) {
     private val directory = File(context.cacheDir, "doramax-thumbnail-cache").apply {
         if (!exists()) mkdirs()
     }
+    private val downloadsInFlight = ConcurrentHashMap.newKeySet<String>()
+    private val downloadExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "DORAMAX-thumbnail-cache").apply { isDaemon = true }
+    }
 
     fun intercept(uri: Uri): WebResourceResponse? {
-        val host = uri.host?.lowercase() ?: return null
-        val path = uri.path.orEmpty()
-        val extension = path.substringAfterLast('.', "").lowercase()
-        if (uri.scheme != "https" || host != IMAGE_HOST ||
-            !path.startsWith("/vi/") ||
-            extension !in SUPPORTED_EXTENSIONS
-        ) return null
-
+        val extension = supportedExtension(uri) ?: return null
         val cacheFile = File(directory, "${sha256(uri.toString())}.$extension")
         if (cacheFile.isFile && cacheFile.length() > 0L) {
             cacheFile.setLastModified(System.currentTimeMillis())
             return response(cacheFile, mimeType(extension))
         }
+        warmCache(uri, cacheFile)
+        return null
+    }
 
-        val temporaryFile = File(
-            directory,
-            "${cacheFile.name}.${Thread.currentThread().id}.${System.nanoTime()}.tmp"
-        )
-        var connection: HttpURLConnection? = null
-        try {
-            connection = (URL(uri.toString()).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 8_000
-                readTimeout = 12_000
-                instanceFollowRedirects = true
-                setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
-                setRequestProperty("User-Agent", "DORAMAX-GRATIS-Android")
-            }
+    private fun supportedExtension(uri: Uri): String? {
+        val host = uri.host?.lowercase() ?: return null
+        val path = uri.path.orEmpty()
+        val extension = path.substringAfterLast('.', "").lowercase()
+        return extension.takeIf {
+            uri.scheme == "https" && host == IMAGE_HOST &&
+                path.startsWith("/vi/") && it in SUPPORTED_EXTENSIONS
+        }
+    }
 
-            if (connection.responseCode !in 200..299) return null
-            val contentType = connection.contentType
-                ?.substringBefore(';')
-                ?.trim()
-                ?.lowercase()
-                ?: return null
-            if (!contentType.startsWith("image/")) return null
-            if (connection.contentLengthLong > MAX_IMAGE_BYTES) return null
-
-            var totalBytes = 0L
-            connection.inputStream.use { input ->
-                FileOutputStream(temporaryFile).use { output ->
-                    val buffer = ByteArray(16 * 1024)
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        totalBytes += count
-                        if (totalBytes > MAX_IMAGE_BYTES) {
-                            throw IllegalStateException("Miniatura excede o limite permitido")
+    private fun warmCache(uri: Uri, cacheFile: File) {
+        val key = cacheFile.name
+        if (!downloadsInFlight.add(key)) return
+        downloadExecutor.execute {
+            val temporaryFile = File(directory, "${cacheFile.name}.${Thread.currentThread().id}.${System.nanoTime()}.tmp")
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL(uri.toString()).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 8_000
+                    readTimeout = 12_000
+                    instanceFollowRedirects = true
+                    setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+                    setRequestProperty("User-Agent", "DORAMAX-GRATIS-Android")
+                }
+                if (connection.responseCode !in 200..299) return@execute
+                val contentType = connection.contentType?.substringBefore(';')?.trim()?.lowercase() ?: return@execute
+                if (!contentType.startsWith("image/") || connection.contentLengthLong > MAX_IMAGE_BYTES) return@execute
+                var totalBytes = 0L
+                connection.inputStream.use { input ->
+                    FileOutputStream(temporaryFile).use { output ->
+                        val buffer = ByteArray(16 * 1024)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            totalBytes += count
+                            if (totalBytes > MAX_IMAGE_BYTES) throw IllegalStateException("Miniatura excede o limite permitido")
+                            output.write(buffer, 0, count)
                         }
-                        output.write(buffer, 0, count)
                     }
                 }
+                if (totalBytes > 0L && !cacheFile.isFile && temporaryFile.renameTo(cacheFile)) {
+                    cacheFile.setLastModified(System.currentTimeMillis())
+                    trimToLimit()
+                }
+            } catch (error: Exception) {
+                Log.d(TAG, "Falha ao aquecer cache; WebView fará o carregamento normal", error)
+            } finally {
+                temporaryFile.delete()
+                connection?.disconnect()
+                downloadsInFlight.remove(key)
             }
-
-            if (totalBytes <= 0L) return null
-            if (!temporaryFile.renameTo(cacheFile) && !cacheFile.isFile) return null
-            cacheFile.setLastModified(System.currentTimeMillis())
-            trimToLimit()
-            return response(cacheFile, contentType)
-        } catch (error: Exception) {
-            Log.d(TAG, "Não foi possível armazenar miniatura; WebView fará a solicitação normal", error)
-            return null
-        } finally {
-            temporaryFile.delete()
-            connection?.disconnect()
         }
     }
 
@@ -96,12 +101,9 @@ internal class ThumbnailDiskCache(context: Context) {
 
     private fun trimToLimit() {
         synchronized(trimLock) {
-            val files = directory.listFiles()
-                ?.filter { it.isFile && !it.name.endsWith(".tmp") }
-                ?: return
+            val files = directory.listFiles()?.filter { it.isFile && !it.name.endsWith(".tmp") } ?: return
             var totalBytes = files.sumOf { it.length() }
             if (totalBytes <= MAX_CACHE_BYTES) return
-
             for (file in files.sortedBy { it.lastModified() }) {
                 if (totalBytes <= MAX_CACHE_BYTES) break
                 val size = file.length()
