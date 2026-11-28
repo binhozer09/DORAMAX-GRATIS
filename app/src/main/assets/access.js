@@ -43,15 +43,36 @@
     }
   };
   const installTestBannerCleanup = () => {
-    removeTestBanner(document);
     if (!document.documentElement || window.__doramaxBannerCleanup) return;
+
+    // A varredura completa acontece somente na instalação. Depois disso,
+    // o observador examina apenas os nós que realmente receberam conteúdo.
+    removeTestBanner(document);
     window.__doramaxBannerCleanup = new MutationObserver((records) => {
-      removeTestBanner(document.body || document.documentElement);
+      const candidates = new Set();
       for (const record of records) {
-        for (const node of record.addedNodes) {
-          if (node.nodeType === 1) removeTestBanner(node);
-          else if (node.parentElement) removeTestBanner(node.parentElement);
+        if (record.type === "characterData") {
+          if (record.target.parentElement) candidates.add(record.target.parentElement);
         }
+        for (const node of record.addedNodes) {
+          if (node.nodeType === 1) candidates.add(node);
+          else if (node.parentElement) candidates.add(node.parentElement);
+        }
+      }
+
+      // Evita examinar duas vezes uma mesma subárvore quando o navegador
+      // reporta alterações tanto no contêiner quanto em seus descendentes.
+      for (const candidate of candidates) {
+        let parent = candidate.parentElement;
+        let coveredByAncestor = false;
+        while (parent) {
+          if (candidates.has(parent)) {
+            coveredByAncestor = true;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+        if (!coveredByAncestor && candidate.isConnected) removeTestBanner(candidate);
       }
     });
     window.__doramaxBannerCleanup.observe(document.documentElement, {
