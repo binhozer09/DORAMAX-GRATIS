@@ -448,6 +448,21 @@ const continueBtn=document.getElementById('continueBtn');
 const closeHistory=document.getElementById('closeHistory');
 const players=new WeakMap();
 const pendingSeek=new Map();
+const pendingSeekLastAttempt=new Map();
+function applyPendingResume(frame,player){
+ if(!frame||!player)return false;
+ const id=videoId(frame),target=pendingSeek.get(id);
+ if(!id||!Number.isFinite(target)||target<=0)return false;
+ try{
+  const current=player.getCurrentTime();
+  if(Number.isFinite(current)&&Math.abs(current-target)<=2.5){pendingSeek.delete(id);pendingSeekLastAttempt.delete(id);return true;}
+  const now=Date.now(),last=pendingSeekLastAttempt.get(id)||0;
+  if(now-last>=1200&&typeof player.seekTo==='function'){
+   pendingSeekLastAttempt.set(id,now);player.seekTo(target,true);
+  }
+ }catch(_){}
+ return false;
+}
 let activeFrame=null;
 let progressTimer=null;
 let progressFrame=null;
@@ -630,7 +645,7 @@ function openPlayerMode(){
 }
 function returnToCatalog(){
  const current=activeFrame;
- if(current){try{const player=players.get(current);if(player&&player.getCurrentTime)upsertProgress(current.closest('.video'),player.getCurrentTime(),player.getDuration());}catch(_){}pauseFrame(current);}
+ if(current){try{const player=players.get(current);if(player&&player.getCurrentTime){upsertProgress(current.closest('.video'),player.getCurrentTime(),player.getDuration());saveHistory(true);}}catch(_){}pauseFrame(current);}
  activeFrame=null;
  if(progressTimer){clearInterval(progressTimer);progressTimer=null;progressFrame=null;}
  saveFeedPosition(true);
@@ -662,9 +677,7 @@ function playCatalogVideo(id){
   activateFrame(frame);
   ensurePlayer(frame);
   const player=players.get(frame);
-  if(saved&&player&&typeof player.seekTo==='function'){
-   try{player.seekTo(Number(saved.seconds),true);pendingSeek.delete(id);}catch(_){}
-  }
+  if(saved&&player)applyPendingResume(frame,player);
  });
 }
 if(backCatalogBtn)backCatalogBtn.addEventListener('click',returnToCatalog);
@@ -1101,7 +1114,7 @@ function ensurePlayer(frame){
      const id=videoId(frame),seek=pendingSeek.get(id);
      const saved=history.find(item=>item.id===id);
      const resumeAt=Number.isFinite(seek)?seek:(saved?Number(saved.seconds):NaN);
-     if(Number.isFinite(resumeAt)&&resumeAt>0){try{event.target.seekTo(resumeAt,true);}catch(_){};}
+     if(Number.isFinite(resumeAt)&&resumeAt>0){pendingSeek.set(id,resumeAt);applyPendingResume(frame,event.target);}
      const card=frame.closest('.video');
      const isActiveCard=!!card&&card===activeFrame?.closest('.video');
      doramaxLog('youtube_player_ready',{videoId:videoId(frame)||null,isActiveCard,iframeConnected:frame.isConnected,iframeSrc:frame.getAttribute('src')||'',...doramaxCurrentState()});
@@ -1143,7 +1156,7 @@ function ensurePlayer(frame){
      if(event.data===YT.PlayerState.PLAYING){
   const resumeId=videoId(frame),resumeSeconds=pendingSeek.get(resumeId);
   if(Number.isFinite(resumeSeconds)&&resumeSeconds>0){
-   try{event.target.seekTo(resumeSeconds,true);pendingSeek.delete(resumeId);}
+   try{applyPendingResume(frame,event.target);}
    catch(error){doramaxLog('resume_seek_retry',{videoId:resumeId,seconds:resumeSeconds,message:String(error)});}
   }
   doramaxClearPremiereNotice(frame);
@@ -1160,6 +1173,7 @@ function ensurePlayer(frame){
        try{
         if(event.target.getPlayerState()===YT.PlayerState.PLAYING){
          const current=event.target.getCurrentTime(),duration=event.target.getDuration();
+         applyPendingResume(frame,event.target);
          upsertProgress(frame.closest('.video'),current,duration);updateSeekBar(frame,current,duration);
         }
        }catch(_){}
@@ -1200,9 +1214,7 @@ function resumeVideo(item){
  activateFrame(frame);
  ensurePlayer(frame);
  const player=players.get(frame);
- if(player&&typeof player.seekTo==='function'){
-  try{player.seekTo(Math.max(0,Number(item.seconds)||0),true);pendingSeek.delete(item.id);}catch(_){}
- }
+ if(player)applyPendingResume(frame,player);
 }
 window.doramaxPlayUnlockedCard=function(card){
  if(!card)return;
