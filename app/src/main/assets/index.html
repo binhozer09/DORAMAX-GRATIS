@@ -412,7 +412,12 @@ function doramaxSendDiagnostic(event,frame,errorCode=null,details=null){
    visibility_state:typeof details.visibility_state==='string'?details.visibility_state.slice(0,20):'',
    timeout_ms:Number.isFinite(details.timeout_ms)?details.timeout_ms:null
   }:null;
-  fetch(DORAMAX_DIAGNOSTICS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video_id:id,video_title:title,event,error_code:errorCode,details:safeDetails})}).catch(()=>{});
+  const diagnosticHeaders={'Content-Type':'application/json'};
+  const diagnosticApiKey=window.doramaxGetDiagnosticApiKey?.();
+  const diagnosticToken=window.doramaxGetDiagnosticAuthToken?.();
+  if(diagnosticApiKey)diagnosticHeaders.apikey=diagnosticApiKey;
+  if(diagnosticToken)diagnosticHeaders.Authorization='Bearer '+diagnosticToken;
+  fetch(DORAMAX_DIAGNOSTICS_URL,{method:'POST',headers:diagnosticHeaders,body:JSON.stringify({video_id:id,video_title:title,event,error_code:errorCode,details:safeDetails})}).catch(()=>{});
  }catch(_){}
 }
 function doramaxCurrentState(){const card=activeFrame?.closest('.video')||null;const frame=card?.querySelector('iframe')||activeFrame;return{videoId:videoId(frame)||null,scrollTop:Math.round(feed.scrollTop),cardIndex:card?cards.indexOf(card):-1,iframeConnected:!!frame?.isConnected};}

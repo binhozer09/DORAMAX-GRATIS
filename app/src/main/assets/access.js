@@ -89,6 +89,10 @@
 
 
   let session = null;
+  // O token da sessão é exposto somente para autenticar o envio de diagnósticos.
+  // A chave publicável não é segredo e nunca expõe a chave administrativa.
+  window.doramaxGetDiagnosticAuthToken = () => session?.access_token || "";
+  window.doramaxGetDiagnosticApiKey = () => SUPABASE_KEY;
   let currentUser = null;
   let isAdmin = false;
   let unlocked = false;
