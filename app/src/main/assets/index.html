@@ -906,7 +906,7 @@ function renderHistory(){
   historyList.appendChild(card);
  });
 }
-function openHistory(){renderHistory();historyPanel.classList.add('open');historyPanel.setAttribute('aria-hidden','false');}
+function openHistory(){historyPanel.classList.add('open');historyPanel.setAttribute('aria-hidden','false');historyList.innerHTML='<div class="history-empty">Carregando seus vídeos...</div>';requestAnimationFrame(()=>requestAnimationFrame(renderHistory));}
 function hideHistory(){historyPanel.classList.remove('open');historyPanel.setAttribute('aria-hidden','true');}
 continueBtn.addEventListener('click',openHistory);
 closeHistory.addEventListener('click',hideHistory);
