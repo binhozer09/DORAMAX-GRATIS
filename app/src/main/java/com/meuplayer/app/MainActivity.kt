@@ -838,11 +838,13 @@ class MainActivity : AppCompatActivity() {
                         fun dp(value: Int) = (value * density).toInt()
 
                         val nativeAdView = NativeAdView(this@MainActivity).apply {
+                            setBackgroundColor(android.graphics.Color.TRANSPARENT)
                             layoutParams = FrameLayout.LayoutParams(dp(320), dp(50), android.view.Gravity.CENTER)
                             clipChildren = true
                             clipToPadding = true
                         }
                         val mediaView = MediaView(this@MainActivity).apply {
+                            setBackgroundColor(android.graphics.Color.TRANSPARENT)
                             layoutParams = FrameLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -1173,7 +1175,9 @@ class MainActivity : AppCompatActivity() {
         adContainer.removeAllViews()
         adContainer.visibility = if (isCatalogVisible) android.view.View.VISIBLE else android.view.View.GONE
 
-        val adView = AdView(this)
+        val adView = AdView(this).apply {
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        }
         bannerAdView = adView
         // Anúncio 1 com dimensões fixas: 340dp de largura por 50dp de altura.
         val bannerWidthDp = 340
