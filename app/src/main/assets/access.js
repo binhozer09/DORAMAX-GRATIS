@@ -117,7 +117,10 @@
     return data;
   }
 
-  function saveSession(value) {
+  let authStateVersion = 0;
+
+  function saveSession(value, options = {}) {
+    if (options.preserveCheckVersion !== true) authStateVersion += 1;
     session = value;
     if (value) {
       if (!value.expires_at && value.expires_in) {
@@ -155,11 +158,11 @@
       if (!refreshed || !refreshed.access_token || !refreshed.refresh_token) {
         throw new Error("O Supabase não retornou uma nova sessão válida.");
       }
-      saveSession(refreshed);
+      saveSession(refreshed, { preserveCheckVersion: true });
     } catch (error) {
       const message = String(error?.message || error || "");
       if (/invalid refresh token|refresh_token_not_found|refresh token not found/i.test(message)) {
-        saveSession(null);
+        saveSession(null, { preserveCheckVersion: true });
         updateGate();
         throw new Error("Sua sessão expirou. Entre novamente com seu e-mail e senha para acessar sua conta.");
       }
@@ -454,7 +457,8 @@
     }
   }
 
-  async function loadAccess() {
+  async function performAccessCheck(expectedVersion) {
+    if (expectedVersion !== authStateVersion) return false;
     if (!session || !session.access_token) {
       currentUser = null;
       isAdmin = false;
@@ -465,7 +469,10 @@
     }
     try {
       await refreshSessionIfNeeded();
-      currentUser = await api("/auth/v1/user", { method: "GET" }, session.access_token);
+      if (expectedVersion !== authStateVersion || !session || !session.access_token) return false;
+      const verifiedUser = await api("/auth/v1/user", { method: "GET" }, session.access_token);
+      if (expectedVersion !== authStateVersion || !session || !session.access_token) return false;
+      currentUser = verifiedUser;
       updateLoggedAs();
       const uid = currentUser.id;
 
@@ -477,6 +484,7 @@
       ]);
 
       const grantRows = grantResult.status === "fulfilled" ? grantResult.value : [];
+      if (expectedVersion !== authStateVersion || !session || !session.access_token) return false;
       const adminRows = adminResult.status === "fulfilled" ? adminResult.value : [];
       isAdmin = Array.isArray(adminRows) && adminRows.length > 0;
       const adminGrant = Array.isArray(grantRows) && grantRows.some(row => row && row.is_unlocked === true);
@@ -501,7 +509,9 @@
         setError("");
       }
     } catch (error) {
-      // Erro de autenticação/perfil não pode ser confundido com ausência de pagamento.
+      // Uma resposta atrasada de uma sessão anterior não pode sobrescrever o estado atual.
+      if (expectedVersion !== authStateVersion) return false;
+      // Erro de rede/perfil não apaga a sessão salva nem encerra o login.
       isAdmin = false;
       unlocked = false;
       updateLoggedAs();
@@ -511,6 +521,32 @@
       return false;
     }
     return true;
+  }
+
+  // Compartilha uma única verificação por sessão: o refresh token do Supabase
+  // é de uso único, então verificações simultâneas poderiam disputar sua renovação.
+  let accessCheckPromise = null;
+  let accessCheckVersion = -1;
+
+  async function loadAccess() {
+    const requestedVersion = authStateVersion;
+    if (accessCheckPromise) {
+      if (accessCheckVersion === requestedVersion) return accessCheckPromise;
+      try { await accessCheckPromise; } catch (_) {}
+      return loadAccess();
+    }
+
+    const pending = performAccessCheck(requestedVersion);
+    accessCheckPromise = pending;
+    accessCheckVersion = requestedVersion;
+    try {
+      return await pending;
+    } finally {
+      if (accessCheckPromise === pending) {
+        accessCheckPromise = null;
+        accessCheckVersion = -1;
+      }
+    }
   }
 
   async function submitAuth(event) {
