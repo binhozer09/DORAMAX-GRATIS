@@ -510,9 +510,9 @@ function renderCatalog(){
  if(!catalogGrid)return;
  const fallback=[...feed.querySelectorAll('.video')].map(card=>({id:videoId(card.querySelector('iframe')),title:card.querySelector('.title')?.textContent?.trim()||'Vídeo'})).filter(item=>item.id);
  // Usa a ordem normal do catálogo remoto; nenhum vídeo fica preso ao topo.
- const source=remoteCatalogVideos.length?remoteCatalogVideos:fallback;
+ const source=remoteCatalogVideos;
  const seen=new Set();
- catalogRenderItems=source.filter(item=>item.id&&!seen.has(item.id)&&(seen.add(item.id),true));
+ catalogRenderItems=source.filter(item=>item.id&&item.source==='lucasdramascurtos'&&!seen.has(item.id)&&(seen.add(item.id),true));
  catalogDisplayItems=catalogRenderItems;
  catalogRenderIndex=0;
  catalogRenderObserver?.disconnect();catalogRenderObserver=null;
@@ -742,7 +742,7 @@ function findVideoCard(id){
 function ensureVideoCardLoaded(id){
  let target=findVideoCard(id);
  let guard=0;
- while(!target&&catalogQueue.length&&guard++<Math.ceil(1000/CATALOG_BATCH_SIZE)+1){
+ while(!target&&catalogQueue.length&&guard++<Math.ceil(600/CATALOG_BATCH_SIZE)+1){
   appendCatalogBatch();
   target=findVideoCard(id);
  }
@@ -1329,7 +1329,7 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 
-const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_video_catalog_v1';
+const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_lucas_catalog_v2';
 let catalogRequest=null;
 let catalogCacheApplied=false;
 let catalogReady=false;
@@ -1382,10 +1382,10 @@ function startCatalogBatchLoading(){
 function applyVideoCatalog(data){
  if(!data||!Array.isArray(data.videos))return;
  catalogReady=true;
- remoteCatalogVideos=data.videos.map(video=>({...video,id:String(video&&video.id||'').trim()})).filter(video=>video.id);
+ remoteCatalogVideos=data.videos.map(video=>({...video,id:String(video&&video.id||'').trim()})).filter(video=>video.id&&video.source==='lucasdramascurtos');
  renderCatalog();
  const known=new Set([...feed.querySelectorAll('iframe')].map(frame=>videoId(frame)).filter(Boolean));
- const slots=Math.max(0,1000-feed.querySelectorAll('.video').length);
+ const slots=Math.max(0,600-feed.querySelectorAll('.video').length);
  catalogQueue=remoteCatalogVideos.filter(video=>{
   if(known.has(video.id))return false;
   known.add(video.id);return true;
@@ -1407,7 +1407,7 @@ async function loadRemoteVideos(){
  const timeout=setTimeout(()=>controller.abort(),9000);
  catalogRequest=(async()=>{
   try{
-   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&order=position.asc,created_at.desc&limit=1000',{
+   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=eq.lucasdramascurtos&order=position.asc,created_at.desc&limit=600',{
     method:'GET',
     cache:'no-store',
     signal:controller.signal,
@@ -1422,7 +1422,7 @@ async function loadRemoteVideos(){
    if(!Array.isArray(rows)||!rows.length)throw new Error('Catálogo vazio ou formato inválido no Supabase');
    const data={videos:rows.filter(video=>video&&String(video.id||'').trim()&&String(video.source||'').trim())};
    if(!data.videos.length)throw new Error('Nenhum vídeo ativo do canal configurado');
-   try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:1,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
+   try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:2,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
    applyVideoCatalog(data);
   }catch(error){console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);restoreFeedPosition();}
   finally{clearTimeout(timeout);catalogRequest=null;}
