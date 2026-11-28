@@ -520,13 +520,8 @@ function appendCatalogGridBatch(){
 function renderCatalog(){
  if(!catalogGrid)return;
  const fallback=[...feed.querySelectorAll('.video')].map(card=>({id:videoId(card.querySelector('iframe')),title:card.querySelector('.title')?.textContent?.trim()||'Vídeo'})).filter(item=>item.id);
- // Mantém os três vídeos gratuitos fixos no topo, mesmo quando o catálogo remoto é carregado.
- const freePreviews=[...feed.querySelectorAll('.video[data-free-preview="true"]')].map(card=>({
-  id:videoId(card.querySelector('iframe')),
-  title:card.querySelector('.title')?.textContent?.trim()||'Vídeo grátis'
- })).filter(item=>item.id);
- const remoteWithoutFree=remoteCatalogVideos.filter(item=>!freePreviews.some(free=>free.id===item.id));
- const source=remoteCatalogVideos.length?[...freePreviews,...remoteWithoutFree]:fallback;
+ // Usa a ordem normal do catálogo remoto; nenhum vídeo fica preso ao topo.
+ const source=remoteCatalogVideos.length?remoteCatalogVideos:fallback;
  const seen=new Set();
  catalogRenderItems=source.filter(item=>item.id&&!seen.has(item.id)&&(seen.add(item.id),true));
  catalogDisplayItems=catalogRenderItems;
@@ -554,19 +549,18 @@ function renderCatalog(){
  }
 }
 function shufflePaidCatalog(){
- if(catalogRefreshing||catalogRenderItems.length<=3)return;
+ if(catalogRefreshing||catalogRenderItems.length<=1)return;
  catalogRefreshing=true;
  const indicator=document.getElementById('catalogRefreshIndicator');
  indicator?.classList.add('active');
- // Mantém os três vídeos gratuitos no topo e embaralha somente a ordem dos demais.
- const freeItems=catalogRenderItems.slice(0,3);
- const paid=catalogRenderItems.slice(3);
- for(let i=paid.length-1;i>0;i--){
+ // Embaralha todos os vídeos igualmente, sem reservar os três primeiros.
+ const shuffled=[...catalogRenderItems];
+ for(let i=shuffled.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
-  [paid[i],paid[j]]=[paid[j],paid[i]];
+  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
  }
- if(paid.length>1&&paid.every((item,index)=>item.id===catalogRenderItems[index+3]?.id))paid.push(paid.shift());
- catalogRenderItems=[...freeItems,...paid];
+ if(shuffled.length>1&&shuffled.every((item,index)=>item.id===catalogRenderItems[index]?.id))shuffled.push(shuffled.shift());
+ catalogRenderItems=shuffled;
  catalogDisplayItems=catalogSearchInput?.value.trim()?catalogRenderItems.filter(item=>normalizeCatalogSearch(item.title||'').includes(normalizeCatalogSearch(catalogSearchInput.value))):catalogRenderItems;
  // Reordena apenas os cards que já estão renderizados. Não limpa o grid,
  // não reinicia a paginação e não consulta o Supabase novamente.
