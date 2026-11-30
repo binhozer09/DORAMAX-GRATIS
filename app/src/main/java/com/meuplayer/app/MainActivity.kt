@@ -1053,8 +1053,8 @@ class MainActivity : AppCompatActivity() {
                                 notifyRewardedResult(
                                     pending,
                                     false,
-                                    if (adError.code == 3) "NO_FILL: Nenhum anúncio está disponível agora. Tente novamente." else "Não foi possível carregar o anúncio. Tente novamente.",
-                                    adError.code == 3
+                                    if (adError.code.name == "NO_FILL") "NO_FILL: Nenhum anúncio está disponível agora. Tente novamente." else "Não foi possível carregar o anúncio. Tente novamente.",
+                                    adError.code.name == "NO_FILL"
                                 )
                             }
                         }
