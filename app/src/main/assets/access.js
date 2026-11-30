@@ -327,7 +327,7 @@
         rewardedPendingVideoIds.delete(id);
         button.disabled = false;
         button.textContent = "TENTAR NOVAMENTE";
-        description.textContent = "Não foi possível abrir o anúncio. Tente novamente.";
+        description.textContent = "Não foi possível abrir o anúncio. Tente novamente.\nSE O ANÚNCIO NÃO APARECEU, APERTE VÁRIAS VEZES RÁPIDO EM TENTAR NOVAMENTE.";
       }
     });
 
@@ -378,7 +378,7 @@
       button.textContent = "TENTAR NOVAMENTE";
     }
     if (description) {
-      description.textContent = message || "O vídeo não foi liberado. Assista ao anúncio para receber a recompensa.";
+      description.textContent = (message || "O vídeo não foi liberado. Assista ao anúncio para receber a recompensa.") + "\nSE O ANÚNCIO NÃO APARECEU, APERTE VÁRIAS VEZES RÁPIDO EM TENTAR NOVAMENTE.";
     }
   };
 
