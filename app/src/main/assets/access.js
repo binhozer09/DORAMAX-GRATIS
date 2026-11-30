@@ -417,7 +417,7 @@
         description.textContent = (count > 0
           ? "Nenhum anúncio disponível. Tentativas sem anúncio: " + count + "/10. "
           : "Nenhum anúncio disponível neste momento. ")
-          + "Toque em TENTAR NOVAMENTE para verificar de novo. Ao chegar a 10 tentativas sem anúncio, este vídeo será liberado automaticamente.\\n"
+          + "Toque em TENTAR NOVAMENTE para verificar de novo. Ao chegar a 10 tentativas sem anúncio, este vídeo será liberado automaticamente.\n"
           + "SE O ANÚNCIO NÃO APARECEU, APERTE VÁRIAS VEZES RÁPIDO EM TENTAR NOVAMENTE.";
       }
       return;
@@ -430,7 +430,7 @@
     }
     if (description) {
       description.textContent = (message || "O vídeo não foi liberado. Assista ao anúncio até receber a recompensa.") +
-        "\\nA contagem de 10 tentativas só vale quando nenhum anúncio estiver disponível.";
+        "\nA contagem de 10 tentativas só vale quando nenhum anúncio estiver disponível.";
     }
   };
 
