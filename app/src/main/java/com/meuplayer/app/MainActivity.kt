@@ -1012,9 +1012,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun notifyRewardedResult(videoId: String, earned: Boolean, message: String) {
+    private fun notifyRewardedResult(videoId: String, earned: Boolean, message: String, noAdAvailable: Boolean = false) {
         val script = "window.doramaxRewardResult && window.doramaxRewardResult(" +
-            "${JSONObject.quote(videoId)},${earned},${JSONObject.quote(message)});"
+            "${JSONObject.quote(videoId)},${earned},${JSONObject.quote(message)},${noAdAvailable});"
         runOnUiThread {
             if (::siteWeb.isInitialized && !isFinishing && !isDestroyed) {
                 siteWeb.evaluateJavascript(script, null)
@@ -1050,7 +1050,12 @@ class MainActivity : AppCompatActivity() {
                             val pending = pendingRewardVideoId
                             if (pending != null) {
                                 pendingRewardVideoId = null
-                                notifyRewardedResult(pending, false, "Não foi possível carregar o anúncio. Tente novamente.")
+                                notifyRewardedResult(
+                                    pending,
+                                    false,
+                                    if (adError.code == 3) "NO_FILL: Nenhum anúncio está disponível agora. Tente novamente." else "Não foi possível carregar o anúncio. Tente novamente.",
+                                    adError.code == 3
+                                )
                             }
                         }
                     }
