@@ -375,8 +375,28 @@ function doramaxClearStartTimeout(frame){
  const timer=doramaxStartTimeouts.get(frame);
  if(timer){clearTimeout(timer);doramaxStartTimeouts.delete(frame);}
 }
-function doramaxShowPremiereNotice(frame){const box=frame?.closest('.video')?.querySelector('.player');if(!box||box.querySelector('.video-premiere-notice'))return;const n=document.createElement('div');n.className='video-premiere-notice';const h=document.createElement('strong');h.textContent='VAI ESTREAR AINDA';const d=document.createElement('span');d.textContent='AGUARDE A ESTREIA';n.append(h,d);box.appendChild(n);}
-function doramaxClearPremiereNotice(frame){const n=frame?.closest('.video')?.querySelector('.video-premiere-notice');if(n)n.remove();}
+const doramaxPremierePolls=new WeakMap();
+function doramaxShowPremiereNotice(frame){
+ const box=frame?.closest('.video')?.querySelector('.player');
+ if(!box)return;
+ let n=box.querySelector('.video-premiere-notice');
+ if(!n){n=document.createElement('div');n.className='video-premiere-notice';const h=document.createElement('strong');h.textContent='VAI ESTREAR AINDA';const d=document.createElement('span');d.textContent='AGUARDE A ESTREIA';n.append(h,d);box.appendChild(n);}
+ // Continua observando o contador mesmo depois que o aviso apareceu.
+ if(!doramaxPremierePolls.has(frame)){
+  const poll=setInterval(()=>{
+   if(!frame.isConnected||!n.isConnected){clearInterval(poll);doramaxPremierePolls.delete(frame);return;}
+   const player=players.get(frame);let seconds=0,state=null;
+   try{seconds=Number(player?.getCurrentTime?.())||0;state=player?.getPlayerState?.()??null;}catch(_){}
+   if(seconds>0||(window.YT?.PlayerState&&state===YT.PlayerState.PLAYING)){
+    doramaxClearPremiereNotice(frame);clearInterval(poll);doramaxPremierePolls.delete(frame);
+    doramaxFramesThatPlayed.add(frame);
+    const card=frame.closest('.video');if(card)card.dataset.doramaxHasPlayed='true';
+   }
+  },250);
+  doramaxPremierePolls.set(frame,poll);
+ }
+}
+function doramaxClearPremiereNotice(frame){const n=frame?.closest('.video')?.querySelector('.video-premiere-notice');if(n)n.remove();const poll=doramaxPremierePolls?.get(frame);if(poll){clearInterval(poll);doramaxPremierePolls.delete(frame);}}
 function doramaxWatchStartTimeout(frame){
  // Nunca inicia (nem reinicia) o relógio de estreia após o primeiro PLAYING.
  if(!frame||doramaxFramesThatPlayed.has(frame)||frame.closest('.video')?.dataset?.doramaxHasPlayed==='true'||doramaxStartTimeouts.has(frame))return;
