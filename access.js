@@ -7,11 +7,10 @@
   if (window.__doramaxAccessLoaded) return;
   window.__doramaxAccessLoaded = true;
   window.__doramaxAccessSource = "local";
-  window.__doramaxAccessVersion = "2026.11.13";
+  window.__doramaxAccessVersion = "2026.11.28-rewarded-session-v1";
 
-  const SUPABASE_URL = "https://maigqgxtlecxmkeqmjxz.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_Pyw8JZ7W7mZY8-SCN5Klkg_pkzhU39n";
-  const PICPay_URL = "https://link.picpay.com/p/17945341236af66aeb27abc";
+  const SUPABASE_URL = "https://qbwsaahlkovrejwliefv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK";
   const STORAGE_KEY = "doramax_session_v1";
   const REMOTE_SETTINGS_CACHE_KEY = "doramax_remote_settings_v1";
 
@@ -44,15 +43,36 @@
     }
   };
   const installTestBannerCleanup = () => {
-    removeTestBanner(document);
     if (!document.documentElement || window.__doramaxBannerCleanup) return;
+
+    // A varredura completa acontece somente na instalação. Depois disso,
+    // o observador examina apenas os nós que realmente receberam conteúdo.
+    removeTestBanner(document);
     window.__doramaxBannerCleanup = new MutationObserver((records) => {
-      removeTestBanner(document.body || document.documentElement);
+      const candidates = new Set();
       for (const record of records) {
-        for (const node of record.addedNodes) {
-          if (node.nodeType === 1) removeTestBanner(node);
-          else if (node.parentElement) removeTestBanner(node.parentElement);
+        if (record.type === "characterData") {
+          if (record.target.parentElement) candidates.add(record.target.parentElement);
         }
+        for (const node of record.addedNodes) {
+          if (node.nodeType === 1) candidates.add(node);
+          else if (node.parentElement) candidates.add(node.parentElement);
+        }
+      }
+
+      // Evita examinar duas vezes uma mesma subárvore quando o navegador
+      // reporta alterações tanto no contêiner quanto em seus descendentes.
+      for (const candidate of candidates) {
+        let parent = candidate.parentElement;
+        let coveredByAncestor = false;
+        while (parent) {
+          if (candidates.has(parent)) {
+            coveredByAncestor = true;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+        if (!coveredByAncestor && candidate.isConnected) removeTestBanner(candidate);
       }
     });
     window.__doramaxBannerCleanup.observe(document.documentElement, {
@@ -69,11 +89,14 @@
 
 
   let session = null;
+  // O token da sessão é exposto somente para autenticar o envio de diagnósticos.
+  // A chave publicável não é segredo e nunca expõe a chave administrativa.
+  window.doramaxGetDiagnosticAuthToken = () => session?.access_token || "";
+  window.doramaxGetDiagnosticApiKey = () => SUPABASE_KEY;
   let currentUser = null;
   let isAdmin = false;
   let unlocked = false;
   let authMode = "login";
-  let paymentPoller = null;
 
   const apiHeaders = (token) => ({
     "apikey": SUPABASE_KEY,
@@ -98,15 +121,24 @@
     return data;
   }
 
-  function saveSession(value) {
+  let authStateVersion = 0;
+
+  function saveSession(value, options = {}) {
+    if (options.preserveCheckVersion !== true) authStateVersion += 1;
     session = value;
     if (value) {
       if (!value.expires_at && value.expires_in) {
         value.expires_at = Math.floor(Date.now() / 1000) + Number(value.expires_in);
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+      // Supabase includes the user in its saved session; show that local identity
+      // immediately while token and access permissions are revalidated in background.
+      if (value.user && typeof value.user === "object") currentUser = value.user;
     } else {
       localStorage.removeItem(STORAGE_KEY);
+      currentUser = null;
+      isAdmin = false;
+      unlocked = false;
     }
     updateLoggedAs();
   }
@@ -122,35 +154,51 @@
     if (!session || !session.refresh_token) return;
     const expiresAt = Number(session.expires_at || 0);
     if (expiresAt && expiresAt > Math.floor(Date.now() / 1000) + 60) return;
-    const refreshed = await api("/auth/v1/token?grant_type=refresh_token", {
-      method: "POST",
-      body: JSON.stringify({ refresh_token: session.refresh_token })
-    });
-    saveSession(refreshed);
+    try {
+      const refreshed = await api("/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        body: JSON.stringify({ refresh_token: session.refresh_token })
+      });
+      if (!refreshed || !refreshed.access_token || !refreshed.refresh_token) {
+        throw new Error("O Supabase não retornou uma nova sessão válida.");
+      }
+      saveSession(refreshed, { preserveCheckVersion: true });
+    } catch (error) {
+      const message = String(error?.message || error || "");
+      if (/invalid refresh token|refresh_token_not_found|refresh token not found/i.test(message)) {
+        saveSession(null, { preserveCheckVersion: true });
+        updateGate();
+        throw new Error("Sua sessão expirou. Entre novamente com seu e-mail e senha para acessar sua conta.");
+      }
+      throw error;
+    }
   }
 
   function addStyles() {
     const style = document.createElement("style");
     style.textContent = `
-      .dm-cover{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.94);text-align:center}
-      .dm-cover-card{width:min(100%,340px);padding:26px 22px;border:1px solid #ffffff24;border-radius:20px;background:#151515;box-shadow:0 12px 45px #000}
-      .dm-cover h2,.dm-modal h2{font-size:23px;margin:0 0 10px}
-      .dm-cover p,.dm-modal p{font-size:14px;line-height:1.5;color:#ddd;margin:0 0 18px}
       .dm-btn{display:block;width:100%;border:0;border-radius:12px;padding:14px 16px;margin:9px 0;background:#e62e49;color:#fff;font-size:15px;font-weight:800}
       .dm-btn.secondary{background:#292929;border:1px solid #555}
       .dm-btn.green{background:#159b60}
-      .dm-modal-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;background:#000d}
+      .dm-modal-backdrop{position:fixed!important;inset:0!important;z-index:2147483647!important;display:none;align-items:center;justify-content:center;padding:18px;background:#000d;isolation:isolate;transform:none!important;contain:none!important}
       .dm-modal{width:min(100%,420px);max-height:90dvh;overflow:auto;padding:24px 20px;border:1px solid #ffffff26;border-radius:20px;background:#141414;color:#fff;box-shadow:0 15px 60px #000}
       .dm-modal input{display:block;width:100%;padding:14px;margin:10px 0;border-radius:10px;border:1px solid #555;background:#090909;color:#fff;font-size:16px}
       .dm-modal .dm-small{font-size:12px;color:#aaa}
       .dm-modal .dm-error{color:#ff8292;min-height:18px;font-size:13px}
       .dm-close{float:right;border:0;background:transparent;color:#fff;font-size:25px;padding:0 5px}
       .dm-admin-list{margin-top:16px;text-align:left}
-      .dm-payment-box{margin:14px 0;padding:14px;border:1px solid #ffffff24;border-radius:12px;background:#202020;text-align:left}.dm-payment-box h3{font-size:15px;margin:0 0 8px}.dm-payment-count{font-size:12px;color:#ffd36a;margin:0 0 10px}.dm-payment-item{padding:10px 0;border-top:1px solid #ffffff20;font-size:12px;line-height:1.45}.dm-payment-item strong{display:block;color:#fff}.dm-payment-empty{font-size:12px;color:#aaa}
       .dm-user{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #333;font-size:13px}
-      .dm-user button{border:0;border-radius:9px;padding:10px 12px;background:#159b60;color:#fff;font-size:11px;font-weight:800;white-space:normal;min-width:150px}.dm-user{align-items:flex-start}.dm-user span{flex:1;overflow-wrap:anywhere}
+      .dm-user button{border:0;border-radius:9px;padding:10px 12px;background:#d71920;color:#fff;font-size:11px;font-weight:800;white-space:normal;min-width:150px}.dm-user{align-items:flex-start}.dm-user span{flex:1;overflow-wrap:anywhere}
       .dm-user button.lock{background:#b52b3f}
-      .dm-status{font-size:12px;color:#bbb;margin:8px 0}\n      .dm-logged-as{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:600;color:#fff;background:#0009;border:1px solid #ffffff30;border-radius:12px;padding:4px 6px;pointer-events:none}
+      .dm-status{font-size:12px;color:#bbb;margin:8px 0}
+      .dm-cover{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:26px;background:rgba(0,0,0,.94);color:#fff;text-align:center;pointer-events:auto}
+      .dm-cover-content{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:14px}
+      .dm-cover-title{margin:0;font-size:clamp(23px,6vw,32px);font-weight:900;line-height:1.15}
+      .dm-cover-description{margin:0;color:#eee;font-size:15px;line-height:1.5}
+      .dm-cover-button{width:100%;max-width:340px;min-height:58px;border:0;border-radius:14px;padding:14px 18px;background:#159b60;color:#fff;font-size:16px;font-weight:900;line-height:1.25;box-shadow:0 6px 22px #0009;cursor:pointer}
+      .dm-cover-button:disabled{opacity:.65}
+
+      .dm-logged-as{max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;font-weight:600;color:#fff;background:#0009;border:1px solid #ffffff30;border-radius:12px;padding:4px 6px;pointer-events:none}
       
     `;
     document.head.appendChild(style);
@@ -174,9 +222,10 @@
         <button class="dm-btn secondary" id="dmLogout" type="button" style="display:none">Sair da conta</button>
         <div class="dm-error" id="dmError" role="status"></div>
         <div class="dm-status" id="dmStatus"></div>
-        <p class="dm-small">O pagamento é conferido manualmente. Use o mesmo e-mail cadastrado no aplicativo.</p>
+        <p class="dm-small" id="dmPaymentInfo">Todos os doramas são gratuitos. Os vídeos são liberados por anúncios premiados durante a sessão.</p>
       </section>`;
-    document.body.appendChild(backdrop);
+    // Mantém o modal fora de stacking contexts criados pelo conteúdo do app/WebView.
+    (document.documentElement || document.body).appendChild(backdrop);
     document.getElementById("dmClose").onclick = closeModal;
     backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(); });
     document.getElementById("dmSwitch").onclick = () => {
@@ -191,8 +240,8 @@
     const signup = authMode === "signup";
     document.getElementById("dmModalTitle").textContent = signup ? "Criar conta" : "Entrar no DORAMAX";
     document.getElementById("dmModalDesc").textContent = signup
-      ? "Cadastre seu e-mail e crie uma senha para acompanhar sua liberação."
-      : "Entre com sua conta para consultar seu acesso.";
+      ? "Cadastre seu e-mail e crie uma senha para sua conta DORAMAX."
+      : "Entre com sua conta DORAMAX." ;
     document.getElementById("dmSubmit").textContent = signup ? "Criar conta" : "Entrar";
     document.getElementById("dmSwitch").textContent = signup ? "Já tenho uma conta" : "Criar uma conta";
     document.getElementById("dmPassword").autocomplete = signup ? "new-password" : "current-password";
@@ -209,10 +258,12 @@
     document.getElementById("dmModalTitle").textContent = loggedIn ? "Minha conta" : (mode === "signup" ? "Criar conta" : "Entrar no DORAMAX");
     document.getElementById("dmModalDesc").textContent = loggedIn
       ? "Logado com " + (currentUser.email || "sua conta") + "."
-      : (mode === "signup" ? "Cadastre seu e-mail e crie uma senha para acompanhar sua liberação." : "Entre com sua conta para consultar seu acesso.");
+      : (mode === "signup" ? "Cadastre seu e-mail e crie uma senha para usar sua conta e o suporte." : "Entre com sua conta para acessar o suporte.");
     document.getElementById("dmStatus").textContent = loggedIn
-      ? (unlocked ? "Acesso liberado. Aproveite todos os vídeos!" : "Sua conta está conectada. Acesso aguardando liberação.")
+      ? "Sua conta está conectada ao DORAMAX."
       : "";
+    const paymentInfo = document.getElementById("dmPaymentInfo");
+    if (paymentInfo) paymentInfo.hidden = !!(unlocked || isAdmin);
     document.getElementById("dmModal").style.display = "flex";
   }
 
@@ -224,79 +275,190 @@
     document.getElementById("dmError").textContent = message || "";
   }
 
-  function makeCover(card, index) {
-    if (card.querySelector(".dm-cover")) return;
+  // Os desbloqueios existem apenas na memória desta sessão do aplicativo.
+  // Ao encerrar o processo e abrir novamente, os conjuntos começam vazios.
+  const rewardedUnlockedVideoIds = new Set();
+  const rewardedPendingVideoIds = new Set();
+  // Conta somente tentativas feitas pelo botão TENTAR NOVAMENTE que retornaram NO_FILL.
+  const rewardedNoFillRetryCounts = new Map();
+  const rewardedNoFillRetryAllowedIds = new Set();
+  const rewardedPendingRetryAttempts = new Map();
+
+  function getRewardedVideoId(card) {
+    const frame = card && card.querySelector("iframe");
+    if (!frame) return "";
+    if (typeof videoId === "function") return videoId(frame);
+    const source = frame.dataset.src || frame.getAttribute("src") || "";
+    const match = source.match(/youtube\.com\/embed\/([^?&]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function createGateCover(card) {
+    const player = card.querySelector(".player");
+    const id = getRewardedVideoId(card);
+    if (!player || !id) return;
     const cover = document.createElement("div");
     cover.className = "dm-cover";
-    cover.innerHTML = `
-      <div class="dm-cover-card">
-        <h2>Continue assistindo</h2>
-        <p>Os 2 primeiros vídeos são grátis. Para liberar os demais, faça seu cadastro e pague R$ 5,00 uma única vez.</p>
-        <button class="dm-btn" type="button">CRIAR CONTA / ENTRAR</button>
-        <button class="dm-btn green dm-pay-button" type="button" style="display:none">PAGUE 5 REAIS APENAS UMA VEZ</button>
-        <p class="dm-small dm-pay-hint">Crie sua conta ou entre nela para liberar a opção de pagamento.</p>
-        <p class="dm-small">Depois do pagamento, aguarde a confirmação e liberação pelo administrador.</p>
-      </div>`;
-    cover.querySelector(".dm-btn").onclick = () => openModal(session && currentUser ? "login" : "signup");
-    const payButton = cover.querySelector(".dm-pay-button");
-    const payHint = cover.querySelector(".dm-pay-hint");
-    const isLoggedIn = !!(session && currentUser && currentUser.id);
-    payButton.style.display = isLoggedIn ? "block" : "none";
-    payHint.style.display = isLoggedIn ? "none" : "block";
-    payButton.onclick = async (event) => {
-      if (!session || !currentUser || !currentUser.id) {
-        openModal("signup");
+    cover.setAttribute("role", "dialog");
+    cover.setAttribute("aria-label", "Anúncio premiado para liberar vídeo");
+
+    const content = document.createElement("div");
+    content.className = "dm-cover-content";
+    const title = document.createElement("h2");
+    title.className = "dm-cover-title";
+    title.textContent = "LIBERE ESTE VÍDEO GRÁTIS";
+    const description = document.createElement("p");
+    description.className = "dm-cover-description";
+    description.textContent = "Assista a um anúncio premiado para liberar este vídeo durante esta sessão.";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "dm-cover-button";
+    button.textContent = "▶ ASSISTIR 1 ANÚNCIO";
+    button.addEventListener("click", () => {
+      if (rewardedPendingVideoIds.has(id) || rewardedUnlockedVideoIds.has(id)) return;
+      const bridge = window.DoramaxAndroid;
+      const nativeRewarded = !!(bridge && typeof bridge.requestRewardedVideo === "function");
+      if (!nativeRewarded && typeof window.doramaxRequestWebRewardedAd !== "function") {
+        description.textContent = "O sistema de anúncio premiado para iOS ainda não foi carregado. Atualize a página e tente novamente.";
         return;
       }
-      const button = event.currentTarget;
+      const isNoFillRetry = rewardedNoFillRetryAllowedIds.has(id);
+      const retryAttempt = isNoFillRetry ? (rewardedNoFillRetryCounts.get(id) || 0) + 1 : null;
+      rewardedNoFillRetryAllowedIds.delete(id);
+      rewardedPendingRetryAttempts.set(id, retryAttempt);
+      rewardedPendingVideoIds.add(id);
       button.disabled = true;
-      button.textContent = "Abrindo PicPay...";
+      button.textContent = "CARREGANDO ANÚNCIO...";
+      description.textContent = isNoFillRetry
+        ? "Tentativa " + retryAttempt + "/10: verificando se há anúncio disponível..."
+        : "Aguarde o anúncio carregar. O vídeo será liberado após a recompensa.";
       try {
-        await api("/rest/v1/payment_click_notifications", {
-          method: "POST",
-          headers: { "Prefer": "return=minimal" },
-          body: JSON.stringify({
-            user_id: currentUser && currentUser.id ? currentUser.id : null,
-            email: currentUser && currentUser.email ? currentUser.email : null,
-            amount: 5.00
-          })
-        }, session && session.access_token ? session.access_token : null);
+        if (nativeRewarded) {
+          bridge.requestRewardedVideo(id);
+        } else {
+          const started = window.doramaxRequestWebRewardedAd(id);
+          if (started !== true) {
+            rewardedPendingVideoIds.delete(id);
+            rewardedPendingRetryAttempts.delete(id);
+            button.disabled = false;
+            button.textContent = "TENTAR NOVAMENTE";
+            description.textContent = "Anúncio premiado para iOS ainda não configurado. O site precisa de um bloco de anúncio premiado do Google Ad Manager.";
+          }
+        }
       } catch (error) {
-        console.warn("Não foi possível registrar o clique de pagamento:", error);
-      } finally {
-        window.location.href = PICPay_URL;
+        rewardedPendingVideoIds.delete(id);
+        rewardedPendingRetryAttempts.delete(id);
+        button.disabled = false;
+        button.textContent = "TENTAR NOVAMENTE";
+        description.textContent = "Não foi possível abrir o anúncio. Tente novamente.";
       }
-    };
-    card.style.position = "relative";
-    card.appendChild(cover);
+    });
+
+    content.append(title, description, button);
+    cover.appendChild(content);
+    player.appendChild(cover);
   }
 
   function updateGate() {
     cards = [...document.querySelectorAll("#feed .video")];
-    cards.forEach((card, index) => {
-      const existing = card.querySelector(".dm-cover");
-      if (card.dataset.freePreview === "true" || unlocked || isAdmin) {
-        if (existing) existing.remove();
-      } else {
-        makeCover(card, index);
-        const cover = card.querySelector(".dm-cover");
-        if (cover) {
-          const loggedIn = !!(session && currentUser && currentUser.id);
-          const payButton = cover.querySelector(".dm-pay-button");
-          const payHint = cover.querySelector(".dm-pay-hint");
-          if (payButton) payButton.style.display = loggedIn ? "block" : "none";
-          if (payHint) payHint.style.display = loggedIn ? "none" : "block";
-        }
-      }
+    cards.forEach(card => {
+      const id = getRewardedVideoId(card);
+      card.querySelector(".dm-cover")?.remove();
+      if (id && !rewardedUnlockedVideoIds.has(id)) createGateCover(card);
     });
   }
-  window.doramaxRefreshAccessGate = function () { updateGate(); };
+
+  window.doramaxCanPlayCard = function (card) {
+    const id = getRewardedVideoId(card);
+    return !!id && rewardedUnlockedVideoIds.has(id);
+  };
+  window.doramaxRefreshAccessGate = updateGate;
+  window.doramaxResetRewardSession = function () {
+    rewardedUnlockedVideoIds.clear();
+    rewardedPendingVideoIds.clear();
+    rewardedNoFillRetryCounts.clear();
+    rewardedNoFillRetryAllowedIds.clear();
+    rewardedPendingRetryAttempts.clear();
+    updateGate();
+  };
+
+  // Chamado pelo Android somente depois de o AdMob confirmar a recompensa.
+  window.doramaxRewardResult = function (videoId, earned, message, noAdAvailable = false) {
+    const id = String(videoId || "");
+    rewardedPendingVideoIds.delete(id);
+    const retryAttempt = rewardedPendingRetryAttempts.get(id);
+    rewardedPendingRetryAttempts.delete(id);
+    const card = cards.find(item => getRewardedVideoId(item) === id) ||
+      [...document.querySelectorAll("#feed .video")].find(item => getRewardedVideoId(item) === id);
+    if (earned === true) {
+      rewardedUnlockedVideoIds.add(id);
+      rewardedNoFillRetryCounts.delete(id);
+      rewardedNoFillRetryAllowedIds.delete(id);
+      updateGate();
+      if (card && typeof window.doramaxPlayUnlockedCard === "function") {
+        window.doramaxPlayUnlockedCard(card);
+      }
+      return;
+    }
+
+    const cover = card?.querySelector(".dm-cover");
+    const button = cover?.querySelector(".dm-cover-button");
+    const description = cover?.querySelector(".dm-cover-description");
+
+    // Somente NO_FILL conta. Fechar anúncio sem recompensa, erro de rede,
+    // falha ao exibir e outros erros nunca liberam o vídeo por esta regra.
+    if (noAdAvailable === true) {
+      rewardedNoFillRetryAllowedIds.add(id);
+      if (retryAttempt !== null) rewardedNoFillRetryCounts.set(id, retryAttempt);
+      const count = rewardedNoFillRetryCounts.get(id) || 0;
+      if (count >= 10) {
+        rewardedUnlockedVideoIds.add(id);
+        rewardedNoFillRetryCounts.delete(id);
+        rewardedNoFillRetryAllowedIds.delete(id);
+        updateGate();
+        if (card && typeof window.doramaxPlayUnlockedCard === "function") {
+          window.doramaxPlayUnlockedCard(card);
+        }
+        return;
+      }
+      if (button) {
+        button.disabled = false;
+        button.textContent = "TENTAR NOVAMENTE";
+      }
+      if (description) {
+        description.textContent = (count > 0
+          ? "Nenhum anúncio disponível. Tentativas sem anúncio: " + count + "/10. "
+          : "Nenhum anúncio disponível neste momento. ")
+          + "Toque em TENTAR NOVAMENTE para verificar de novo. Ao chegar a 10 tentativas sem anúncio, este vídeo será liberado automaticamente.\n"
+          + "SE O ANÚNCIO NÃO APARECEU, APERTE VÁRIAS VEZES RÁPIDO EM TENTAR NOVAMENTE.";
+      }
+      return;
+    }
+
+    rewardedNoFillRetryAllowedIds.delete(id);
+    if (button) {
+      button.disabled = false;
+      button.textContent = "TENTAR NOVAMENTE";
+    }
+    if (description) {
+      description.textContent = (message || "O vídeo não foi liberado. Assista ao anúncio até receber a recompensa.") +
+        "\nA contagem de 10 tentativas só vale quando nenhum anúncio estiver disponível.";
+    }
+  };
 
   function applyRemoteSettings(settings) {
     const appConfig = settings.app_config || {};
     const remoteConfig = settings.remote_config || {};
     window.__doramaxAppConfig = appConfig;
     window.__doramaxRemoteConfig = remoteConfig;
+    const webAds = remoteConfig.ads || {};
+    window.__doramaxWebRewardedAdUnitPath = String(
+      remoteConfig.web_rewarded_ad_unit_path ||
+      remoteConfig.webRewardedAdUnitPath ||
+      webAds.web_rewarded_ad_unit_path ||
+      webAds.webRewardedAdUnitPath ||
+      ""
+    ).trim();
 
     const accent = remoteConfig.theme && remoteConfig.theme.accentColor;
     if (typeof accent === "string" && /^#[0-9a-f]{6}$/i.test(accent)) {
@@ -371,7 +533,8 @@
     }
   }
 
-  async function loadAccess() {
+  async function performAccessCheck(expectedVersion) {
+    if (expectedVersion !== authStateVersion) return false;
     if (!session || !session.access_token) {
       currentUser = null;
       isAdmin = false;
@@ -382,33 +545,84 @@
     }
     try {
       await refreshSessionIfNeeded();
-      currentUser = await api("/auth/v1/user", { method: "GET" }, session.access_token);
+      if (expectedVersion !== authStateVersion || !session || !session.access_token) return false;
+      const verifiedUser = await api("/auth/v1/user", { method: "GET" }, session.access_token);
+      if (expectedVersion !== authStateVersion || !session || !session.access_token) return false;
+      currentUser = verifiedUser;
       updateLoggedAs();
       const uid = currentUser.id;
-      // Busca as permissões em paralelo para reduzir a espera após o login.
-      const results = await Promise.all([
-        api("/rest/v1/admin_users?select=user_id&user_id=eq." + encodeURIComponent(uid), { method: "GET" }, session.access_token),
-        api("/rest/v1/access_grants?select=is_unlocked&user_id=eq." + encodeURIComponent(uid), { method: "GET" }, session.access_token)
+
+      // A liberação feita pelo DORAMAX ADM é gravada em access_grants.
+      // Ela deve continuar válida mesmo se a consulta separada de admin_users falhar.
+      const [grantResult, adminResult] = await Promise.allSettled([
+        api("/rest/v1/access_grants?select=is_unlocked&user_id=eq." + encodeURIComponent(uid), { method: "GET" }, session.access_token),
+        api("/rest/v1/admin_users?select=user_id&user_id=eq." + encodeURIComponent(uid), { method: "GET" }, session.access_token)
       ]);
-      const adminRows = results[0];
-      const grantRows = results[1];
+
+      const grantRows = grantResult.status === "fulfilled" ? grantResult.value : [];
+      if (expectedVersion !== authStateVersion || !session || !session.access_token) return false;
+      const adminRows = adminResult.status === "fulfilled" ? adminResult.value : [];
       isAdmin = Array.isArray(adminRows) && adminRows.length > 0;
-      unlocked = isAdmin || !!(Array.isArray(grantRows) && grantRows[0] && grantRows[0].is_unlocked === true);
+      const adminGrant = Array.isArray(grantRows) && grantRows.some(row => row && row.is_unlocked === true);
+      unlocked = isAdmin || adminGrant;
+
+      updateLoggedAs();
       updateGate();
       document.getElementById("dmLogout").style.display = "block";
-      document.getElementById("dmStatus").textContent = unlocked
-        ? "Acesso liberado. Aproveite todos os vídeos!"
-        : "Conta conectada. Acesso aguardando liberação.";
+
+      // Falha isolada na consulta de admin_users não pode revogar nem esconder
+      // uma liberação já confirmada em access_grants.
+      const paymentInfo = document.getElementById("dmPaymentInfo");
+      if (paymentInfo) paymentInfo.hidden = unlocked;
+      if (unlocked) {
+        document.getElementById("dmStatus").textContent = "Acesso liberado. Aproveite todos os vídeos!";
+        setError("");
+      } else if (grantResult.status === "rejected") {
+        document.getElementById("dmStatus").textContent = "Não foi possível confirmar sua liberação agora. Tente novamente quando a conexão voltar.";
+        setError("Falha ao consultar a liberação de acesso: " + (grantResult.reason?.message || "erro desconhecido"));
+      } else {
+        document.getElementById("dmStatus").textContent = "Conta conectada. Os vídeos são liberados por anúncios premiados.";
+        setError("");
+      }
     } catch (error) {
-      // Keep the authenticated session so the user can see the real permission/API error.
+      // Uma resposta atrasada de uma sessão anterior não pode sobrescrever o estado atual.
+      if (expectedVersion !== authStateVersion) return false;
+      // Erro de rede/perfil não apaga a sessão salva nem encerra o login.
       isAdmin = false;
       unlocked = false;
+      updateLoggedAs();
       updateGate();
-      document.getElementById("dmStatus").textContent = "Não foi possível verificar as permissões: " + (error.message || "erro desconhecido");
-      setError("Login realizado, mas a verificação do painel ADM falhou: " + (error.message || "erro desconhecido"));
+      document.getElementById("dmStatus").textContent = "Não foi possível verificar sua liberação: " + (error.message || "erro desconhecido");
+      setError(error.message || "Não foi possível verificar sua conta.");
       return false;
     }
     return true;
+  }
+
+  // Compartilha uma única verificação por sessão: o refresh token do Supabase
+  // é de uso único, então verificações simultâneas poderiam disputar sua renovação.
+  let accessCheckPromise = null;
+  let accessCheckVersion = -1;
+
+  async function loadAccess() {
+    const requestedVersion = authStateVersion;
+    if (accessCheckPromise) {
+      if (accessCheckVersion === requestedVersion) return accessCheckPromise;
+      try { await accessCheckPromise; } catch (_) {}
+      return loadAccess();
+    }
+
+    const pending = performAccessCheck(requestedVersion);
+    accessCheckPromise = pending;
+    accessCheckVersion = requestedVersion;
+    try {
+      return await pending;
+    } finally {
+      if (accessCheckPromise === pending) {
+        accessCheckPromise = null;
+        accessCheckVersion = -1;
+      }
+    }
   }
 
   async function submitAuth(event) {
@@ -430,17 +644,15 @@
           saveSession(result);
           const checked = await loadAccess();
           if (checked && !isAdmin) {
-            authMode = "login";
-            updateAuthMode();
-            document.getElementById("dmEmail").value = email;
-            document.getElementById("dmStatus").textContent = "Conta criada! Sua solicitação está aguardando aprovação do administrador. Se o acesso ainda não foi liberado, os vídeos pagos continuarão bloqueados.";
+            closeModal();
+            updateGate();
             setError("");
           }
         } else {
           authMode = "login";
           updateAuthMode();
           document.getElementById("dmEmail").value = email;
-          document.getElementById("dmStatus").textContent = "Cadastro recebido pelo Supabase. Se a confirmação por e-mail estiver ativada, abra o e-mail de confirmação e depois entre com esta conta. Após confirmar, sua conta ficará aguardando aprovação do administrador.";
+          document.getElementById("dmStatus").textContent = "Cadastro recebido. Se a confirmação por e-mail estiver ativada, confirme seu e-mail e entre na conta. Agora você pode assistir aos vídeos liberados por anúncios premiados.";
           setError("");
         }
       } else {
@@ -452,12 +664,9 @@
         const accessChecked = await loadAccess();
         if (!accessChecked) {
           // loadAccess already displayed the precise verification error.
-        } else if (unlocked) {
-          closeModal();
         } else {
           closeModal();
-          openModal("login");
-          document.getElementById("dmStatus").textContent = "Conta conectada. Seu acesso completo ainda aguarda aprovação do administrador.";
+          updateGate();
         }
       }
     } catch (error) {
@@ -516,39 +725,6 @@
     target.appendChild(row);
   }
 
-  async function loadPaymentNotifications() {
-    if (!isAdmin || !session) return;
-    const list = document.getElementById("dmPaymentNotifications");
-    const count = document.getElementById("dmPaymentCount");
-    if (!list || !count) return;
-    try {
-      const rows = await api("/rest/v1/payment_click_notifications?select=id,email,amount,clicked_at&order=clicked_at.desc&limit=30", { method: "GET" }, session.access_token);
-      count.textContent = "Exibindo " + rows.length + " clique(s) recente(s) — isso não significa pagamento confirmado.";
-      list.innerHTML = "";
-      if (!rows.length) {
-        const empty = document.createElement("p");
-        empty.className = "dm-payment-empty";
-        empty.textContent = "Ainda não houve cliques no botão de pagamento.";
-        list.appendChild(empty);
-        return;
-      }
-      rows.forEach(item => {
-        const line = document.createElement("div");
-        line.className = "dm-payment-item";
-        const who = document.createElement("strong");
-        who.textContent = item.email || "Visitante sem login";
-        const when = document.createElement("span");
-        const date = new Date(item.clicked_at);
-        when.textContent = "Clicou em pagar R$ " + Number(item.amount || 5).toFixed(2).replace(".", ",") + " — " + (Number.isNaN(date.getTime()) ? item.clicked_at : date.toLocaleString("pt-BR"));
-        line.append(who, when);
-        list.appendChild(line);
-      });
-    } catch (error) {
-      count.textContent = "Não foi possível carregar os cliques.";
-      list.textContent = error.message || "Verifique a tabela e as permissões no Supabase.";
-    }
-  }
-
   async function listUsers() {
     if (!isAdmin || !session) return;
     const target = document.getElementById("dmAdminResult");
@@ -558,8 +734,6 @@
       const pending = await api("/rest/v1/access_grants?select=user_id&is_unlocked=eq.false", { method: "GET" }, session.access_token);
       const notice = document.getElementById("dmPendingNotice");
       if (notice) notice.textContent = "🔔 " + pending.length + " solicitação(ões) aguardando sua aprovação.";
-      await loadPaymentNotifications();
-      if (!paymentPoller) paymentPoller = setInterval(loadPaymentNotifications, 20000);
       target.innerHTML = "";
       if (!profiles.length) { target.textContent = "Ainda não há usuários cadastrados."; return; }
       for (const profile of profiles) await renderAdminUser(profile, target);
@@ -585,6 +759,7 @@
     closeModal();
   }
 
+
   function installAdminEntry() {
     window.addEventListener("doramax:open-account", () => openModal("login"));
     window.addEventListener("doramax:request-account-state", updateLoggedAs);
@@ -602,8 +777,14 @@
 
   loadAccess();
   loadRemoteSettings();
-  // Refresh access when the app returns to foreground.
+  setInterval(() => {
+    if (!document.hidden && session) {
+      loadAccess();
+    }
+  }, 15000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && session) loadAccess();
+    if (!document.hidden && session) {
+      loadAccess();
+    }
   });
 })();
