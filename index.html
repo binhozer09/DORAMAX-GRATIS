@@ -387,7 +387,7 @@ function doramaxWatchStartTimeout(frame){
   let state=null,currentSeconds=0;
   try{state=player?.getPlayerState?.()??null;currentSeconds=Number(player?.getCurrentTime?.())||0;}catch(_){}
   // Só mostra o aviso se o contador continuar exatamente em zero.
-  if(currentSeconds>0||doramaxFramesThatPlayed.has(frame)||frame.closest('.video')?.dataset?.doramaxHasPlayed==='true'||(window.YT?.PlayerState && state===YT.PlayerState.PLAYING)){doramaxStartRetries.delete(frame);doramaxClearPremiereNotice(frame);return;}
+  if(currentSeconds>0||doramaxFramesThatPlayed.has(frame)||frame.closest('.video')?.dataset?.doramaxHasPlayed==='true'){doramaxStartRetries.delete(frame);doramaxClearPremiereNotice(frame);return;}
   const id=videoId(frame);
   const retries=doramaxStartRetries.get(frame)||0;
   if(id&&player&&typeof player.loadVideoById==='function'&&retries<1){
