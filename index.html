@@ -384,9 +384,10 @@ function doramaxWatchStartTimeout(frame){
   doramaxStartTimeouts.delete(frame);
   if(activeFrame!==frame)return;
   const player=players.get(frame);
-  let state=null;
-  try{state=player?.getPlayerState?.()??null;}catch(_){}
-  if(doramaxFramesThatPlayed.has(frame)||(window.YT?.PlayerState && state===YT.PlayerState.PLAYING)){doramaxStartRetries.delete(frame);doramaxClearPremiereNotice(frame);return;}
+  let state=null,currentSeconds=0;
+  try{state=player?.getPlayerState?.()??null;currentSeconds=Number(player?.getCurrentTime?.())||0;}catch(_){}
+  // Só mostra o aviso se o contador continuar exatamente em zero.
+  if(currentSeconds>0||doramaxFramesThatPlayed.has(frame)||frame.closest('.video')?.dataset?.doramaxHasPlayed==='true'||(window.YT?.PlayerState && state===YT.PlayerState.PLAYING)){doramaxStartRetries.delete(frame);doramaxClearPremiereNotice(frame);return;}
   const id=videoId(frame);
   const retries=doramaxStartRetries.get(frame)||0;
   if(id&&player&&typeof player.loadVideoById==='function'&&retries<1){
@@ -400,9 +401,12 @@ function doramaxWatchStartTimeout(frame){
    },1500);
    return;
   }
+  let finalSeconds=0;
+  try{finalSeconds=Number(player?.getCurrentTime?.())||0;}catch(_){}
+  if(finalSeconds>0){doramaxClearPremiereNotice(frame);return;}
   doramaxShowPremiereNotice(frame);
-  doramaxLog('youtube_player_start_timeout',{videoId:id||null,timeoutMs:9000,playerState:state,retries,...doramaxCurrentState()});
-  doramaxSendDiagnostic('youtube_player_start_timeout',frame,408,{player_state:state,iframe_connected:!!frame?.isConnected,iframe_src:frame?.getAttribute('src')||'',network_online:navigator.onLine,visibility_state:document.visibilityState,timeout_ms:9000});
+  doramaxLog('youtube_player_start_timeout',{videoId:id||null,timeoutMs:9000,playerState:state,currentSeconds:finalSeconds,retries,...doramaxCurrentState()});
+  doramaxSendDiagnostic('youtube_player_start_timeout',frame,408,{player_state:state,current_time:finalSeconds,iframe_connected:!!frame?.isConnected,iframe_src:frame?.getAttribute('src')||'',network_online:navigator.onLine,visibility_state:document.visibilityState,timeout_ms:9000});
  },9000);
  doramaxStartTimeouts.set(frame,timer);
 }
