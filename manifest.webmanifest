@@ -1,7 +1,7 @@
 {
   "name": "DORAMAX GRÁTIS",
   "short_name": "DORAMAX",
-  "description": "DORAMAX GRÁTIS — vídeos, conta e continuar assistindo.",
+  "description": "DORAMAX GRÁTIS 6.20 — catálogo, vídeos, conta e continuar assistindo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
