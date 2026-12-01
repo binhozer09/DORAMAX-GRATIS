@@ -359,18 +359,36 @@
     player.appendChild(cover);
   }
 
+  function isRewardedVideoUnlocked(card, id = getRewardedVideoId(card)) {
+    return !!id && (
+      rewardedUnlockedVideoIds.has(id) ||
+      card?.dataset?.doramaxRewardUnlocked === "true" ||
+      card?.querySelector("iframe")?.dataset?.doramaxRewardUnlocked === "true"
+    );
+  }
+
+  function markRewardedVideoUnlocked(id, card) {
+    if (!id) return;
+    rewardedUnlockedVideoIds.add(id);
+    if (card) {
+      card.dataset.doramaxRewardUnlocked = "true";
+      const frame = card.querySelector("iframe");
+      if (frame) frame.dataset.doramaxRewardUnlocked = "true";
+      card.querySelector(".dm-cover")?.remove();
+    }
+  }
+
   function updateGate() {
     cards = [...document.querySelectorAll("#feed .video")];
     cards.forEach(card => {
       const id = getRewardedVideoId(card);
       card.querySelector(".dm-cover")?.remove();
-      if (id && !rewardedUnlockedVideoIds.has(id)) createGateCover(card);
+      if (id && !isRewardedVideoUnlocked(card, id)) createGateCover(card);
     });
   }
 
   window.doramaxCanPlayCard = function (card) {
-    const id = getRewardedVideoId(card);
-    return !!id && rewardedUnlockedVideoIds.has(id);
+    return isRewardedVideoUnlocked(card);
   };
   window.doramaxRefreshAccessGate = updateGate;
   window.doramaxResetRewardSession = function () {
@@ -391,7 +409,7 @@
     const card = cards.find(item => getRewardedVideoId(item) === id) ||
       [...document.querySelectorAll("#feed .video")].find(item => getRewardedVideoId(item) === id);
     if (earned === true) {
-      rewardedUnlockedVideoIds.add(id);
+      markRewardedVideoUnlocked(id, card);
       rewardedNoFillRetryCounts.delete(id);
       rewardedNoFillRetryAllowedIds.delete(id);
       updateGate();
@@ -412,7 +430,10 @@
       if (retryAttempt !== null) rewardedNoFillRetryCounts.set(id, retryAttempt);
       const count = rewardedNoFillRetryCounts.get(id) || 0;
       if (count >= 10) {
-        rewardedUnlockedVideoIds.add(id);
+        // A 10ª tentativa NO_FILL concede o mesmo desbloqueio de uma recompensa.
+        // Registra no estado da sessão e no próprio card para o player/observer
+        // não voltar a tratar este vídeo como bloqueado durante a reprodução.
+        markRewardedVideoUnlocked(id, card);
         rewardedNoFillRetryCounts.delete(id);
         rewardedNoFillRetryAllowedIds.delete(id);
         updateGate();
