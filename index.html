@@ -20,59 +20,100 @@
 <style>
 :root{color-scheme:dark;--accent:#ff3048;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
+
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
-.feed{height:100dvh;width:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;background:#000}
+.feed{height:100dvh;width:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:none;background:#000}
 .video{position:relative;width:100%;height:100dvh;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden}
 .player{position:absolute;inset:0;width:100%;height:100%;background:#000;display:flex;align-items:center;justify-content:center}
-.player iframe{display:block;width:100%;height:calc(100% + 150px);border:0;background:#000;transform:translateY(0)}
-.seekbar{position:absolute;z-index:12;left:16px;right:16px;bottom:calc(9px + var(--safe-bottom));height:28px;display:flex;align-items:center;pointer-events:auto;touch-action:pan-x;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}.video.controls-visible .seekbar{opacity:1;visibility:visible}.player-tap-layer{position:absolute;z-index:8;inset:0;background:transparent;cursor:pointer}.center-control{position:absolute;z-index:11;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border:1px solid #ffffff88;border-radius:50%;background:#0009;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}.video.controls-visible .center-control{opacity:1;visibility:visible}.account-avatar{position:relative;flex:0 0 36px;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#30343b;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:auto}.account-avatar i,.account-menu-item i{position:absolute;right:0;top:0;width:9px;height:9px;border-radius:50%;background:#ff3048;border:1px solid #000}.account-avatar i[hidden],.account-menu-item i[hidden]{display:none}.account-menu{display:none;position:fixed;z-index:90;inset:0;background:#0009;align-items:flex-start;justify-content:flex-end;padding:calc(58px + var(--safe-top)) 14px 18px}.account-menu.open{display:flex}.account-menu-card{width:min(100%,360px);background:#292929;border:1px solid #ffffff20;border-radius:22px;padding:12px;box-shadow:0 16px 50px #000b}.account-menu-header{display:flex;align-items:center;gap:11px;padding:8px 7px 14px;border-bottom:1px solid #ffffff18}.account-avatar.large{flex:0 0 42px;width:42px;height:42px;font-size:17px;pointer-events:none}.account-menu-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.account-menu-heading strong{font-size:14px}.account-menu-heading small,.account-menu-item small{font-size:11px;color:#bbb;overflow-wrap:anywhere}.account-menu-close{width:32px;height:32px;border:0;border-radius:50%;background:#414141;color:#fff;font-size:21px}.account-menu-item{position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:14px 9px;border:0;border-radius:12px;background:transparent;color:#fff;text-align:left}.account-menu-item:active{background:#ffffff12}.account-menu-item>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.account-menu-item strong{font-size:13px}.account-menu-icon{width:25px;text-align:center;font-size:21px;color:#eee}.account-menu-chevron{font-size:23px;color:#aaa}.account-menu-item i{position:static;flex:0 0 8px}.account-menu-item i[hidden]{display:none}.update-panel{display:none;position:fixed;z-index:80;inset:0;background:#000b;align-items:center;justify-content:center;padding:22px}.update-panel.open{display:flex}.update-card{width:min(100%,360px);background:#171717;border:1px solid #ffffff24;border-radius:18px;padding:20px;box-shadow:0 18px 60px #000b}.update-card h2{font-size:18px;margin:0 0 10px}.update-card p{font-size:13px;line-height:1.5;color:#ddd;margin:0 0 16px;white-space:pre-line}.update-actions{display:flex;gap:9px;justify-content:flex-end}.update-actions button{border:0;border-radius:10px;padding:10px 14px;font-weight:800}.update-cancel{background:#333;color:#fff}.update-confirm{background:var(--accent);color:#fff}.update-status{font-size:11px;color:#aaa;margin-top:12px}.update-progress{margin-top:14px}.update-progress[hidden]{display:none}.update-progress-track{height:10px;width:100%;overflow:hidden;border-radius:20px;background:#3a3a3a;border:1px solid #ffffff22}.update-progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#ff3048,#ff7a48);transition:width .18s ease}.update-progress-fill.indeterminate{width:35%;animation:updateProgressMove 1.1s ease-in-out infinite alternate}@keyframes updateProgressMove{from{transform:translateX(-10%)}to{transform:translateX(200%)}}.update-progress-label{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:11px;color:#ddd}.update-progress-label strong{color:#fff;font-variant-numeric:tabular-nums}.seekbar input{appearance:none;-webkit-appearance:none;width:100%;height:4px;margin:0;border-radius:8px;outline:none;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--seek-progress,0%),#ffffff66 var(--seek-progress,0%),#ffffff66 100%);touch-action:pan-x}.seekbar input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);border:0;box-shadow:0 1px 5px #0009}.seekbar input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--accent);box-shadow:0 1px 5px #0009}
+.player iframe{display:block;width:100%;height:100%;border:0;background:#000}
+#feed.player-mode{display:block;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;z-index:2147482000;background:#000}
+#feed.player-mode .video{position:relative;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;max-width:none;margin:0;overflow:hidden}
+#feed.player-mode .player{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#feed.player-mode .player iframe{position:absolute;left:50%;top:auto;bottom:0;width:186.67vh;height:105vh;width:186.67dvh;height:105dvh;max-width:none;max-height:none;transform:translateX(-50%);transform-origin:center bottom}
+body.player-open .topbar,body.player-open .donate,body.player-open .video .info,body.player-open .hint{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.video.controls-visible .account-avatar{position:relative;flex:0 0 36px;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#30343b;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:auto}.account-avatar i,.account-menu-item i{position:absolute;right:0;top:0;width:9px;height:9px;border-radius:50%;background:#ff3048;border:1px solid #000}.account-avatar i[hidden],.account-menu-item i[hidden]{display:none}.account-menu{display:none;position:fixed;z-index:90;inset:0;background:#0009;align-items:flex-start;justify-content:flex-end;padding:calc(58px + var(--safe-top)) 14px 18px}.account-menu.open{display:flex}.account-menu-card{width:min(100%,360px);background:#292929;border:1px solid #ffffff20;border-radius:22px;padding:12px;box-shadow:0 16px 50px #000b}.account-menu-header{display:flex;align-items:center;gap:11px;padding:8px 7px 14px;border-bottom:1px solid #ffffff18}.account-avatar.large{flex:0 0 42px;width:42px;height:42px;font-size:17px;pointer-events:none}.account-menu-heading{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.account-menu-heading strong{font-size:14px}.account-menu-heading small,.account-menu-item small{font-size:11px;color:#bbb;overflow-wrap:anywhere}.account-menu-close{width:32px;height:32px;border:0;border-radius:50%;background:#414141;color:#fff;font-size:21px}.account-menu-item{position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:14px 9px;border:0;border-radius:12px;background:transparent;color:#fff;text-align:left}.account-menu-item:active{background:#ffffff12}.account-menu-item>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.account-menu-item strong{font-size:13px}.account-menu-icon{width:25px;text-align:center;font-size:21px;color:#eee}.account-menu-chevron{font-size:23px;color:#aaa}.account-menu-item i{position:static;flex:0 0 8px}.account-menu-item i[hidden]{display:none}.update-panel{display:none;position:fixed;z-index:80;inset:0;background:#000b;align-items:center;justify-content:center;padding:22px}.update-panel.open{display:flex}.update-card{width:min(100%,360px);background:#171717;border:1px solid #ffffff24;border-radius:18px;padding:20px;box-shadow:0 18px 60px #000b}.update-card h2{font-size:18px;margin:0 0 10px}.update-card p{font-size:13px;line-height:1.5;color:#ddd;margin:0 0 16px;white-space:pre-line}.update-actions{display:flex;gap:9px;justify-content:flex-end}.update-actions button{border:0;border-radius:10px;padding:10px 14px;font-weight:800}.update-cancel{background:#333;color:#fff}.update-confirm{background:var(--accent);color:#fff}.update-status{font-size:11px;color:#aaa;margin-top:12px}.update-progress{margin-top:14px}.update-progress[hidden]{display:none}.update-progress-track{height:10px;width:100%;overflow:hidden;border-radius:20px;background:#3a3a3a;border:1px solid #ffffff22}.update-progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#ff3048,#ff7a48);transition:width .18s ease}.update-progress-fill.indeterminate{width:35%;animation:updateProgressMove 1.1s ease-in-out infinite alternate}@keyframes updateProgressMove{from{transform:translateX(-10%)}to{transform:translateX(200%)}}.update-progress-label{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-size:11px;color:#ddd}.update-progress-label strong{color:#fff;font-variant-numeric:tabular-nums}
 .topbar{position:fixed;z-index:20;top:calc(10px + var(--safe-top));left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;text-shadow:0 2px 8px #000}
  .brand{font-size:19px;font-weight:900;letter-spacing:.4px;white-space:nowrap}
     .brand-name{display:inline-block;color:inherit}
     .brand-name b{color:var(--accent)}
-    .brand-flame{display:inline-block;margin-left:2px;font-size:17px;vertical-align:1px;filter:drop-shadow(0 0 5px #ff5a1d);transform-origin:50% 90%;animation:flameDance .55s ease-in-out infinite alternate}
-    @keyframes flameDance{from{transform:rotate(-9deg) scale(.94)}to{transform:rotate(9deg) scale(1.12)}}
-    @media(prefers-reduced-motion:reduce){.brand-flame{animation:none}}
 .top-label{font-size:12px;font-weight:700;background:#0008;padding:7px 11px;border-radius:20px}.top-actions{display:flex;align-items:center;gap:8px;pointer-events:auto}.admin-entry{border:1px solid #ffffff66;border-radius:18px;padding:7px 8px;background:#0009;color:#fff;font-size:10px;font-weight:800;letter-spacing:.2px}.top-actions{gap:5px}
 .donate{position:fixed;z-index:22;top:calc(42px + var(--safe-top));left:14px;right:auto;bottom:auto;width:auto;height:auto;padding:6px 9px;border-radius:14px;background:#071b12;color:#baffd7;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.3px;box-shadow:0 0 5px #16f58b88,0 0 12px #16f58b66,inset 0 0 5px #16f58b44;border:1px solid #48ff9b;pointer-events:auto;-webkit-tap-highlight-color:transparent;animation:donateNeon 2.2s ease-in-out infinite}
     @keyframes donateNeon{0%,100%{opacity:1;text-shadow:0 0 4px #8dffc0,0 0 8px #16f58b;box-shadow:0 0 5px #16f58b88,0 0 12px #16f58b66,inset 0 0 5px #16f58b44}50%{opacity:.62;text-shadow:0 0 2px #8dffc088;box-shadow:0 0 2px #16f58b44,0 0 5px #16f58b33,inset 0 0 2px #16f58b22}}
-    .donate:active{transform:scale(.94)}
     @media(prefers-reduced-motion:reduce){.donate{animation:none}}
 .info{position:absolute;z-index:5;left:14px;right:76px;bottom:calc(22px + var(--safe-bottom));padding:42px 0 8px;background:linear-gradient(transparent,#0009 28%,#000c);pointer-events:none}
-.info{opacity:1;transition:opacity 4s ease}.info.is-fading{opacity:0}
+.info{opacity:1;transition:opacity .18s ease}
+
+
+.video.controls-visible 
+body.player-playing .topbar,body.player-playing .donate,body.player-playing .video .info,body.player-playing .hint,body.player-playing .account-menu,body.player-playing .update-panel,body.player-playing .history-panel{opacity:1;visibility:visible;transition:opacity .18s ease,visibility .18s ease}
+body.player-playing:not(.player-controls-visible) .topbar,body.player-playing:not(.player-controls-visible) .donate,body.player-playing:not(.player-controls-visible) .video .info,body.player-playing:not(.player-controls-visible) .hint,body.player-playing:not(.player-controls-visible) .account-menu,body.player-playing:not(.player-controls-visible) .update-panel,body.player-playing:not(.player-controls-visible) .history-panel{opacity:0;visibility:hidden;pointer-events:none}
+
 .channel{font-size:14px;font-weight:800;margin-bottom:8px;text-shadow:0 1px 5px #000}
 .title{font-size:14px;line-height:1.4;font-weight:600;margin:0 0 12px;text-shadow:0 1px 5px #000}
 .hint{position:absolute;z-index:7;top:calc(58px + var(--safe-top));left:50%;transform:translateX(-50%);font-size:10px;color:#fff9;background:#0007;border-radius:15px;padding:6px 10px;white-space:nowrap;pointer-events:none}
-@media(min-width:700px){.video{max-width:430px;margin:0 auto}.topbar{left:max(14px,calc((100vw - 402px)/2));right:max(14px,calc((100vw - 402px)/2))}.feed{background:#101010}}@media(max-width:390px){.brand{font-size:16px}.brand-flame{font-size:15px}.account-avatar{flex-basis:32px;width:32px;height:32px;font-size:14px}.top-actions{gap:3px}.admin-entry{font-size:9px;padding:6px 5px;letter-spacing:0}}
+@media(min-width:700px){.video{max-width:430px;margin:0 auto}.topbar{left:max(14px,calc((100vw - 402px)/2));right:max(14px,calc((100vw - 402px)/2))}.feed{background:#101010}}@media(max-width:390px){.brand{font-size:16px}.account-avatar{flex-basis:32px;width:32px;height:32px;font-size:14px}.top-actions{gap:3px}.admin-entry{font-size:9px;padding:6px 5px;letter-spacing:0}}
 .history-panel{display:none;position:fixed;z-index:50;inset:0;background:#090909f5;padding:calc(18px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));overflow-y:auto}
 .history-panel.open{display:block}.history-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .history-header h2{font-size:17px;margin:0;font-weight:900}.history-header button{border:0;background:#252525;color:#fff;border-radius:50%;width:38px;height:38px;font-size:19px}
 .history-list{display:flex;flex-direction:column;gap:12px}.history-item{display:flex;gap:12px;align-items:center;background:#1b1b1b;border-radius:12px;padding:10px;border:1px solid #ffffff18;color:#fff;text-align:left;width:100%}
 .history-thumb{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:#333;flex-shrink:0}.history-copy{min-width:0;flex:1}.history-title{font-size:13px;line-height:1.35;font-weight:700;margin-bottom:8px}.history-time{font-size:11px;color:#bbb;margin-bottom:7px}.history-progress{height:4px;background:#555;border-radius:5px;overflow:hidden}.history-progress span{display:block;height:100%;background:var(--accent)}.history-empty{color:#bbb;font-size:14px;text-align:center;padding:35px 12px}
+
+.catalog-screen{display:block;position:fixed;inset:0;z-index:10;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:none;background:#080b12;padding:calc(66px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));}
+.catalog-refresh-indicator{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;color:#cbd5e1;font-size:12px;font-weight:700;opacity:0;transition:height .12s ease,opacity .12s ease}.catalog-refresh-indicator.active{height:48px;opacity:1}.catalog-refresh-spinner{width:17px;height:17px;flex:0 0 17px;border:2px solid #ffffff35;border-top-color:#ff3048;border-radius:50%;animation:catalogRefreshSpin .7s linear infinite}@keyframes catalogRefreshSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.catalog-refresh-spinner{animation:none;border-top-color:#ff3048;border-right-color:#ff3048}}.catalog-heading{margin:0 2px 18px;display:flex;flex-direction:column;gap:8px}.catalog-toolbar{display:flex;align-items:center;gap:8px}.catalog-refresh-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:0;padding:10px 14px;border:1px solid #ff3048;border-radius:10px;background:#241018;color:#fff;font-size:12px;font-weight:800}.catalog-refresh-button[hidden]{display:none!important}.catalog-search-input{display:block;width:100%;height:42px;margin-top:0;padding:0 13px;border:1px solid #64748b;border-radius:10px;background:#111827;color:#fff;font-size:14px;outline:none}.catalog-search-input:focus{border-color:#ff3048;box-shadow:0 0 0 2px #ff304833}
+.catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px;align-items:start}
+.catalog-card{min-width:0;padding:0;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.catalog-poster-wrap{position:relative;display:block;width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:9px;background:linear-gradient(145deg,#202b3b,#111722);box-shadow:0 5px 16px #0008}
+.catalog-poster{display:block;width:100%;height:100%;object-fit:cover;transition:none!important;transform:none!important}.catalog-card:active,.catalog-card:focus,.catalog-card:focus-visible{transform:none!important;filter:none!important;outline:none}.catalog-card:active .catalog-poster,.catalog-card:focus .catalog-poster{transform:none!important;filter:none!important}
+.catalog-play{position:absolute;right:9px;bottom:9px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ff3048;color:#fff;font-size:15px;box-shadow:0 2px 12px #0009}
+.catalog-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 1px 0;font-size:13px;line-height:1.35;font-weight:700;color:#e7ebf2}
+.catalog-empty{grid-column:1/-1;padding:35px 12px;text-align:center;color:#aab4c3;font-size:13px}
+#feed{display:none}
+#feed.player-mode{display:block}
+.back-catalog{display:none;position:fixed;top:calc(66px + var(--safe-top));left:14px;z-index:2147483647;pointer-events:auto;border:1px solid #ffffff40;border-radius:18px;padding:8px 12px;background:#080b12ef;color:#fff;font-size:10px;font-weight:800;box-shadow:0 4px 14px #0008}
+body.player-open .back-catalog{display:inline-flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease}body.player-open.player-controls-visible .back-catalog{opacity:1;visibility:visible;pointer-events:auto}
+body.player-open .catalog-screen{display:none}
+@media(min-width:700px){.catalog-screen{max-width:520px;left:50%;right:auto;transform:translateX(-50%);width:100%;border-left:1px solid #ffffff0c;border-right:1px solid #ffffff0c}.catalog-grid{gap:22px 16px}}
+
+
+#customSeekBar{display:none;position:fixed;z-index:2147483646;left:18px;right:18px;bottom:calc(14px + var(--safe-bottom));height:48px;padding:4px 0;touch-action:none;pointer-events:none;-webkit-tap-highlight-color:transparent}
+#customSeekBar .seek-time-row{display:flex;align-items:center;justify-content:space-between;margin:0 1px 8px;color:#fff;font-size:11px;line-height:13px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #000}
+#customSeekBar .seek-track{position:relative;width:100%;height:4px;border-radius:8px;background:#ffffff80;box-shadow:0 1px 4px #000b}
+#customSeekBar .seek-fill{position:absolute;left:0;top:0;height:100%;width:0;border-radius:8px;background:#ff3048}
+#customSeekBar .seek-thumb{position:absolute;top:50%;left:0;width:13px;height:13px;border-radius:50%;background:#ff3048;border:2px solid #fff;box-shadow:0 1px 6px #000;transform:translate(-50%,-50%)}
+body.player-open.player-controls-visible #customSeekBar{display:block;pointer-events:auto}
+.video-play-error{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;background:#080808f2;color:#fff;text-align:center}.video-play-error p{max-width:360px;margin:0;font-size:14px;line-height:1.5}.video-play-error button{border:0;border-radius:10px;padding:12px 16px;background:#ff3048;color:#fff;font-size:12px;font-weight:900}
+.video-premiere-notice{position:absolute;inset:0;z-index:19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;background:#080808ed;color:#fff;text-align:center}.video-premiere-notice strong{font-size:clamp(22px,6vw,32px);font-weight:900;letter-spacing:1px;color:#ff5367}.video-premiere-notice span{max-width:300px;font-size:14px;line-height:1.5;color:#eee}
+
 </style>
 </head>
 <body>
-<div class="topbar"><div class="brand"><span class="brand-name">DORA<b>MAX</b> GRÁTIS</span><span class="brand-flame" aria-hidden="true">🔥</span></div><div class="top-actions"><button class="admin-entry" id="continueBtn" type="button">CONTINUAR ASSISTINDO</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
-<div id="accountMenu" class="account-menu" aria-hidden="true"><section class="account-menu-card" role="dialog" aria-modal="true" aria-label="Menu da conta"><header class="account-menu-header"><div class="account-avatar large" id="accountMenuAvatar">D</div><div class="account-menu-heading"><strong>DORAMAX GRÁTIS</strong><small id="accountMenuSubtitle">Sua conta e novidades</small></div><button id="accountMenuClose" class="account-menu-close" type="button" aria-label="Fechar">×</button></header><button class="account-menu-item" id="accountMenuAccount" type="button"><span class="account-menu-icon">◉</span><span><strong>Minha conta / Login</strong><small id="accountMenuEmail">Entre ou veja sua conta conectada</small></span><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuNotifications" type="button"><span class="account-menu-icon">♧</span><span><strong>Avisos e novidades</strong><small id="accountMenuNotificationText">Avisos e novidades do DORAMAX</small></span><i id="accountMenuNotificationDot" hidden></i><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuUpdates" type="button"><span class="account-menu-icon">↓</span><span><strong>Instalar no iPhone</strong><small id="accountMenuUpdateText">Como adicionar à tela inicial</small></span><i id="accountMenuUpdateDot" hidden></i><span class="account-menu-chevron">›</span></button></section></div><div id="updatePanel" class="update-panel" aria-hidden="true"><div class="update-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><h2 id="updateTitle">DORAMAX no iPhone</h2><p id="updateMessage">Adicione o DORAMAX à tela inicial para abrir como um aplicativo.</p><div class="update-actions"><button class="update-cancel" id="updateCancel" type="button">Fechar</button><button class="update-confirm" id="updateConfirm" type="button" hidden>Baixar atualização</button></div><div class="update-status" id="updateStatus"></div><div class="update-progress" id="updateProgressBox" hidden><div class="update-progress-track"><div class="update-progress-fill" id="updateProgressFill"></div></div><div class="update-progress-label"><span id="updateProgressLabel">Preparando download...</span><strong id="updateProgressPercent">0%</strong></div></div></div></div>
+
+
+
+<div class="topbar"><div style="display:flex;align-items:center;gap:9px"><div class="brand"><span class="brand-name">DORA<b>MAX</b> GRÁTIS</span></div></div><div class="top-actions"><button class="admin-entry" id="continueBtn" type="button">CONTINUAR ASSISTINDO</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
+<button class="back-catalog" id="backCatalogBtn" type="button">‹ VOLTAR AO CATÁLOGO</button>
+<div id="customSeekBar" role="slider" aria-label="Progresso do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="seek-time-row"><span id="seekCurrentTime">00:00</span><span id="seekTotalTime">00:00</span></div><div class="seek-track"><div class="seek-fill"></div><div class="seek-thumb"></div></div></div>
+
+<div id="accountMenu" class="account-menu" aria-hidden="true"><section class="account-menu-card" role="dialog" aria-modal="true" aria-label="Menu da conta"><header class="account-menu-header"><div class="account-avatar large" id="accountMenuAvatar">D</div><div class="account-menu-heading"><strong>DORAMAX GRÁTIS</strong><small id="accountMenuSubtitle">Sua conta e novidades</small></div><button id="accountMenuClose" class="account-menu-close" type="button" aria-label="Fechar">×</button></header><button class="account-menu-item" id="accountMenuAccount" type="button"><span class="account-menu-icon">◉</span><span><strong>Minha conta / Login</strong><small id="accountMenuEmail">Entre ou veja sua conta conectada</small></span><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuNotifications" type="button"><span class="account-menu-icon">♧</span><span><strong>Notificações</strong><small id="accountMenuNotificationText">Nenhuma novidade por enquanto</small></span><i id="accountMenuNotificationDot" hidden></i><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuUpdates" type="button"><span class="account-menu-icon">↓</span><span><strong>Atualizações do aplicativo</strong><small id="accountMenuUpdateText">Verificar nova versão</small></span><i id="accountMenuUpdateDot" hidden></i><span class="account-menu-chevron">›</span></button></section></div><div id="updatePanel" class="update-panel" aria-hidden="true"><div class="update-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><h2 id="updateTitle">Atualização do DORAMAX</h2><p id="updateMessage">Verificando atualizações...</p><div class="update-actions"><button class="update-cancel" id="updateCancel" type="button">Fechar</button><button class="update-confirm" id="updateConfirm" type="button" hidden>Baixar atualização</button></div><div class="update-status" id="updateStatus"></div><div class="update-progress" id="updateProgressBox" hidden><div class="update-progress-track"><div class="update-progress-fill" id="updateProgressFill"></div></div><div class="update-progress-label"><span id="updateProgressLabel">Preparando download...</span><strong id="updateProgressPercent">0%</strong></div></div></div></div>
 <div id="historyPanel" class="history-panel" aria-hidden="true">
  <div class="history-header"><h2>CONTINUAR ASSISTINDO</h2><button id="closeHistory" type="button" aria-label="Fechar">✕</button></div>
  <div id="historyList" class="history-list"></div>
 </div>
-<a class="donate" href="https://link.picpay.com/p/17945341236af66aeb27abc" aria-label="Apoiar o DORAMAX pelo PicPay" title="Apoiar o DORAMAX">donate</a>
-<main id="feed" class="feed" aria-label="Feed vertical de vídeos">
+<button class="donate" id="pixDonateButton" type="button" aria-label="Doar via PIX para apoiar o DORAMAX" title="Doar via PIX">DOAR</button>
+<section id="catalogScreen" class="catalog-screen" aria-label="Catálogo de filmes e séries"><div id="catalogRefreshIndicator" class="catalog-refresh-indicator" aria-live="polite"><span class="catalog-refresh-spinner" aria-hidden="true"></span><span>Atualizando catálogo...</span></div><header class="catalog-heading"><input id="catalogSearchInput" class="catalog-search-input" type="search" placeholder="Escolha seu dorama favorito" aria-label="Pesquisar títulos do catálogo" autocomplete="off"><div class="catalog-toolbar"><button id="catalogRefreshButton" class="catalog-refresh-button" type="button">↻ Atualizar catálogo</button></div></header><div id="catalogGrid" class="catalog-grid"><div class="catalog-empty">Carregando catálogo...</div></div></section>
+<main id="feed" class="feed" aria-label="Reprodutor de vídeos">
 <section class="video" data-free-preview="true">
- <div class="player"><iframe data-src="https://www.youtube.com/embed/LccxdtzPvcU?playsinline=1&rel=0&controls=0&fs=0&enablejsapi=1&origin=__DORAMAX_ORIGIN__" title="Humiliated and paralyzed, the son-in-law activates a system and knocks his uncle down with a slap" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+ <div class="player"><iframe data-src="https://www.youtube.com/embed/LccxdtzPvcU?playsinline=1&rel=0&controls=1&fs=0&disablekb=0&iv_load_policy=3&cc_load_policy=0&modestbranding=1&enablejsapi=1&origin=https%3A%2F%2Fbinhozer09.github.io" title="Humiliated and paralyzed, the son-in-law activates a system and knocks his uncle down with a slap" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"></iframe></div>
  <div class="info"><h2 class="title">Humiliated and paralyzed, the son-in-law activates a system and knocks his uncle down with a slap</h2></div>
 </section>
 <section class="video" data-free-preview="true">
- <div class="player"><iframe data-src="https://www.youtube.com/embed/wtvWDbBLqdc?playsinline=1&rel=0&controls=0&fs=0&enablejsapi=1&origin=__DORAMAX_ORIGIN__" title="O chefão do submundo mandou espancar um homem comum, mas acabou de joelhos diante do Deus da Guerra!" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+ <div class="player"><iframe data-src="https://www.youtube.com/embed/wtvWDbBLqdc?playsinline=1&rel=0&controls=1&fs=0&disablekb=0&iv_load_policy=3&cc_load_policy=0&modestbranding=1&enablejsapi=1&origin=https%3A%2F%2Fbinhozer09.github.io" title="O chefão do submundo mandou espancar um homem comum, mas acabou de joelhos diante do Deus da Guerra!" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"></iframe></div>
  <div class="info"><h2 class="title">O chefão do submundo mandou espancar um homem comum, mas acabou de joelhos diante do Deus da Guerra!</h2></div>
 </section>
 <section class="video" data-free-preview="true">
- <div class="player"><iframe data-src="https://www.youtube.com/embed/FioURf9_CyU?playsinline=1&rel=0&controls=0&fs=0&enablejsapi=1&origin=__DORAMAX_ORIGIN__" title="Humilhado como mecânico por cinco anos, ele é revelado no palco como o Deus das Pistas" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+ <div class="player"><iframe data-src="https://www.youtube.com/embed/FioURf9_CyU?playsinline=1&rel=0&controls=1&fs=0&disablekb=0&iv_load_policy=3&cc_load_policy=0&modestbranding=1&enablejsapi=1&origin=https%3A%2F%2Fbinhozer09.github.io" title="Humilhado como mecânico por cinco anos, ele é revelado no palco como o Deus das Pistas" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"></iframe></div>
  <div class="info"><h2 class="title">Humilhado como mecânico por cinco anos, ele é revelado no palco como o Deus das Pistas</h2></div>
 </section>
-
 
 
 
@@ -308,6 +349,100 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:
 // Solicita ao Android/WebView que preserve os dados locais do app entre aberturas.
 try{if(navigator.storage&&typeof navigator.storage.persist==='function')navigator.storage.persist().catch(()=>{});}catch(_){}
 const feed=document.getElementById('feed');
+
+
+const DORAMAX_LOGS_STORAGE_KEY='doramax_fullscreen_logs_v1';
+let doramaxLogBuffer=[];
+try{
+ const savedLogs=JSON.parse(localStorage.getItem(DORAMAX_LOGS_STORAGE_KEY)||'[]');
+ if(Array.isArray(savedLogs))doramaxLogBuffer=savedLogs.filter(item=>item&&typeof item==='object').slice(-500);
+}catch(_){doramaxLogBuffer=[];}
+function doramaxPersistLogs(){
+ try{localStorage.setItem(DORAMAX_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer.slice(-500)));}
+ catch(error){try{doramaxLogBuffer.splice(0,Math.max(1,doramaxLogBuffer.length-250));localStorage.setItem(DORAMAX_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer));}catch(_){}}
+}
+let doramaxLogPersistTimer=null;
+function doramaxLog(event,details={}){try{doramaxLogBuffer.push({t:new Date().toISOString(),event,...details});if(doramaxLogBuffer.length>500)doramaxLogBuffer.splice(0,doramaxLogBuffer.length-500);if(!doramaxLogPersistTimer)doramaxLogPersistTimer=setTimeout(()=>{doramaxLogPersistTimer=null;doramaxPersistLogs();},2500);if(doramaxLogsPanel?.classList.contains('open'))doramaxRefreshLogsText();}catch(_){}}
+const DORAMAX_DIAGNOSTICS_URL='https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/player-diagnostics';
+const doramaxSentDiagnostics=new Set();
+const doramaxStartTimeouts=new WeakMap();
+const doramaxStartRetries=new WeakMap();
+function doramaxClearStartTimeout(frame){
+ const timer=doramaxStartTimeouts.get(frame);
+ if(timer){clearTimeout(timer);doramaxStartTimeouts.delete(frame);}
+}
+function doramaxShowPremiereNotice(frame){const box=frame?.closest('.video')?.querySelector('.player');if(!box||box.querySelector('.video-premiere-notice'))return;const n=document.createElement('div');n.className='video-premiere-notice';const h=document.createElement('strong');h.textContent='VAI ESTREAR AINDA';const d=document.createElement('span');d.textContent='AGUARDE A ESTREIA';n.append(h,d);box.appendChild(n);}
+function doramaxClearPremiereNotice(frame){const n=frame?.closest('.video')?.querySelector('.video-premiere-notice');if(n)n.remove();}
+function doramaxWatchStartTimeout(frame){
+ if(!frame||doramaxStartTimeouts.has(frame))return;
+ const timer=setTimeout(()=>{
+  doramaxStartTimeouts.delete(frame);
+  if(activeFrame!==frame)return;
+  const player=players.get(frame);
+  let state=null;
+  try{state=player?.getPlayerState?.()??null;}catch(_){}
+  if(window.YT?.PlayerState && state===YT.PlayerState.PLAYING){doramaxStartRetries.delete(frame);return;}
+  const id=videoId(frame);
+  const retries=doramaxStartRetries.get(frame)||0;
+  if(id&&player&&typeof player.loadVideoById==='function'&&retries<1){
+   doramaxStartRetries.set(frame,retries+1);
+   doramaxLog('youtube_player_start_retry',{videoId:id,retry:retries+1,playerState:state,...doramaxCurrentState()});
+   try{player.loadVideoById({videoId:id,suggestedQuality:'large'});}catch(error){doramaxLog('youtube_player_retry_error',{videoId:id,message:String(error)});}
+   setTimeout(()=>{
+    if(activeFrame!==frame)return;
+    try{players.get(frame)?.playVideo?.();}catch(error){doramaxLog('youtube_player_retry_play_error',{videoId:id,message:String(error)});}
+    doramaxWatchStartTimeout(frame);
+   },1500);
+   return;
+  }
+  doramaxShowPremiereNotice(frame);
+  doramaxLog('youtube_player_start_timeout',{videoId:id||null,timeoutMs:9000,playerState:state,retries,...doramaxCurrentState()});
+  doramaxSendDiagnostic('youtube_player_start_timeout',frame,408,{player_state:state,iframe_connected:!!frame?.isConnected,iframe_src:frame?.getAttribute('src')||'',network_online:navigator.onLine,visibility_state:document.visibilityState,timeout_ms:9000});
+ },9000);
+ doramaxStartTimeouts.set(frame,timer);
+}
+function doramaxSendDiagnostic(event,frame,errorCode=null,details=null){
+ try{
+  const id=videoId(frame)||null;
+  if(!id)return;
+  const key=id+':'+event+':'+(errorCode??'');
+  if(doramaxSentDiagnostics.has(key))return;
+  doramaxSentDiagnostics.add(key);
+  const card=frame?.closest('.video');
+  const title=(frame?.getAttribute('title')||card?.querySelector('.title')?.textContent||'').trim().slice(0,200);
+  const safeDetails=details&&typeof details==='object'?{
+   player_state:Number.isFinite(details.player_state)?details.player_state:null,
+   iframe_connected:typeof details.iframe_connected==='boolean'?details.iframe_connected:null,
+   iframe_src:typeof details.iframe_src==='string'?details.iframe_src.slice(0,500):'',
+   network_online:typeof details.network_online==='boolean'?details.network_online:null,
+   visibility_state:typeof details.visibility_state==='string'?details.visibility_state.slice(0,20):'',
+   timeout_ms:Number.isFinite(details.timeout_ms)?details.timeout_ms:null
+  }:null;
+  const diagnosticHeaders={'Content-Type':'application/json'};
+  const diagnosticApiKey=window.doramaxGetDiagnosticApiKey?.();
+  const diagnosticToken=window.doramaxGetDiagnosticAuthToken?.();
+  if(diagnosticApiKey)diagnosticHeaders.apikey=diagnosticApiKey;
+  if(diagnosticToken)diagnosticHeaders.Authorization='Bearer '+diagnosticToken;
+  fetch(DORAMAX_DIAGNOSTICS_URL,{method:'POST',headers:diagnosticHeaders,body:JSON.stringify({video_id:id,video_title:title,event,error_code:errorCode,details:safeDetails})}).catch(()=>{});
+ }catch(_){}
+}
+function doramaxCurrentState(){const card=activeFrame?.closest('.video')||null;const frame=card?.querySelector('iframe')||activeFrame;return{videoId:videoId(frame)||null,scrollTop:Math.round(feed.scrollTop),cardIndex:card?cards.indexOf(card):-1,iframeConnected:!!frame?.isConnected};}
+function doramaxRefreshLogsText(){const output=document.getElementById('doramaxLogsText');if(output)output.value=doramaxLogBuffer.map(item=>JSON.stringify(item)).join('\n');}
+const doramaxLogsButton=document.getElementById('doramaxLogsButton'),doramaxLogsPanel=document.getElementById('doramaxLogsPanel');
+doramaxLogsButton?.addEventListener('click',()=>{doramaxLog('logs_panel_open',doramaxCurrentState());doramaxRefreshLogsText();doramaxLogsPanel?.classList.add('open');doramaxLogsPanel?.setAttribute('aria-hidden','false');});
+document.getElementById('doramaxCloseLogs')?.addEventListener('click',()=>{doramaxLogsPanel?.classList.remove('open');doramaxLogsPanel?.setAttribute('aria-hidden','true');});
+document.getElementById('doramaxCopyLogs')?.addEventListener('click',async()=>{doramaxLog('copy_logs_requested',doramaxCurrentState());doramaxRefreshLogsText();const output=document.getElementById('doramaxLogsText'),button=document.getElementById('doramaxCopyLogs');try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(output.value);button.textContent='COPIADO!';}else{output.focus();output.select();button.textContent=document.execCommand('copy')?'COPIADO!':'SELECIONE E COPIE';}}catch(_){try{output.focus();output.select();}catch(__){}button.textContent='SELECIONE E COPIE';}});
+window.addEventListener('error',event=>doramaxLog('javascript_error',{message:String(event.message||'erro'),file:String(event.filename||'').split('/').pop(),line:event.lineno||0}));
+window.addEventListener('unhandledrejection',event=>doramaxLog('unhandled_rejection',{message:String(event.reason?.message||event.reason||'rejeição').slice(0,240)}));
+document.addEventListener('keydown',event=>{if(event.key==='Escape'||event.key==='Backspace')doramaxLog('back_key_pressed',{key:event.key,...doramaxCurrentState()});},true);
+const doramaxFrameMutationObserver=new MutationObserver(records=>records.forEach(record=>{if(record.type==='attributes'&&record.attributeName==='src'){const frame=record.target;doramaxLog('iframe_src_changed',{videoId:videoId(frame)||null,srcState:frame.getAttribute('src')==='about:blank'?'about:blank':(frame.getAttribute('src')?'youtube-embed':'empty'),connected:frame.isConnected,...doramaxCurrentState()});}}));
+doramaxFrameMutationObserver.observe(feed,{subtree:true,attributes:true,attributeFilter:['src']});
+
+doramaxLog('app_session_started',{version:'fixed-crop-fullscreen-1',previousLogsLoaded:doramaxLogBuffer.length});
+window.addEventListener('pagehide',()=>{doramaxLog('app_pagehide',{});doramaxPersistLogs();try{saveHistory(true);}catch(_){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){doramaxLog('app_hidden',{});doramaxPersistLogs();}});
+
+
 let cards=[...document.querySelectorAll('.video')];
 let frames=cards.map(card=>card.querySelector('iframe')).filter(Boolean);
 const preparedFrames=new Set(frames.filter(frame=>{
@@ -321,6 +456,27 @@ const continueBtn=document.getElementById('continueBtn');
 const closeHistory=document.getElementById('closeHistory');
 const players=new WeakMap();
 const pendingSeek=new Map();
+const pendingSeekLastAttempt=new Map();
+function applyPendingResume(frame,player){
+ if(!frame||!player)return false;
+ const id=videoId(frame),target=pendingSeek.get(id);
+ if(!id||!Number.isFinite(target)||target<=0)return false;
+ try{
+  // O seek só é confiável depois que o YouTube realmente iniciou a reprodução.
+  // Aplicar antes de PLAYING pode ser perdido e o vídeo começa do zero.
+  if(typeof player.getPlayerState==='function'&&player.getPlayerState()!==YT.PlayerState.PLAYING)return false;
+  const duration=player.getDuration();
+  if(!(duration>0))return false;
+  const safeTarget=Math.min(target,Math.max(0,duration-1));
+  const current=player.getCurrentTime();
+  if(Number.isFinite(current)&&Math.abs(current-safeTarget)<=2.5){pendingSeek.delete(id);pendingSeekLastAttempt.delete(id);return true;}
+  const now=Date.now(),last=pendingSeekLastAttempt.get(id)||0;
+  if(now-last>=700&&typeof player.seekTo==='function'){
+   pendingSeekLastAttempt.set(id,now);player.seekTo(safeTarget,true);
+  }
+ }catch(_){}
+ return false;
+}
 let activeFrame=null;
 let progressTimer=null;
 let progressFrame=null;
@@ -328,9 +484,204 @@ let history=[];
 try{history=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');if(!Array.isArray(history))history=[];}catch(_){history=[];}
 
 const WATCHED_KEY='doramax_watched_videos_v1';
+
+const catalogGrid=document.getElementById('catalogGrid');
+const backCatalogBtn=document.getElementById('backCatalogBtn');
+function catalogPosterUrl(id,quality='maxresdefault'){
+ return 'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+quality+'.jpg';
+}
+function loadCatalogPoster(img,id,quality='maxresdefault'){
+ const key=id+':'+quality,url=catalogPosterUrl(id,quality);
+ if(img.dataset.posterKey!==key){img.dataset.posterKey=key;img.src=url;}
+}
+let catalogRenderItems=[];
+let catalogDisplayItems=[];
+let catalogRenderIndex=0;
+let catalogRenderObserver=null;
+let catalogRenderSentinel=null;
+const catalogCardNodes=new Map();
+let catalogRefreshing=false;
+let catalogPullStartY=null;
+const CATALOG_GRID_BATCH_SIZE=12;
+function buildCatalogCard(video,index){
+ const card=document.createElement('button');card.type='button';card.className='catalog-card';card.setAttribute('aria-label','Assistir '+(video.title||'vídeo'));
+ const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';
+ const img=document.createElement('img');img.className='catalog-poster';img.loading=index<4?'eager':'lazy';img.decoding='async';img.setAttribute('fetchpriority',index<4?'high':'auto');img.alt='Capa de '+(video.title||'vídeo');
+ loadCatalogPoster(img,video.id);
+ img.onerror=function(){if(!this.dataset.fallback){this.dataset.fallback='1';loadCatalogPoster(this,video.id,'hqdefault');}else{this.style.opacity='0';}};
+ const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);
+ const title=document.createElement('span');title.className='catalog-title';title.textContent=video.title||'Vídeo sem título';
+ card.append(wrap,title);card.addEventListener('click',()=>playCatalogVideo(video.id));catalogCardNodes.set(video.id,card);return card;
+}
+function appendCatalogGridBatch(){
+ if(!catalogGrid||catalogRenderIndex>=catalogDisplayItems.length){
+  catalogRenderObserver?.disconnect();catalogRenderSentinel?.remove();catalogRenderSentinel=null;return;
+ }
+ const end=Math.min(catalogRenderIndex+CATALOG_GRID_BATCH_SIZE,catalogDisplayItems.length);
+ const fragment=document.createDocumentFragment();
+ for(;catalogRenderIndex<end;catalogRenderIndex++){const video=catalogDisplayItems[catalogRenderIndex];const existing=catalogCardNodes.get(video.id);fragment.appendChild(existing||buildCatalogCard(video,catalogRenderIndex));}
+ if(catalogRenderSentinel)catalogGrid.insertBefore(fragment,catalogRenderSentinel);else catalogGrid.appendChild(fragment);
+ if(catalogRenderIndex>=catalogDisplayItems.length){catalogRenderObserver?.disconnect();catalogRenderSentinel?.remove();catalogRenderSentinel=null;}
+}
+function renderCatalog(){
+ if(!catalogGrid)return;
+ // Usa a ordem normal do catálogo remoto; nenhum vídeo fica preso ao topo.
+ const source=remoteCatalogVideos;
+ const seen=new Set();
+ catalogRenderItems=source.filter(item=>item.id&&item.source==='lucasdramascurtos'&&!seen.has(item.id)&&(seen.add(item.id),true));
+ catalogDisplayItems=catalogRenderItems;
+ catalogRenderIndex=0;
+ catalogRenderObserver?.disconnect();catalogRenderObserver=null;
+ catalogRenderSentinel?.remove();catalogRenderSentinel=null;
+ catalogCardNodes.clear();
+ catalogGrid.replaceChildren();
+ if(!catalogRenderItems.length){catalogGrid.innerHTML='<div class="catalog-empty">Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.</div>';return;}
+ // O botão de pagamento/doação permanece fora do grid e visível desde a abertura.
+ const firstEnd=Math.min(CATALOG_GRID_BATCH_SIZE,catalogRenderItems.length);
+ const fragment=document.createDocumentFragment();
+ for(;catalogRenderIndex<firstEnd;catalogRenderIndex++)fragment.appendChild(buildCatalogCard(catalogRenderItems[catalogRenderIndex],catalogRenderIndex));
+ catalogGrid.appendChild(fragment);
+ if(catalogRenderIndex<catalogRenderItems.length){
+  catalogRenderSentinel=document.createElement('div');
+  catalogRenderSentinel.className='catalog-load-sentinel';
+  catalogRenderSentinel.setAttribute('aria-hidden','true');
+  catalogRenderSentinel.style.cssText='grid-column:1/-1;height:2px;width:100%;pointer-events:none;';
+  catalogGrid.appendChild(catalogRenderSentinel);
+  catalogRenderObserver=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting))appendCatalogGridBatch();
+  },{root:document.getElementById('catalogScreen'),rootMargin:'700px 0px',threshold:0});
+  catalogRenderObserver.observe(catalogRenderSentinel);
+ }
+}
+function shufflePaidCatalog(){
+ if(catalogRefreshing||catalogRenderItems.length<=1)return;
+ catalogRefreshing=true;
+ const indicator=document.getElementById('catalogRefreshIndicator');
+ indicator?.classList.add('active');
+ // Embaralha todos os vídeos igualmente, sem reservar os três primeiros.
+ const shuffled=[...catalogRenderItems];
+ for(let i=shuffled.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+ if(shuffled.length>1&&shuffled.every((item,index)=>item.id===catalogRenderItems[index]?.id))shuffled.push(shuffled.shift());
+ catalogRenderItems=shuffled;
+ catalogDisplayItems=catalogSearchInput?.value.trim()?catalogRenderItems.filter(item=>normalizeCatalogSearch(item.title||'').includes(normalizeCatalogSearch(catalogSearchInput.value))):catalogRenderItems;
+ // Reordena apenas os cards que já estão renderizados. Não limpa o grid,
+ // não reinicia a paginação e não consulta o Supabase novamente.
+ const fragment=document.createDocumentFragment();
+ for(const item of catalogRenderItems){
+  const card=catalogCardNodes.get(item.id);
+  if(card?.isConnected)fragment.appendChild(card);
+ }
+ if(catalogRenderSentinel?.isConnected)catalogGrid.insertBefore(fragment,catalogRenderSentinel);
+ else catalogGrid.appendChild(fragment);
+ window.setTimeout(()=>{
+  indicator?.classList.remove('active');
+  catalogRefreshing=false;
+ },350);
+}
+let catalogCanShuffle=true;
+const catalogRefreshButton=document.getElementById('catalogRefreshButton');
+if(catalogRefreshButton)catalogRefreshButton.hidden=false;
+catalogRefreshButton?.addEventListener('click',shufflePaidCatalog);
+
+const catalogSearchButton=document.getElementById('catalogSearchButton');
+const catalogSearchInput=document.getElementById('catalogSearchInput');
+function normalizeCatalogSearch(value){
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+}
+function renderCatalogSearchResults(){
+ if(!catalogGrid)return;
+ const query=normalizeCatalogSearch(catalogSearchInput?.value||'');
+ catalogDisplayItems=query?catalogRenderItems.filter(item=>normalizeCatalogSearch(item.title||'').includes(query)):catalogRenderItems;
+ catalogRenderIndex=0;
+ catalogRenderObserver?.disconnect();catalogRenderObserver=null;
+ catalogRenderSentinel?.remove();catalogRenderSentinel=null;
+ catalogGrid.replaceChildren();
+ if(!catalogDisplayItems.length){
+  const empty=document.createElement('div');empty.className='catalog-empty';
+  empty.textContent=query?'Nenhum dorama encontrado com esse título.':'Nenhum vídeo disponível.';
+  catalogGrid.appendChild(empty);return;
+ }
+ const end=Math.min(CATALOG_GRID_BATCH_SIZE,catalogDisplayItems.length);
+ const fragment=document.createDocumentFragment();
+ for(;catalogRenderIndex<end;catalogRenderIndex++){
+  const video=catalogDisplayItems[catalogRenderIndex];
+  fragment.appendChild(catalogCardNodes.get(video.id)||buildCatalogCard(video,catalogRenderIndex));
+ }
+ catalogGrid.appendChild(fragment);
+ if(catalogRenderIndex<catalogDisplayItems.length){
+  catalogRenderSentinel=document.createElement('div');
+  catalogRenderSentinel.className='catalog-load-sentinel';
+  catalogRenderSentinel.setAttribute('aria-hidden','true');
+  catalogRenderSentinel.style.cssText='grid-column:1/-1;height:2px;width:100%;pointer-events:none;';
+  catalogGrid.appendChild(catalogRenderSentinel);
+  catalogRenderObserver=new IntersectionObserver(entries=>{
+   if(entries.some(entry=>entry.isIntersecting))appendCatalogGridBatch();
+  },{root:document.getElementById('catalogScreen'),rootMargin:'700px 0px',threshold:0});
+  catalogRenderObserver.observe(catalogRenderSentinel);
+ }
+}
+ catalogSearchInput?.addEventListener('input',renderCatalogSearchResults);
+
+function openPlayerMode(){
+  document.body.classList.add('player-open');
+  feed.classList.add('player-mode');
+  try{
+    if(window.DoramaxAndroid?.setCatalogAdsVisible)window.DoramaxAndroid.setCatalogAdsVisible(false);
+    if(window.DoramaxAndroid?.setPlayerImmersive)window.DoramaxAndroid.setPlayerImmersive(true);
+  }catch(_){}
+}
+function returnToCatalog(){
+ const current=activeFrame;
+ if(current){try{const player=players.get(current);if(player&&player.getCurrentTime){upsertProgress(current.closest('.video'),player.getCurrentTime(),player.getDuration());saveHistory(true);}}catch(_){}pauseFrame(current);}
+ activeFrame=null;
+ if(progressTimer){clearInterval(progressTimer);progressTimer=null;progressFrame=null;}
+ saveFeedPosition(true);
+ feed.classList.remove('player-mode');
+ document.body.classList.remove('player-open');
+ try{
+  if(window.DoramaxAndroid?.setPlayerImmersive)window.DoramaxAndroid.setPlayerImmersive(false);
+  if(window.DoramaxAndroid?.setCatalogAdsVisible)window.DoramaxAndroid.setCatalogAdsVisible(true);
+ }catch(_){}
+}
+function playCatalogVideo(id){
+ let target=findVideoCard(id);
+ if(!target)target=ensureVideoCardLoaded(id);
+ if(!target){console.warn('[DORAMAX] Vídeo não encontrado no catálogo:',id);return;}
+ if(typeof window.doramaxCanPlayCard!=='function'||!window.doramaxCanPlayCard(target)){
+  openPlayerMode();
+  showPlayerControls(target);
+  requestAnimationFrame(()=>target.scrollIntoView({behavior:'auto',block:'start'}));
+  return;
+ }
+ openPlayerMode();
+ showPlayerControls(target);
+ const frame=target.querySelector('iframe');
+ const saved=history.find(item=>item.id===id);
+ if(saved&&Number(saved.seconds)>0)pendingSeek.set(id,Number(saved.seconds));
+ // Inicia a preparação do iframe/player no próprio toque, sem esperar o próximo frame visual.
+ activeFrame=frame;
+ doramaxWatchStartTimeout(frame);
+ activateFrame(frame);
+ ensurePlayer(frame);
+ requestAnimationFrame(()=>{
+  target.scrollIntoView({behavior:'auto',block:'start'});
+  const player=players.get(frame);
+  if(saved&&player){
+   // Retoma primeiro a reprodução; o evento PLAYING aplica o seek salvo.
+   try{player.playVideo();}catch(_){}
+   applyPendingResume(frame,player);
+  }
+ });
+}
+if(backCatalogBtn)backCatalogBtn.addEventListener('click',returnToCatalog);
+
 let watchedVideoIds=new Set();
 let remoteCatalogVideos=[];
 try{watchedVideoIds=new Set(JSON.parse(localStorage.getItem(WATCHED_KEY)||'[]'));}catch(_){watchedVideoIds=new Set();}
+renderCatalog();
 function saveWatchedVideos(){
  try{localStorage.setItem(WATCHED_KEY,JSON.stringify([...watchedVideoIds].slice(-5000)));}catch(_){}
 }
@@ -347,14 +698,14 @@ function buildVideoCard(video){
  const section=document.createElement('section');section.className='video';
  const player=document.createElement('div');player.className='player';
  const frame=document.createElement('iframe');
- frame.setAttribute('data-src','https://www.youtube.com/embed/'+encodeURIComponent(video.id)+'?playsinline=1&rel=0&controls=0&fs=0&enablejsapi=1&origin=__DORAMAX_ORIGIN__');
+ frame.setAttribute('data-src','https://www.youtube.com/embed/'+encodeURIComponent(video.id)+'?playsinline=1&rel=0&controls=1&fs=0&disablekb=0&iv_load_policy=3&cc_load_policy=0&modestbranding=1&enablejsapi=1&origin=https%3A%2F%2Fbinhozer09.github.io');
  frame.title=video.title||'Vídeo novo';frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';frame.allowFullscreen=true;
- player.appendChild(frame);section.appendChild(player);
+ frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope';frame.allowFullscreen=false;frame.removeAttribute('allowfullscreen');
+ player.appendChild(frame);
+ section.appendChild(player);
  const info=document.createElement('div');info.className='info';
  const heading=document.createElement('h2');heading.className='title';heading.textContent=video.title||'Vídeo novo';
  info.appendChild(heading);section.appendChild(info);
- ensureSeekBar(section);
  return section;
 }
 function nextUnusedCatalogVideo(){
@@ -370,7 +721,7 @@ function replaceCompletedVideo(frame){
  if(!nextVideo)return;
  oldCard.dataset.replacing='true';
  watchedVideoIds.add(completedId);saveWatchedVideos();
- history=history.filter(item=>item.id!==completedId);saveHistory();
+ history=history.filter(item=>item.id!==completedId);saveHistory(true);
  try{observer.unobserve(oldCard);}catch(_){}
  try{pauseFrame(frame);}catch(_){}
  if(activeFrame===frame)activeFrame=null;
@@ -413,7 +764,7 @@ function findVideoCard(id){
 function ensureVideoCardLoaded(id){
  let target=findVideoCard(id);
  let guard=0;
- while(!target&&catalogQueue.length&&guard++<Math.ceil(1000/CATALOG_BATCH_SIZE)+1){
+ while(!target&&catalogQueue.length&&guard++<Math.ceil(600/CATALOG_BATCH_SIZE)+1){
   appendCatalogBatch();
   target=findVideoCard(id);
  }
@@ -453,65 +804,88 @@ function cardData(card){
  const frame=card.querySelector('iframe');
  return {id:videoId(frame),title:card.querySelector('.title')?.textContent?.trim()||frame?.title||'Vídeo',card,frame};
 }
+const customSeekBar=document.getElementById('customSeekBar');
+const customSeekFill=customSeekBar?.querySelector('.seek-fill');
+const customSeekThumb=customSeekBar?.querySelector('.seek-thumb');
+const seekCurrentTime=document.getElementById('seekCurrentTime');
+const seekTotalTime=document.getElementById('seekTotalTime');
+let seekPointerActive=false;
+function formatSeekTime(value){
+ const seconds=Math.max(0,Math.floor(Number(value)||0));
+ const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),remaining=seconds%60;
+ return hours>0?[hours,minutes,remaining].map((part,index)=>index===0?String(part):String(part).padStart(2,'0')).join(':'):[minutes,remaining].map(part=>String(part).padStart(2,'0')).join(':');
+}
+function updateSeekBar(frame,current,duration){
+ if(!customSeekBar||!frame)return;
+ if(seekCurrentTime)seekCurrentTime.textContent=formatSeekTime(current);
+ if(seekTotalTime)seekTotalTime.textContent=formatSeekTime(duration);
+ if(!(duration>0))return;
+ const percent=Math.max(0,Math.min(100,(Number(current)||0)/duration*100));
+ customSeekFill.style.width=percent+'%';
+ customSeekThumb.style.left=percent+'%';
+ customSeekBar.setAttribute('aria-valuenow',String(Math.round(percent)));
+}
+function seekFromPointer(event){
+ const frame=activeFrame;if(!frame)return;
+ const player=players.get(frame);if(!player||typeof player.getDuration!=='function'||typeof player.seekTo!=='function')return;
+ const rect=customSeekBar.getBoundingClientRect();
+ const fraction=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+ const duration=player.getDuration();if(!(duration>0))return;
+ updateSeekBar(frame,duration*fraction,duration);
+ if(event.type==='pointerup'||event.type==='pointerdown')player.seekTo(duration*fraction,true);
+ showPlayerControls(frame.closest('.video'));
+}
+customSeekBar?.addEventListener('pointerdown',event=>{seekPointerActive=true;try{customSeekBar.setPointerCapture(event.pointerId);}catch(_){}seekFromPointer(event);});
+customSeekBar?.addEventListener('pointermove',event=>{if(!seekPointerActive)return;const frame=activeFrame,player=frame&&players.get(frame);if(!player)return;const rect=customSeekBar.getBoundingClientRect(),fraction=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));updateSeekBar(frame,(player.getDuration()||0)*fraction,player.getDuration());});
+customSeekBar?.addEventListener('pointerup',event=>{if(!seekPointerActive)return;seekPointerActive=false;seekFromPointer(event);});
+customSeekBar?.addEventListener('pointercancel',()=>{seekPointerActive=false;});
+customSeekBar?.addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;event.preventDefault();window.doramaxSeekBy(event.key==='ArrowRight'?10:-10);});
+
 const playerControlTimers=new WeakMap();
 function showPlayerControls(card){
  if(!card)return;
  const old=playerControlTimers.get(card);if(old)clearTimeout(old);
+ document.body.classList.add('player-controls-visible');
  card.classList.add('controls-visible');
- const timer=setTimeout(()=>{card.classList.remove('controls-visible');playerControlTimers.delete(card);},3200);
+ const timer=setTimeout(()=>{
+  card.classList.remove('controls-visible');
+  document.body.classList.remove('player-controls-visible');
+  playerControlTimers.delete(card);
+ },2800);
  playerControlTimers.set(card,timer);
 }
-function ensureSeekBar(card){
- if(!card||card.querySelector('.seekbar'))return;
- const tapLayer=document.createElement('div');tapLayer.className='player-tap-layer';tapLayer.setAttribute('aria-label','Mostrar controles do vídeo');
- tapLayer.addEventListener('click',()=>showPlayerControls(card));
- const center=document.createElement('button');center.type='button';center.className='center-control';center.setAttribute('aria-label','Reproduzir ou pausar');center.textContent='Ⅱ';
- center.addEventListener('click',event=>{
-  event.stopPropagation();const frame=card.querySelector('iframe'),player=players.get(frame);
-  if(player&&typeof player.getPlayerState==='function'){
-   try{if(player.getPlayerState()===1){player.pauseVideo();center.textContent='▶';}else{player.playVideo();center.textContent='Ⅱ';}}catch(_){}
-  }
-  showPlayerControls(card);
- });
- card.append(tapLayer,center);
- const bar=document.createElement('div');bar.className='seekbar';
- const input=document.createElement('input');input.type='range';input.min='0';input.max='1000';input.step='1';input.value='0';input.setAttribute('aria-label','Adiantar ou voltar o vídeo');
- bar.appendChild(input);card.appendChild(bar);
- const stop=event=>{event.stopPropagation();showPlayerControls(card);};
- ['pointerdown','touchstart','touchmove','touchend','click'].forEach(type=>input.addEventListener(type,stop,{passive:type.startsWith('touch')}));
- input.addEventListener('input',()=>{
-  const player=players.get(card.querySelector('iframe'));
-  const duration=player&&typeof player.getDuration==='function'?player.getDuration():0;
-  const fraction=Number(input.value)/1000;
-  bar.style.setProperty('--seek-progress',(fraction*100)+'%');
-  if(duration>0)bar.dataset.seekSeconds=String(duration*fraction);
- });
- input.addEventListener('change',()=>{
-  const player=players.get(card.querySelector('iframe'));
-  const seconds=Number(bar.dataset.seekSeconds);
-  if(player&&Number.isFinite(seconds)&&typeof player.seekTo==='function'){
-   try{player.seekTo(seconds,true);}catch(error){console.warn('[DORAMAX] Não foi possível buscar esta posição:',error);}
-  }
- });
- input.addEventListener('pointerup',()=>showPlayerControls(card));
+window.doramaxRevealPlayerControls=function(){
+ const card=activeFrame&&activeFrame.closest('.video');
+ if(card&&document.body.classList.contains('player-open'))showPlayerControls(card);
+};
+window.doramaxSeekBy=function(seconds){
+ const frame=activeFrame;if(!frame||!document.body.classList.contains("player-open"))return;
+ const player=players.get(frame);if(!player||typeof player.getCurrentTime!=="function"||typeof player.seekTo!=="function")return;
+ try{const duration=player.getDuration();const target=Math.max(0,Math.min(duration||Infinity,player.getCurrentTime()+(Number(seconds)||0)));player.seekTo(target,true);showPlayerControls(frame.closest(".video"));}catch(error){console.warn("[DORAMAX] Falha ao buscar trecho:",error);}
+};
+function keepPlayerControlsVisible(card){
+ const old=playerControlTimers.get(card);if(old)clearTimeout(old);
+ playerControlTimers.delete(card);
+ document.body.classList.remove('player-playing');
+ document.body.classList.add('player-controls-visible');
+ card?.classList.add('controls-visible');
 }
-function updateSeekBar(frame,seconds,duration){
- const card=frame&&frame.closest('.video');if(!card)return;
- ensureSeekBar(card);
- const bar=card.querySelector('.seekbar'),input=bar&&bar.querySelector('input');
- if(!input||!Number.isFinite(duration)||duration<=0||!Number.isFinite(seconds))return;
- const fraction=Math.max(0,Math.min(1,seconds/duration));
- input.value=String(Math.round(fraction*1000));
- bar.style.setProperty('--seek-progress',(fraction*100)+'%');
+let lastHistoryPersistAt=0;
+function saveHistory(force=false){
+ const now=Date.now();
+ if(force||now-lastHistoryPersistAt>=4000){
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,50)));lastHistoryPersistAt=now;}catch(_){}
+ }
+ if(historyPanel?.classList.contains('open'))renderHistory();
 }
-cards.forEach(ensureSeekBar);
-function saveHistory(){
- try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,50)));}catch(_){}
- renderHistory();
-}
+window.doramaxSaveActiveProgress=function(){
+ const frame=activeFrame;
+ if(!frame)return;
+ try{const player=players.get(frame);if(player&&typeof player.getCurrentTime==='function')upsertProgress(frame.closest('.video'),player.getCurrentTime(),player.getDuration());saveHistory(true);}catch(_){}
+};
 function upsertProgress(card,seconds,duration){
  const data=cardData(card);
- if(!data.id||!Number.isFinite(seconds)||seconds<3)return;
+ if(!data.id||!Number.isFinite(seconds)||seconds<1)return;
  const percent=duration>0?Math.min(100,Math.round(seconds/duration*100)):0;
  if(duration>0&&seconds>=duration-12||percent>=97){
    history=history.filter(item=>item.id!==data.id);
@@ -545,7 +919,7 @@ function renderHistory(){
   historyList.appendChild(card);
  });
 }
-function openHistory(){renderHistory();historyPanel.classList.add('open');historyPanel.setAttribute('aria-hidden','false');}
+function openHistory(){historyPanel.classList.add('open');historyPanel.setAttribute('aria-hidden','false');historyList.innerHTML='<div class="history-empty">Carregando seus vídeos...</div>';requestAnimationFrame(()=>requestAnimationFrame(renderHistory));}
 function hideHistory(){historyPanel.classList.remove('open');historyPanel.setAttribute('aria-hidden','true');}
 continueBtn.addEventListener('click',openHistory);
 closeHistory.addEventListener('click',hideHistory);
@@ -567,35 +941,14 @@ const accountMenuNotificationText=document.getElementById('accountMenuNotificati
 const accountMenuEmail=document.getElementById('accountMenuEmail');
 const accountMenuSubtitle=document.getElementById('accountMenuSubtitle');
 const accountAvatarText=document.getElementById('accountAvatarText');
-const updateMessage=document.getElementById('updateMessage');
-const updateStatus=document.getElementById('updateStatus');
-const updateConfirm=document.getElementById('updateConfirm');
-const updateCancel=document.getElementById('updateCancel');
 function openAccountMenu(){accountMenu.classList.add('open');accountMenu.setAttribute('aria-hidden','false');}
 function closeAccountMenu(){accountMenu.classList.remove('open');accountMenu.setAttribute('aria-hidden','true');}
-function openInfoPanel(title,message,status){
- document.getElementById('updateTitle').textContent=title;
- updateMessage.textContent=message;
- updateStatus.textContent=status||'';
- updateConfirm.hidden=true;
- document.getElementById('updateProgressBox').hidden=true;
- updatePanel.classList.add('open');updatePanel.setAttribute('aria-hidden','false');
-}
-function closeUpdatePanel(){updatePanel.classList.remove('open');updatePanel.setAttribute('aria-hidden','true');}
 accountMenuButton.addEventListener('click',openAccountMenu);
 accountMenuClose.addEventListener('click',closeAccountMenu);
 accountMenu.addEventListener('click',event=>{if(event.target===accountMenu)closeAccountMenu();});
 accountMenuAccount.addEventListener('click',()=>{closeAccountMenu();window.dispatchEvent(new CustomEvent('doramax:open-account'));});
-accountMenuNotifications.addEventListener('click',()=>{
- closeAccountMenu();
- const notice=window.__doramaxRemoteConfig?.notice||{};
- const message=notice.enabled===true&&notice.text?notice.text:'Não há avisos novos no momento. Fique de olho nesta área para acompanhar as novidades do DORAMAX.';
- openInfoPanel('Avisos e novidades',message,'Os avisos publicados pelo DORAMAX aparecem aqui.');
-});
-accountMenuUpdates.addEventListener('click',()=>{
- closeAccountMenu();
- openInfoPanel('Instalar no iPhone','Para deixar o DORAMAX na tela inicial do seu iPhone:\n\n1. Abra este site no Safari.\n2. Toque no botão Compartilhar (quadrado com seta para cima).\n3. Escolha “Adicionar à Tela de Início”.\n4. Confirme em “Adicionar”.\n\nDepois, abra pelo ícone do DORAMAX como se fosse um aplicativo.','As atualizações do DORAMAX iOS entram automaticamente pela internet. Não é necessário baixar APK nem instalar pela App Store.');
-});
+accountMenuNotifications.addEventListener('click',()=>{closeAccountMenu();accountMenuUpdateText.textContent=availableAppUpdate?'Nova versão disponível':'Nenhuma atualização pendente';updateMessage.textContent='Verificando atualizações...';updateConfirm.hidden=true;updateStatus.textContent='';updatePanel.classList.add('open');updatePanel.setAttribute('aria-hidden','false');checkAppUpdate(true);});
+accountMenuUpdates.addEventListener('click',()=>{closeAccountMenu();updateMessage.textContent='Verificando atualizações...';updateConfirm.hidden=true;updateStatus.textContent='';updatePanel.classList.add('open');updatePanel.setAttribute('aria-hidden','false');checkAppUpdate(true);});
 window.addEventListener('doramax:account-state',event=>{
  const email=event.detail?.email||'';
  const name=event.detail?.name||'';
@@ -607,15 +960,137 @@ window.addEventListener('doramax:account-state',event=>{
  document.getElementById('accountMenuAvatar').textContent=initial;
 });
 window.dispatchEvent(new CustomEvent('doramax:request-account-state'));
-updateDot.hidden=true;accountMenuUpdateDot.hidden=true;accountMenuNotificationDot.hidden=true;
-accountMenuUpdateText.textContent='Como adicionar à tela inicial';
-accountMenuNotificationText.textContent='Avisos e novidades do DORAMAX';
-updateCancel.addEventListener('click',closeUpdatePanel);
-updateConfirm.addEventListener('click',closeUpdatePanel);
-updatePanel.addEventListener('click',event=>{if(event.target===updatePanel)closeUpdatePanel();});
+const updateMessage=document.getElementById('updateMessage');
+const updateStatus=document.getElementById('updateStatus');
+const updateConfirm=document.getElementById('updateConfirm');
+const updateCancel=document.getElementById('updateCancel');
+let availableAppUpdate=null;
+let updateCheckBusy=false;
+function closeUpdatePanel(){updatePanel.classList.remove('open');updatePanel.setAttribute('aria-hidden','true');}
+function installedVersionLabel(){
+ const name=window.DoramaxAndroid?.getVersionName?.();
+ if(name)return name;
+ const code=window.DoramaxAndroid?.getVersionCode?.();
+ const knownVersions={99:'5.62',100:'5.63'};
+ return knownVersions[code]||(code?'código '+code:'6.20 (iOS)');
+}
+window.doramaxUpdateProgress=function(percent,message){
+ const box=document.getElementById('updateProgressBox');
+ const fill=document.getElementById('updateProgressFill');
+ const label=document.getElementById('updateProgressLabel');
+ const value=document.getElementById('updateProgressPercent');
+ if(!box||!fill||!label||!value)return;
+ if(availableAppUpdate){
+  updateStatus.textContent='Atualização selecionada: versão '+(availableAppUpdate.latestVersionName||availableAppUpdate.latestVersionCode)+'.';
+ }
+ if(percent===-2){
+  updateStatus.textContent=message||'O download falhou.';
+  updateConfirm.disabled=false;updateCancel.disabled=false;
+  return;
+ }
+ box.hidden=false;
+ label.textContent=message||'Baixando atualização...';
+ if(percent<0){
+  fill.classList.add('indeterminate');fill.style.width='35%';value.textContent='...';
+ }else{
+  fill.classList.remove('indeterminate');fill.style.width=Math.max(0,Math.min(100,percent))+'%';
+  value.textContent=Math.max(0,Math.min(100,percent))+'%';
+ }
+ if(percent===100){
+  updateDownloaded=true;
+  updateMessage.textContent='Download concluído! Se a tela de instalação fechar ou você voltar depois, toque em Instalar agora para abrir novamente.';
+  updateStatus.textContent='Versão '+(availableAppUpdate?.latestVersionName||availableAppUpdate?.latestVersionCode)+' baixada e pronta para instalar. Confirme a instalação na tela do Android.';
+  updateConfirm.hidden=false;updateConfirm.disabled=false;updateConfirm.textContent='Instalar agora';
+  updateCancel.disabled=false;
+ }
+};
+let updateDownloaded=false;
+let promptedUpdateVersionCode=0;
+function openUpdatePanel(){
+ updateConfirm.disabled=false;updateCancel.disabled=false;
+ updatePanel.classList.add('open');updatePanel.setAttribute('aria-hidden','false');
+ const currentVersion=installedVersionLabel();
+ if(availableAppUpdate){
+  updateMessage.textContent=updateDownloaded?'Versão '+availableAppUpdate.latestVersionName+' baixada.':'Nova versão '+availableAppUpdate.latestVersionName+' disponível.';
+  updateConfirm.hidden=false;updateConfirm.textContent=updateDownloaded?'Instalar agora':'Baixar atualização';
+  updateStatus.textContent=updateDownloaded?'Versão atual: '+currentVersion+' • Atualização: '+availableAppUpdate.latestVersionName+' (pronta para instalar).':'Versão atual: '+currentVersion+' • Nova versão: '+availableAppUpdate.latestVersionName+'.';
+ }else{
+  updateMessage.textContent='Você está usando a versão mais recente do DORAMAX.';
+  updateConfirm.hidden=true;updateStatus.textContent='Versão atual: '+currentVersion+'.';
+ }
+}
+function checkAppUpdate(showResult=false){
+ if(updateCheckBusy)return;
+ updateCheckBusy=true;
+ if(showResult){updateMessage.textContent='Verificando atualizações...';updateConfirm.hidden=true;}
+ if(!window.DoramaxAndroid?.checkForUpdates){
+  updateCheckBusy=false;
+  updateStatus.textContent='Versão atual: 6.20 • Atualização automática pelo site.';
+  if(showResult){
+   updateMessage.textContent='DORAMAX GRÁTIS para iOS — versão 6.20. As atualizações do site serão aplicadas automaticamente quando uma nova versão for publicada.';
+   updatePanel.classList.add('open');
+   updatePanel.setAttribute('aria-hidden','false');
+  }
+  return;
+ }
+ window.__doramaxShowUpdateResult=showResult;
+ window.DoramaxAndroid.checkForUpdates();
+}
+window.doramaxReceiveUpdate=function(raw){
+ let update=null,error=null;
+ try{
+  const result=JSON.parse(raw||'{}');
+  if(result.error)error=result.error;
+  if(result.available===true)update=result;
+ }catch(e){error=e?.message||'Resposta inválida do servidor.';}
+ availableAppUpdate=update;
+ updateDownloaded=!!(availableAppUpdate&&window.DoramaxAndroid?.hasDownloadedUpdate?.());
+ updateDot.hidden=!availableAppUpdate;accountMenuUpdateDot.hidden=!availableAppUpdate;accountMenuNotificationDot.hidden=!availableAppUpdate;
+ accountMenuUpdateText.textContent=availableAppUpdate?'Nova versão '+(availableAppUpdate.latestVersionName||'disponível'):'Versão atual: '+installedVersionLabel();
+ accountMenuNotificationText.textContent=availableAppUpdate?'Há uma atualização esperando por você':'Nenhuma novidade por enquanto';
+ const showResult=!!window.__doramaxShowUpdateResult;
+ if(error){
+  updateStatus.textContent='Falha ao verificar: '+error;
+  if(showResult){updateMessage.textContent='Não foi possível verificar atualizações.';updateConfirm.hidden=true;updatePanel.classList.add('open');}
+ }else if(availableAppUpdate){
+  const detectedCode=Number(availableAppUpdate.latestVersionCode||0);
+  if(detectedCode>promptedUpdateVersionCode){
+   promptedUpdateVersionCode=detectedCode;
+   openUpdatePanel();
+  }
+ }else if(showResult){openUpdatePanel();}
+ updateCheckBusy=false;
+};
 
-function pauseFrame(frame){
- if(!frame)return;
+updateCancel.addEventListener('click',closeUpdatePanel);
+updatePanel.addEventListener('click',event=>{if(event.target===updatePanel)closeUpdatePanel();});
+updateConfirm.addEventListener('click',()=>{
+ if(!availableAppUpdate)return;
+ if(updateDownloaded&&window.DoramaxAndroid?.installDownloadedUpdate){
+  updateStatus.textContent='Abrindo o instalador do Android para a versão '+availableAppUpdate.latestVersionName+' (código '+availableAppUpdate.latestVersionCode+').';
+  window.DoramaxAndroid.installDownloadedUpdate();
+  return;
+ }
+ if(window.DoramaxAndroid?.downloadUpdate){
+  updateConfirm.textContent='Baixando...';
+  updateStatus.textContent='Preparando o download da versão '+availableAppUpdate.latestVersionName+' (código '+availableAppUpdate.latestVersionCode+').';
+  const box=document.getElementById('updateProgressBox');if(box)box.hidden=false;
+  const fill=document.getElementById('updateProgressFill');if(fill){fill.classList.add('indeterminate');fill.style.width='35%';}
+  const label=document.getElementById('updateProgressLabel');if(label)label.textContent='Conectando ao servidor...';
+  const value=document.getElementById('updateProgressPercent');if(value)value.textContent='...';
+  updateConfirm.disabled=true;updateCancel.disabled=true;
+  window.doramaxUpdateProgress(0,'Conectando ao servidor...');
+  window.DoramaxAndroid.downloadUpdate(availableAppUpdate.apkUrl,availableAppUpdate.apkSha256||"",Number(availableAppUpdate.apkSizeBytes||0),Number(availableAppUpdate.latestVersionCode||0));
+ }else{
+  updateStatus.textContent='O download automático estará disponível na versão Android do aplicativo.';
+ }
+});
+checkAppUpdate(false);
+window.setInterval(()=>checkAppUpdate(false),15*60*1000);
+window.addEventListener('online',()=>checkAppUpdate(false));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppUpdate(false);});
+
+function pauseFrame(frame){ if(!frame)return;
  const src=frame.getAttribute('src')||'';
  if(!src||src==='about:blank'||!/youtube\.com\/embed\//.test(src))return;
  try{const player=players.get(frame);if(player&&typeof player.pauseVideo==='function')player.pauseVideo();}catch(_){}
@@ -631,43 +1106,81 @@ function ensurePlayer(frame){
   const player=new YT.Player(frame,{
    events:{
     onReady:event=>{
+     // O callback pode chegar antes de o construtor retornar e registrar o player.
+     // Registra a instância recebida no próprio evento para não descartar o onReady.
+     if(!players.has(frame))players.set(frame,event.target);
      if(players.get(frame)!==event.target)return;
-     players.set(frame,event.target);
      try{updateSeekBar(frame,event.target.getCurrentTime(),event.target.getDuration());}catch(_){}
      const id=videoId(frame),seek=pendingSeek.get(id);
-     if(Number.isFinite(seek)){event.target.seekTo(seek,true);pendingSeek.delete(id);}
+     const saved=history.find(item=>item.id===id);
+     const resumeAt=Number.isFinite(seek)?seek:(saved?Number(saved.seconds):NaN);
+     if(Number.isFinite(resumeAt)&&resumeAt>0){pendingSeek.set(id,resumeAt);applyPendingResume(frame,event.target);}
      const card=frame.closest('.video');
-     if(card&&activeFrame===frame&&card.getBoundingClientRect().top<innerHeight*0.65&&card.getBoundingClientRect().bottom>innerHeight*0.35){
-      try{event.target.playVideo();}catch(_){}
+     const isActiveCard=!!card&&card===activeFrame?.closest('.video');
+     doramaxLog('youtube_player_ready',{videoId:videoId(frame)||null,isActiveCard,iframeConnected:frame.isConnected,iframeSrc:frame.getAttribute('src')||'',...doramaxCurrentState()});
+     if(card&&activeFrame===frame&&(isActiveCard||(card.getBoundingClientRect().top<innerHeight*0.65&&card.getBoundingClientRect().bottom>innerHeight*0.35))){
+      doramaxWatchStartTimeout(frame);
+      try{event.target.playVideo();}catch(error){doramaxLog('youtube_play_on_ready_error',{message:String(error)});}
      }else{
       try{event.target.pauseVideo();}catch(_){}
      }
     },
+    onError:event=>{
+     const code=Number(event.data);
+     doramaxClearStartTimeout(frame);
+     doramaxStartRetries.delete(frame);
+     doramaxLog('youtube_player_error',{videoId:videoId(frame)||null,errorCode:code,iframeConnected:frame.isConnected,iframeSrc:frame.getAttribute('src')||'',...doramaxCurrentState()});
+     doramaxSendDiagnostic('youtube_player_error',frame,code,{iframe_connected:!!frame?.isConnected,iframe_src:frame?.getAttribute('src')||'',network_online:navigator.onLine,visibility_state:document.visibilityState});
+     const playerBox=frame.closest('.video')?.querySelector('.player');
+     if(playerBox&&!playerBox.querySelector('.video-play-error')){
+      const panel=document.createElement('div');panel.className='video-play-error';
+      const message=document.createElement('p');
+      const messages={2:'O identificador deste vídeo é inválido.',5:'O player HTML5 do YouTube falhou ao iniciar. Verifique a conexão.',100:'Este vídeo foi removido, ficou privado ou não está disponível no YouTube.',101:'O responsável pelo vídeo não permite reprodução dentro de outros aplicativos.',150:'O responsável pelo vídeo não permite reprodução dentro de outros aplicativos.',153:'O YouTube não conseguiu validar a origem da reprodução.'};
+      message.textContent=(messages[code]||'O YouTube não conseguiu reproduzir este vídeo.')+' (código '+code+')';
+      const back=document.createElement('button');back.type='button';back.textContent='VOLTAR AO CATÁLOGO';back.addEventListener('click',returnToCatalog);
+      panel.append(message,back);playerBox.appendChild(panel);
+     }
+    },
     onStateChange:event=>{
+     // Alguns WebViews entregam o primeiro estado imediatamente após onReady.
+     if(!players.has(frame))players.set(frame,event.target);
      if(players.get(frame)!==event.target)return;
-     const controlButton=frame.closest('.video')?.querySelector('.center-control');
-     if(controlButton)controlButton.textContent=event.data===YT.PlayerState.PLAYING?'Ⅱ':'▶';
-     if(event.data===YT.PlayerState.ENDED){
+      const stateNames={[-1]:'UNSTARTED',[0]:'ENDED',[1]:'PLAYING',[2]:'PAUSED',[3]:'BUFFERING',[5]:'CUED'};
+      try{doramaxLog('youtube_player_state',{videoId:videoId(frame)||null,state:event.data,stateName:stateNames[event.data]||'UNKNOWN',currentTime:event.target.getCurrentTime(),duration:event.target.getDuration(),...doramaxCurrentState()});}catch(_){}
+          if(event.data===YT.PlayerState.ENDED){
       if(progressTimer&&progressFrame===frame){clearInterval(progressTimer);progressTimer=null;progressFrame=null;}
       try{upsertProgress(frame.closest('.video'),event.target.getDuration(),event.target.getDuration());}catch(_){}
       replaceCompletedVideo(frame);
       return;
      }
      if(event.data===YT.PlayerState.PLAYING){
+  const resumeId=videoId(frame),resumeSeconds=pendingSeek.get(resumeId);
+  if(Number.isFinite(resumeSeconds)&&resumeSeconds>0){
+   try{applyPendingResume(frame,event.target);}
+   catch(error){doramaxLog('resume_seek_retry',{videoId:resumeId,seconds:resumeSeconds,message:String(error)});}
+  }
+  doramaxClearPremiereNotice(frame);
+  doramaxStartRetries.delete(frame);
+  doramaxClearStartTimeout(frame);
+  doramaxSendDiagnostic('youtube_player_playing',frame,null);
       if(activeFrame!==frame){try{event.target.pauseVideo();}catch(_){}return;}
       pauseOthers(frame);
+      const playingCard=frame.closest('.video');document.body.classList.add('player-playing');showPlayerControls(playingCard);
+      
       if(progressTimer)clearInterval(progressTimer);
       progressFrame=frame;
       progressTimer=setInterval(()=>{
        try{
         if(event.target.getPlayerState()===YT.PlayerState.PLAYING){
          const current=event.target.getCurrentTime(),duration=event.target.getDuration();
+         applyPendingResume(frame,event.target);
          upsertProgress(frame.closest('.video'),current,duration);updateSeekBar(frame,current,duration);
         }
        }catch(_){}
-      },2000);
+      },500);
      }else{
-      try{const current=event.target.getCurrentTime(),duration=event.target.getDuration();upsertProgress(frame.closest('.video'),current,duration);updateSeekBar(frame,current,duration);}catch(_){}
+      const pausedCard=frame.closest('.video');if(event.data===YT.PlayerState.PAUSED){keepPlayerControlsVisible(pausedCard);}else if(event.data===YT.PlayerState.ENDED){document.body.classList.remove('player-playing','player-controls-visible');pausedCard?.classList.remove('controls-visible');}
+      try{const current=event.target.getCurrentTime(),duration=event.target.getDuration();upsertProgress(frame.closest('.video'),current,duration);if(event.data===YT.PlayerState.PAUSED)saveHistory(true);updateSeekBar(frame,current,duration);}catch(_){}
       if(progressTimer&&progressFrame===frame){clearInterval(progressTimer);progressTimer=null;progressFrame=null;}
      }
     }
@@ -676,7 +1189,7 @@ function ensurePlayer(frame){
   players.set(frame,player);
  }catch(error){console.warn('Não foi possível iniciar controle de retomada',error);}
 }
-window.onYouTubeIframeAPIReady=function(){cards.forEach(card=>{const rect=card.getBoundingClientRect();if(rect.top<innerHeight&&rect.bottom>0)ensurePlayer(card.querySelector('iframe'));});};
+window.onYouTubeIframeAPIReady=function(){cards.forEach(card=>{const rect=card.getBoundingClientRect();if(rect.top<innerHeight&&rect.bottom>0){const frame=card.querySelector('iframe');if(!frame)return;activateFrame(frame);ensurePlayer(frame);}});};
 const apiScript=document.createElement('script');apiScript.src='https://www.youtube.com/iframe_api';apiScript.async=true;document.head.appendChild(apiScript);
 
 function resumeVideo(item){
@@ -687,22 +1200,49 @@ function resumeVideo(item){
   console.warn('[DORAMAX] Vídeo salvo não está disponível no catálogo atual:',item.id);
   return;
  }
+ if(typeof window.doramaxCanPlayCard==='function'&&!window.doramaxCanPlayCard(target)){
+  openPlayerMode();
+  requestAnimationFrame(()=>target.scrollIntoView({behavior:'auto',block:'start'}));
+  return;
+ }
+ openPlayerMode();
  pendingSeek.set(item.id,Math.max(0,Number(item.seconds)||0));
- target.scrollIntoView({behavior:'smooth',block:'start'});
+ target.scrollIntoView({behavior:'auto',block:'start'});
  const frame=target.querySelector('iframe');
+ activeFrame=frame;
+ doramaxWatchStartTimeout(frame);
  activateFrame(frame);
  ensurePlayer(frame);
  const player=players.get(frame);
- if(player&&typeof player.seekTo==='function'){
-  try{player.seekTo(Math.max(0,Number(item.seconds)||0),true);pendingSeek.delete(item.id);}catch(_){}
+ if(player){
+  // Se o player já existe (iframe reutilizado), precisa iniciar novamente.
+  // O seek será aplicado quando o estado mudar para PLAYING.
+  try{player.playVideo();}catch(_){}
+  applyPendingResume(frame,player);
  }
 }
+window.doramaxPlayUnlockedCard=function(card){
+ if(!card)return;
+ const frame=card.querySelector('iframe');
+ if(!frame)return;
+ requestAnimationFrame(()=>{
+  card.scrollIntoView({behavior:'auto',block:'start'});
+  activeFrame=frame;
+  doramaxWatchStartTimeout(frame);
+  activateFrame(frame);
+  ensurePlayer(frame);
+  const player=players.get(frame);
+  if(player&&typeof player.playVideo==='function'){
+   try{player.playVideo();}catch(_){}
+  }
+ });
+};
 function activateFrame(frame){
  if(!frame)return;
  const current=frame.getAttribute('src')||'';
  if(frame.dataset.src&&(!current||current==='about:blank')){
   frame.loading='eager';
-  frame.src=frame.dataset.src.replace('__DORAMAX_ORIGIN__',encodeURIComponent(location.origin));
+  frame.src=frame.dataset.src;
   preparedFrames.add(frame);
  }else if(current&&current!=='about:blank'&&/youtube\.com\/embed\//.test(current)){
   preparedFrames.add(frame);
@@ -711,8 +1251,10 @@ function activateFrame(frame){
 function unloadFrame(card){
  const frame=card?.querySelector('iframe');
  if(!frame)return;
+ doramaxClearStartTimeout(frame);
+ doramaxStartRetries.delete(frame);
  const current=frame.getAttribute('src')||'';
- if(current&&current!=='about:blank'&&/youtube\.com\/embed\//.test(current)){
+ if(current&&current!=='about:blank'&&/youtube[.]com[/]embed[/]/.test(current)){
   const player=players.get(frame);
   if(player&&typeof player.getCurrentTime==='function'){
    try{
@@ -724,9 +1266,21 @@ function unloadFrame(card){
   pauseFrame(frame);
   if(activeFrame===frame)activeFrame=null;
   if(progressTimer&&progressFrame===frame){clearInterval(progressTimer);progressTimer=null;progressFrame=null;}
-  frame.dataset.src=current;
+  // Invalida callbacks antigos e troca o iframe antes de destruir o player.
+  // Assim o destroy() nunca remove o iframe novo nem deixa o card sem player.
+  const freshFrame=document.createElement('iframe');
+  freshFrame.dataset.src=current;
+  freshFrame.title=frame.title||'Vídeo';
+  freshFrame.loading='lazy';
+  freshFrame.referrerPolicy='strict-origin-when-cross-origin';
+  freshFrame.allow=frame.allow||'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope';
+  freshFrame.allowFullscreen=false;
   players.delete(frame);
-  frame.src='about:blank';
+  const frameIndex=frames.indexOf(frame);
+  if(frame.isConnected)frame.replaceWith(freshFrame);
+  if(frameIndex>=0)frames[frameIndex]=freshFrame;
+  preparedFrames.delete(frame);
+  try{player?.destroy?.();}catch(_){}
  }
  preparedFrames.delete(frame);
 }
@@ -741,15 +1295,33 @@ feed.addEventListener('scroll',()=>{
 
 const observer=new IntersectionObserver(entries=>{
  entries.forEach(entry=>{
+  // Durante a reprodução em tela cheia, o observer não pode trocar o vídeo
+  // escolhido pelo usuário enquanto o layout/scroll é atualizado.
+  if(document.body.classList.contains('player-open'))return;
   const card=entry.target,frame=card.querySelector('iframe'),info=card.querySelector('.info');
   if(!frame)return;
+  // O card fica fixed no modo tela cheia e sai da área observada do feed.
+  // Ignorar essa saída evita que o observer pause o vídeo durante a expansão.
+  if(false){activeFrame=frame;return;}
   if(entry.isIntersecting&&entry.intersectionRatio>=0.65){
+   if(typeof window.doramaxCanPlayCard==='function'&&!window.doramaxCanPlayCard(card)){
+    pauseFrame(frame);
+    if(activeFrame===frame)activeFrame=null;
+    doramaxClearStartTimeout(frame);
+    return;
+   }
+   if(activeFrame!==frame)doramaxLog('observer_selected_video',{previousVideoId:videoId(activeFrame)||null,newVideoId:videoId(frame)||null,intersectionRatio:Number(entry.intersectionRatio.toFixed(3)),...doramaxCurrentState()});
    activeFrame=frame;
+   doramaxWatchStartTimeout(frame);
    const activeIndex=frames.indexOf(frame);
-   // Mantém apenas o player atual e um único próximo, conforme o sentido da rolagem.
+   // Mantém o player atual e prepara até dois próximos na direção da rolagem.
+   // O limite de três iframes evita recriações frequentes sem carregar o catálogo inteiro.
    const nextIndex=activeIndex+scrollDirection;
    const keepFrames=new Set([frame]);
-   if(nextIndex>=0&&nextIndex<frames.length)keepFrames.add(frames[nextIndex]);
+   for(let ahead=1;ahead<=2;ahead++){
+    const warmIndex=activeIndex+(scrollDirection*ahead);
+    if(warmIndex>=0&&warmIndex<frames.length)keepFrames.add(frames[warmIndex]);
+   }
    keepFrames.forEach(readyFrame=>activateFrame(readyFrame));
    [...preparedFrames].forEach(readyFrame=>{
     if(!keepFrames.has(readyFrame)){
@@ -768,7 +1340,7 @@ const observer=new IntersectionObserver(entries=>{
    }
   }else{
    pauseFrame(frame);
-   if(activeFrame===frame)activeFrame=null;
+   if(activeFrame===frame){activeFrame=null;doramaxClearStartTimeout(frame);}
    const player=players.get(frame);
    if(player&&typeof player.getCurrentTime==='function'){
     try{upsertProgress(card,player.getCurrentTime(),player.getDuration());}catch(_){}
@@ -779,8 +1351,10 @@ const observer=new IntersectionObserver(entries=>{
  });
 },{root:feed,threshold:[0,0.25,0.65,0.9]});
 cards.forEach(card=>observer.observe(card));
+window.addEventListener('pagehide',()=>{window.doramaxSaveActiveProgress?.();});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
+  window.doramaxSaveActiveProgress?.();
   frames.forEach(frame=>{
    pauseFrame(frame);const player=players.get(frame);
    if(player&&typeof player.getCurrentTime==='function'){
@@ -790,7 +1364,7 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 
-const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_video_catalog_v1';
+const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_lucas_catalog_v2';
 let catalogRequest=null;
 let catalogCacheApplied=false;
 let catalogReady=false;
@@ -843,14 +1417,15 @@ function startCatalogBatchLoading(){
 function applyVideoCatalog(data){
  if(!data||!Array.isArray(data.videos))return;
  catalogReady=true;
- remoteCatalogVideos=data.videos.map(video=>({...video,id:String(video&&video.id||'').trim()})).filter(video=>video.id);
+ remoteCatalogVideos=data.videos.map(video=>({...video,id:String(video&&video.id||'').trim()})).filter(video=>video.id&&video.source==='lucasdramascurtos');
+ renderCatalog();
  const known=new Set([...feed.querySelectorAll('iframe')].map(frame=>videoId(frame)).filter(Boolean));
- const slots=Math.max(0,1000-feed.querySelectorAll('.video').length);
+ const slots=Math.max(0,600-feed.querySelectorAll('.video').length);
  catalogQueue=remoteCatalogVideos.filter(video=>{
-  if(known.has(video.id)||watchedVideoIds.has(video.id))return false;
+  if(known.has(video.id))return false;
   known.add(video.id);return true;
  }).slice(0,slots);
- if(catalogQueue.length)startCatalogBatchLoading();
+ if(catalogQueue.length)window.setTimeout(startCatalogBatchLoading,0);
  if(!scrollRestored)restoreFeedPosition();
 }
 function loadCachedVideoCatalog(){
@@ -867,13 +1442,13 @@ async function loadRemoteVideos(){
  const timeout=setTimeout(()=>controller.abort(),9000);
  catalogRequest=(async()=>{
   try{
-   const response=await fetch('https://maigqgxtlecxmkeqmjxz.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&order=position.asc,created_at.desc&limit=1000',{
+   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=eq.lucasdramascurtos&order=position.asc,created_at.desc&limit=600',{
     method:'GET',
     cache:'no-store',
     signal:controller.signal,
     headers:{
-     'apikey':'sb_publishable_Pyw8JZ7W7mZY8-SCN5Klkg_pkzhU39n',
-     'Authorization':'Bearer sb_publishable_Pyw8JZ7W7mZY8-SCN5Klkg_pkzhU39n',
+     'apikey':'sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK',
+     'Authorization':'Bearer sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK',
      'Accept':'application/json'
     }
    });
@@ -882,7 +1457,7 @@ async function loadRemoteVideos(){
    if(!Array.isArray(rows)||!rows.length)throw new Error('Catálogo vazio ou formato inválido no Supabase');
    const data={videos:rows.filter(video=>video&&String(video.id||'').trim()&&String(video.source||'').trim())};
    if(!data.videos.length)throw new Error('Nenhum vídeo ativo do canal configurado');
-   try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:1,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
+   try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:2,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
    applyVideoCatalog(data);
   }catch(error){console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);restoreFeedPosition();}
   finally{clearTimeout(timeout);catalogRequest=null;}
@@ -900,6 +1475,8 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('online', () => loadRemoteVideos());
 
 window.addEventListener('pagehide',()=>{
+ try{window.doramaxSaveActiveProgress?.();}catch(_){}
+ saveHistory(true);
  if(progressTimer){clearInterval(progressTimer);progressTimer=null;progressFrame=null;}
  frames.forEach(frame=>{
   pauseFrame(frame);const player=players.get(frame);
@@ -909,11 +1486,42 @@ window.addEventListener('pagehide',()=>{
  });
 });
 </script>
+<script src="./web-rewarded.js"></script>
 <script src="./access.js"></script>
 <script>
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('DORAMAX offline shell indisponível:',error)));
-}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("DORAMAX offline shell indisponível:",error)));}
 </script>
+<script>
+(() => {
+ const button = document.getElementById('pixDonateButton');
+ if (!button) return;
+ const pixCode = '00020126330014br.gov.bcb.pix01110804216150652040000530398654045.005802BR5925ROBERT SATURNINO DE CARVA6009Sao Paulo62290525REC6B01EC29E0A5F84122310663043889';
+ button.addEventListener('click', async () => {
+  try {
+   if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(pixCode);
+   } else {
+    const field = document.createElement('textarea');
+    field.value = pixCode;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand('copy');
+    field.remove();
+    if (!copied) throw new Error('Não foi possível copiar');
+   }
+   const original = button.textContent;
+   button.textContent = 'PIX COPIADO!';
+   window.setTimeout(() => { button.textContent = original; }, 2200);
+   window.alert('Código PIX de R$ 5,00 copiado! Abra seu banco, escolha Pix Copia e Cola e cole o código.');
+  } catch (error) {
+   window.prompt('Copie o código PIX de R$ 5,00:', pixCode);
+  }
+ });
+})();
+</script>
+
 </body>
 </html>
