@@ -369,6 +369,8 @@ const DORAMAX_DIAGNOSTICS_URL='https://qbwsaahlkovrejwliefv.supabase.co/function
 const doramaxSentDiagnostics=new Set();
 const doramaxStartTimeouts=new WeakMap();
 const doramaxStartRetries=new WeakMap();
+// Depois que um iframe começa a reproduzir, nunca mais exibe o aviso de estreia nele.
+const doramaxFramesThatPlayed=new WeakSet();
 function doramaxClearStartTimeout(frame){
  const timer=doramaxStartTimeouts.get(frame);
  if(timer){clearTimeout(timer);doramaxStartTimeouts.delete(frame);}
@@ -383,7 +385,7 @@ function doramaxWatchStartTimeout(frame){
   const player=players.get(frame);
   let state=null;
   try{state=player?.getPlayerState?.()??null;}catch(_){}
-  if(window.YT?.PlayerState && state===YT.PlayerState.PLAYING){doramaxStartRetries.delete(frame);doramaxClearPremiereNotice(frame);return;}
+  if(doramaxFramesThatPlayed.has(frame)||(window.YT?.PlayerState && state===YT.PlayerState.PLAYING)){doramaxStartRetries.delete(frame);doramaxClearPremiereNotice(frame);return;}
   const id=videoId(frame);
   const retries=doramaxStartRetries.get(frame)||0;
   if(id&&player&&typeof player.loadVideoById==='function'&&retries<1){
@@ -1156,7 +1158,8 @@ function ensurePlayer(frame){
       return;
      }
      if(event.data===YT.PlayerState.PLAYING){
-   // Remove imediatamente qualquer aviso de estreia quando a reprodução começa.
+   // Marca este iframe como reproduzido: timeouts atrasados não podem recriar o aviso.
+   doramaxFramesThatPlayed.add(frame);
    doramaxClearPremiereNotice(frame);
    frame.closest(".video")?.querySelectorAll(".video-premiere-notice").forEach(node=>node.remove());
   const resumeId=videoId(frame),resumeSeconds=pendingSeek.get(resumeId);
