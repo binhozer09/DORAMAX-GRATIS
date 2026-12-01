@@ -39,7 +39,13 @@
   }
   window.doramaxRequestWebRewardedAd=function(videoId){
     const id=String(videoId||"").trim(),path=getAdUnitPath();
-    if(!id||!path||activeRequest)return false;
+    if(!id||activeRequest)return false;
+    // Sem bloco configurado ou sem caminho de inventário, tratar como ausência de anúncio.
+    // Isso permite que o controle do DORAMAX conte até 10 tentativas NO_FILL e então libere o vídeo.
+    if(!path){
+      window.setTimeout(()=>window.doramaxRewardResult?.(id,false,"Nenhum anúncio premiado configurado/disponível no momento.",true),0);
+      return true;
+    }
     const req={videoId:id,slot:null,pubads:null,handlers:null,earned:false,finished:false,timeout:null};
     activeRequest=req;
     loadGPT().then(()=>{
