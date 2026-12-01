@@ -378,7 +378,8 @@ function doramaxClearStartTimeout(frame){
 function doramaxShowPremiereNotice(frame){const box=frame?.closest('.video')?.querySelector('.player');if(!box||box.querySelector('.video-premiere-notice'))return;const n=document.createElement('div');n.className='video-premiere-notice';const h=document.createElement('strong');h.textContent='VAI ESTREAR AINDA';const d=document.createElement('span');d.textContent='AGUARDE A ESTREIA';n.append(h,d);box.appendChild(n);}
 function doramaxClearPremiereNotice(frame){const n=frame?.closest('.video')?.querySelector('.video-premiere-notice');if(n)n.remove();}
 function doramaxWatchStartTimeout(frame){
- if(!frame||doramaxStartTimeouts.has(frame))return;
+ // Nunca inicia (nem reinicia) o relógio de estreia após o primeiro PLAYING.
+ if(!frame||doramaxFramesThatPlayed.has(frame)||frame.closest('.video')?.dataset?.doramaxHasPlayed==='true'||doramaxStartTimeouts.has(frame))return;
  const timer=setTimeout(()=>{
   doramaxStartTimeouts.delete(frame);
   if(activeFrame!==frame)return;
