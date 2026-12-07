@@ -10,6 +10,7 @@
   const counts = new Map();
   const liked = new Set();
   let activeUserId = null;
+  let likesLoadedForUser = false;
   let refreshPromise = null;
 
   function uuid() {
@@ -123,8 +124,9 @@
   async function refreshMyLikes() {
     const session = identity();
     const userId = session.userId || null;
-    if (userId === activeUserId && liked.size) return;
+    if (userId === activeUserId && likesLoadedForUser) return;
     activeUserId = userId;
+    likesLoadedForUser = false;
     liked.clear();
     if (userId) {
       try {
@@ -140,6 +142,7 @@
     } else {
       guestLikes().forEach(id => liked.add(id));
     }
+    likesLoadedForUser = true;
     updateVideoCards();
   }
   async function addLike(card, button) {
