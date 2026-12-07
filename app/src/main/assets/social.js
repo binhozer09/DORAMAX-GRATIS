@@ -150,6 +150,8 @@
     }
     likesLoadedForUser = true;
     updateVideoCards();
+    window.doramaxGetLikedIds = () => Array.from(liked);
+    window.dispatchEvent(new Event('doramax:likes-updated'));
   }
   async function addLike(card, button) {
     const id = videoId(card);
@@ -178,6 +180,7 @@
         throw new Error("HTTP " + response.status + " " + message.slice(0, 180));
       }
       renderCard(card);
+      window.dispatchEvent(new Event('doramax:likes-updated'));
     } catch (error) {
       console.warn("[DORAMAX] Falha ao registrar curtida:", error);
     } finally { button.disabled = false; }
