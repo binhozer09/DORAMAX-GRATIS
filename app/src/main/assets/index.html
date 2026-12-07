@@ -1489,8 +1489,8 @@ function streamNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u
 function streamGenres(v){const t=streamNorm(v.title);return STREAM_GENRES.filter(g=>g.keys.some(k=>t.includes(streamNorm(k)))).map(g=>g.name);}
 function streamCard(v){const b=document.createElement('button');b.type='button';b.className='stream-poster-card';const im=document.createElement('img');im.loading='lazy';im.alt='';loadCatalogPoster(im,v.id);im.onerror=()=>{im.onerror=null;im.src=catalogPosterUrl(v.id,'hqdefault');};const tx=document.createElement('strong');tx.textContent=v.title||'Dorama';b.append(im,tx);b.onclick=()=>playCatalogVideo(v.id);return b;}
 function streamRow(id,items,limit=14){const el=document.getElementById(id);if(!el)return;el.replaceChildren();items.slice(0,limit).forEach(v=>el.append(streamCard(v)));if(!items.length)el.innerHTML='<div class="stream-empty">Nenhum vídeo nesta seção por enquanto.</div>';}
-const FRUIT_CATALOG_CACHE_KEY='doramax_fruit_catalog_v2';
-const FRUIT_CATALOG_LAST_ATTEMPT_KEY='doramax_fruit_catalog_last_attempt_v2';
+const FRUIT_CATALOG_CACHE_KEY='doramax_fruit_catalog_v3';
+const FRUIT_CATALOG_LAST_ATTEMPT_KEY='doramax_fruit_catalog_last_attempt_v3';
 const CATALOG_REFRESH_INTERVAL=24*60*60*1000;
 let fruitVideos=[];let fruitCatalogLoaded=false;let fruitCatalogLastLoadedAt=0;let fruitCatalogRequest=null;const fruitVideoIds=new Set();
 function streamFruitCard(v,i){const card=document.createElement('button');card.type='button';card.className='catalog-card stream-fruit-card';card.setAttribute('aria-label','Assistir '+v.title);const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';const img=document.createElement('img');img.className='catalog-poster';img.loading=i<4?'eager':'lazy';img.alt='Capa de '+v.title;img.src=v.thumbnail||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg');img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';};const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);const title=document.createElement('span');title.className='catalog-title';title.textContent=v.title;const duration=document.createElement('span');duration.className='stream-fruit-duration';duration.textContent=v.durationText||'Mais de 20 minutos';card.append(wrap,title,duration);card.onclick=()=>playFruitVideo(v);return card;}
@@ -1512,32 +1512,42 @@ function applyFruitCatalog(videos){
 function loadCachedFruitCatalog(){
  try{
   const cached=JSON.parse(localStorage.getItem(FRUIT_CATALOG_CACHE_KEY)||'null');
-  if(cached&&Array.isArray(cached.videos)){
+  if(cached&&Array.isArray(cached.videos)&&cached.videos.length){
    fruitCatalogLastLoadedAt=Number(cached.savedAt)||0;
    applyFruitCatalog(cached.videos);
+  }else if(cached){
+   localStorage.removeItem(FRUIT_CATALOG_CACHE_KEY);
   }
  }catch(error){console.warn('Cache local de Novelas das Frutas indisponível:',error);}
 }
 async function loadFruitCatalog(){
  if(fruitCatalogRequest)return fruitCatalogRequest;
- if(fruitCatalogLoaded&&Date.now()-fruitCatalogLastLoadedAt<CATALOG_REFRESH_INTERVAL){renderFruitCatalog();return;}
+ if(fruitCatalogLoaded&&fruitVideos.length&&Date.now()-fruitCatalogLastLoadedAt<CATALOG_REFRESH_INTERVAL){renderFruitCatalog();return;}
  if(!navigator.onLine)return;
- try{const lastAttempt=Number(localStorage.getItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY)||0);if(lastAttempt&&Date.now()-lastAttempt<CATALOG_REFRESH_INTERVAL)return;localStorage.setItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));}catch(_){}
+ try{
+  const lastAttempt=Number(localStorage.getItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY)||0);
+  if(lastAttempt&&Date.now()-lastAttempt<10*60*1000){
+   if(!fruitVideos.length){const status=document.getElementById('streamFruitStatus');if(status)status.textContent='A busca anterior falhou. Nova tentativa automática em alguns minutos.';}
+   return;
+  }
+  localStorage.setItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));
+ }catch(_){}
  const status=document.getElementById('streamFruitStatus');
  if(status)status.textContent='Buscando vídeos do canal...';
  fruitCatalogRequest=(async()=>{
   try{
    const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/fruit-catalog',{method:'GET',headers:{apikey:'sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK'}});
-   if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
-   if(!Array.isArray(data.videos))throw new Error(data.detail||data.error||'Resposta inválida');
-   const savedAt=Date.now();
+   if(!response.ok)throw new Error(data.detail||data.error||('HTTP '+response.status));
+   if(!Array.isArray(data.videos)||!data.videos.length)throw new Error(data.detail||data.error||'O canal não retornou vídeos válidos.');
    applyFruitCatalog(data.videos);
+   if(!fruitVideos.length){fruitCatalogLoaded=false;throw new Error('Nenhum vídeo passou pela validação de duração e formato retrato.');}
+   const savedAt=Date.now();
    fruitCatalogLastLoadedAt=savedAt;
    try{localStorage.setItem(FRUIT_CATALOG_CACHE_KEY,JSON.stringify({savedAt,videos:fruitVideos}));}catch(cacheError){console.warn('Não foi possível salvar Novelas das Frutas localmente:',cacheError);}
   }catch(error){
    console.warn('Falha ao carregar Novelas das Frutas:',error);
-   if(status)status.textContent=fruitVideos.length?fruitVideos.length+' vídeos salvos disponíveis.':'Não foi possível carregar o canal agora. Toque novamente para tentar.';
+   if(status)status.textContent=fruitVideos.length?fruitVideos.length+' vídeos salvos disponíveis. Não foi possível atualizar agora.':'Não foi possível consultar o canal agora. A lista será tentada novamente em alguns minutos.';
   }finally{fruitCatalogRequest=null;}
  })();
  return fruitCatalogRequest;
