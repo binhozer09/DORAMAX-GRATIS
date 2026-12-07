@@ -150,7 +150,7 @@ jobs:
               "versionName": "${{ steps.app_version.outputs.version_name }}",
               "apkFile": "DORAMAX-GRATIS.apk",
               "apkSha256": hashlib.sha256(apk.read_bytes()).hexdigest(),
-              "apkSizeBytes": apk.stat().st_size,
+              "apkSizeBytes": apk.stat().st_size,\n              "apkUrl": "https://github.com/binhozer09/DORAMAX-GRATIS/releases/download/doramax-v${{ steps.app_version.outputs.version_name }}/DORAMAX-GRATIS.apk",
           }
           pathlib.Path("release/update.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10))
           PY
@@ -177,4 +177,13 @@ jobs:
           overwrite_files: true
           files: |
             release/DORAMAX-GRATIS.apk
-            release/update.json
+            release/update.json\n\n      - name: Publicar manifesto para o atualizador (sem API REST)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp release/update.json update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          git commit -m "Publish DORAMAX update manifest"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
