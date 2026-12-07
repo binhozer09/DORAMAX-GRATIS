@@ -1633,16 +1633,19 @@ function loadCachedVideoCatalog(){
 const DORAMAS_CATALOG_REFRESH_INTERVAL=24*60*60*1000;
 const DORAMAS_CATALOG_LAST_ATTEMPT_KEY='doramax_doramas_catalog_last_attempt_v1';
 async function loadRemoteVideos(force=false){
- // Usa o cache local e só consulta o Supabase novamente depois de 24 horas.
+ // Aplica o cache local, mas cache sem doramas nunca pode bloquear a consulta remota.
  loadCachedVideoCatalog();
  if(!navigator.onLine)return false;
  if(catalogRequest)return catalogRequest;
+ const hasDoramas=Array.isArray(remoteCatalogVideos)&&remoteCatalogVideos.some(video=>video&&video.id);
  try{
   const cached=JSON.parse(localStorage.getItem(VIDEO_CATALOG_CACHE_KEY)||'null');
-  if(!force&&cached&&Array.isArray(cached.videos)&&cached.videos.length&&Number(cached.savedAt)>0&&Date.now()-Number(cached.savedAt)<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
+  const videos=Array.isArray(cached)?cached:cached?.videos;
+  const cacheHasDoramas=Array.isArray(videos)&&videos.some(video=>video&&String(video.id||'').trim()&&String(video.source||'').trim().toLowerCase()==='lucasdramascurtos');
+  if(!force&&hasDoramas&&cacheHasDoramas&&Number(cached.savedAt)>0&&Date.now()-Number(cached.savedAt)<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
   const lastAttempt=Number(localStorage.getItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY)||0);
-  // Sem cache válido, uma falha permite nova tentativa em 10 minutos, não só no dia seguinte.
-  if(!force&&lastAttempt&&Date.now()-lastAttempt<10*60*1000)return false;
+  // Se a tela está sem doramas, ignora o intervalo de falha e tenta buscar agora.
+  if(!force&&hasDoramas&&lastAttempt&&Date.now()-lastAttempt<10*60*1000)return false;
   localStorage.setItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));
  }catch(_){}
  const controller=new AbortController();
