@@ -1557,13 +1557,22 @@ async function loadRemoteVideos(){
 loadCachedVideoCatalog();
 loadRemoteVideos();
 loadFruitCatalog();
-// Atualiza o catálogo periodicamente enquanto o aplicativo estiver aberto.
+// Atualiza Doramas e Novelas das Frutas automaticamente a cada 15 minutos.
+// A lista de frutas continua filtrada no servidor: somente retrato e duração acima de 20 min.
 window.setInterval(loadRemoteVideos, 15 * 60 * 1000);
+window.setInterval(loadFruitCatalog, 15 * 60 * 1000);
+// Ao voltar ao app ou recuperar a conexão, busca novidades sem esperar o próximo ciclo.
 document.addEventListener('visibilitychange', () => {
- if (!document.hidden) loadRemoteVideos();
+ if (!document.hidden) {
+  loadRemoteVideos();
+  loadFruitCatalog();
+ }
 });
-// Só sincroniza novamente quando a conexão voltar; o catálogo salvo continua disponível offline.
-window.addEventListener('online', () => loadRemoteVideos());
+// Só sincroniza novamente quando a conexão voltar; os catálogos salvos continuam disponíveis offline.
+window.addEventListener('online', () => {
+ loadRemoteVideos();
+ loadFruitCatalog();
+});
 
 window.doramaxOpenSharedVideo = function(sharedVideoId) {
  const id=String(sharedVideoId||'').trim();
