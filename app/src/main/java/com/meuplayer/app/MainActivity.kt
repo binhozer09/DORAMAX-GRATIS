@@ -175,6 +175,31 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+
+        @JavascriptInterface
+        fun shareDorama(title: String, videoId: String): Boolean {
+            val safeId = videoId.trim()
+            if (!safeId.matches(Regex("^[A-Za-z0-9_-]{11}$"))) return false
+            val safeTitle = title.trim().take(180).ifBlank { "Dorama completo" }
+            val watchUrl = "https://www.youtube.com/watch?v=$safeId"
+            val downloadUrl = "https://doramax-gratis-site.vercel.app/"
+            val shareText = "$safeTitle\n\nAssista ao dorama: $watchUrl\nBaixe o DORAMAX GRÁTIS: $downloadUrl"
+            return try {
+                runOnUiThread {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "DORAMAX GRÁTIS - $safeTitle")
+                        putExtra(Intent.EXTRA_TEXT, shareText)
+                    }
+                    startActivity(Intent.createChooser(sendIntent, "Compartilhar dorama"))
+                }
+                true
+            } catch (error: Exception) {
+                Log.w(TAG, "Não foi possível abrir o compartilhamento do dorama", error)
+                false
+            }
+        }
+
         @JavascriptInterface
         fun getVersionCode(): Int = BuildConfig.VERSION_CODE
 
@@ -1245,9 +1270,13 @@ class MainActivity : AppCompatActivity() {
                 val isDoubleTap = elapsed in 1..320 && dx <= 72f * resources.displayMetrics.density &&
                     dy <= 72f * resources.displayMetrics.density
 
-                if (isDoubleTap) {
-                    val horizontalZone = x / siteWeb.width.coerceAtLeast(1)
-                    val verticalZone = y / siteWeb.height.coerceAtLeast(1)
+                val horizontalZone = x / siteWeb.width.coerceAtLeast(1)
+                val verticalZone = y / siteWeb.height.coerceAtLeast(1)
+                // A área dos botões sociais não participa do gesto de duplo toque
+                // para evitar que Curtir/Compartilhar provoquem busca acidental no vídeo.
+                val socialControlsZone = horizontalZone >= 0.76f && verticalZone in 0.34f..0.72f
+
+                if (isDoubleTap && !socialControlsZone) {
                     val seekSeconds = when {
                         verticalZone in 0.18f..0.82f && horizontalZone >= 0.68f -> 10
                         verticalZone in 0.18f..0.82f && horizontalZone <= 0.32f -> -10
@@ -1259,6 +1288,8 @@ class MainActivity : AppCompatActivity() {
                             null
                         )
                     }
+                    lastPlayerTapAt = 0L
+                } else if (socialControlsZone) {
                     lastPlayerTapAt = 0L
                 } else {
                     lastPlayerTapAt = now
