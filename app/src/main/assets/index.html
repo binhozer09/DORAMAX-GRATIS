@@ -1495,8 +1495,20 @@ const FRUIT_CATALOG_LAST_ATTEMPT_KEY='doramax_fruit_catalog_last_attempt_v4';
 const CATALOG_REFRESH_INTERVAL=24*60*60*1000;
 let fruitVideos=[];let fruitCatalogLoaded=false;let fruitCatalogLastLoadedAt=0;let fruitCatalogRequest=null;let fruitCatalogRetryTimer=null;const fruitVideoIds=new Set();
 function scheduleFruitCatalogRetry(delay){if(fruitCatalogRetryTimer)return;fruitCatalogRetryTimer=setTimeout(()=>{fruitCatalogRetryTimer=null;loadFruitCatalog();},Math.max(1000,delay||10*60*1000));}
-function streamFruitCard(v,i){const card=document.createElement('button');card.type='button';card.className='catalog-card stream-fruit-card';card.setAttribute('aria-label','Assistir '+v.title);const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';const img=document.createElement('img');img.className='catalog-poster';img.loading=i<4?'eager':'lazy';img.alt='Capa de '+v.title;img.src=v.thumbnail||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg');img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';};const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);const title=document.createElement('span');title.className='catalog-title';title.textContent=v.title;const duration=document.createElement('span');duration.className='stream-fruit-duration';duration.textContent=v.durationText||'Mais de 20 minutos';card.append(wrap,title,duration);card.onclick=()=>playFruitVideo(v);return card;}
+function streamFruitCard(v,i){const card=document.createElement('button');card.type='button';card.className='catalog-card stream-fruit-card';card.setAttribute('aria-label','Assistir '+v.title);const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';const img=document.createElement('img');img.className='catalog-poster';img.loading=i<4?'eager':'lazy';img.alt='Capa de '+v.title;img.src=v.thumbnail||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg');img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';};const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);const title=document.createElement('span');title.className='catalog-title';title.textContent=v.title;const duration=document.createElement('span');duration.className='stream-fruit-duration';duration.textContent=v.durationText||'História completa';card.append(wrap,title,duration);card.onclick=()=>playFruitVideo(v);return card;}
 function playFruitVideo(v){let target=findVideoCard(v.id);if(!target){target=buildVideoCard({id:v.id,title:v.title});target.dataset.fruitSource='true';feed.appendChild(target);refreshFeedCollections();observer.observe(target);if(window.doramaxRefreshAccessGate)window.doramaxRefreshAccessGate();}feed.classList.add('fruit-only-mode');playCatalogVideo(v.id);}
+function renderFruitCatalog(){
+ const grid=document.getElementById('streamFruitGrid');
+ const status=document.getElementById('streamFruitStatus');
+ if(!grid)return;
+ grid.replaceChildren();
+ if(!fruitVideos.length){
+  if(status){status.hidden=false;status.textContent=fruitCatalogLoaded?'Nenhum vídeo disponível nesta seção por enquanto.':'Carregando...';}
+  return;
+ }
+ if(status)status.hidden=true;
+ fruitVideos.forEach((video,index)=>grid.appendChild(streamFruitCard(video,index)));
+}
 function applyFruitCatalog(videos){
  fruitVideos=videos.filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(String(v.id||''))&&v.source==='historinhascomfrutas01').map(v=>({...v,id:String(v.id),title:String(v.title||'Novela das Frutas'),thumbnail:'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}));
  fruitVideos.forEach(v=>fruitVideoIds.add(v.id));
