@@ -1493,7 +1493,8 @@ function streamRow(id,items,limit=14){const el=document.getElementById(id);if(!e
 const FRUIT_CATALOG_CACHE_KEY='doramax_fruit_catalog_v3';
 const FRUIT_CATALOG_LAST_ATTEMPT_KEY='doramax_fruit_catalog_last_attempt_v3';
 const CATALOG_REFRESH_INTERVAL=24*60*60*1000;
-let fruitVideos=[];let fruitCatalogLoaded=false;let fruitCatalogLastLoadedAt=0;let fruitCatalogRequest=null;const fruitVideoIds=new Set();
+let fruitVideos=[];let fruitCatalogLoaded=false;let fruitCatalogLastLoadedAt=0;let fruitCatalogRequest=null;let fruitCatalogRetryTimer=null;const fruitVideoIds=new Set();
+function scheduleFruitCatalogRetry(delay){if(fruitCatalogRetryTimer)return;fruitCatalogRetryTimer=setTimeout(()=>{fruitCatalogRetryTimer=null;loadFruitCatalog();},Math.max(1000,delay||10*60*1000));}
 function streamFruitCard(v,i){const card=document.createElement('button');card.type='button';card.className='catalog-card stream-fruit-card';card.setAttribute('aria-label','Assistir '+v.title);const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';const img=document.createElement('img');img.className='catalog-poster';img.loading=i<4?'eager':'lazy';img.alt='Capa de '+v.title;img.src=v.thumbnail||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg');img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';};const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);const title=document.createElement('span');title.className='catalog-title';title.textContent=v.title;const duration=document.createElement('span');duration.className='stream-fruit-duration';duration.textContent=v.durationText||'Mais de 20 minutos';card.append(wrap,title,duration);card.onclick=()=>playFruitVideo(v);return card;}
 function playFruitVideo(v){let target=findVideoCard(v.id);if(!target){target=buildVideoCard({id:v.id,title:v.title});target.dataset.fruitSource='true';feed.appendChild(target);refreshFeedCollections();observer.observe(target);if(window.doramaxRefreshAccessGate)window.doramaxRefreshAccessGate();}feed.classList.add('fruit-only-mode');playCatalogVideo(v.id);}
 function applyFruitCatalog(videos){
@@ -1528,7 +1529,7 @@ async function loadFruitCatalog(){
  try{
   const lastAttempt=Number(localStorage.getItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY)||0);
   if(lastAttempt&&Date.now()-lastAttempt<10*60*1000){
-   if(!fruitVideos.length){const status=document.getElementById('streamFruitStatus');if(status)status.textContent='A busca anterior falhou. Nova tentativa automática em alguns minutos.';}
+   scheduleFruitCatalogRetry(10*60*1000-(Date.now()-lastAttempt)+1000);
    return;
   }
   localStorage.setItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));
@@ -1548,7 +1549,9 @@ async function loadFruitCatalog(){
    try{localStorage.setItem(FRUIT_CATALOG_CACHE_KEY,JSON.stringify({savedAt,videos:fruitVideos}));}catch(cacheError){console.warn('Não foi possível salvar Novelas das Frutas localmente:',cacheError);}
   }catch(error){
    console.warn('Falha ao carregar Novelas das Frutas:',error);
-   if(status)status.textContent=fruitVideos.length?fruitVideos.length+' vídeos salvos disponíveis. Não foi possível atualizar agora.':'Não foi possível consultar o canal agora. A lista será tentada novamente em alguns minutos.';
+   if(status)status.textContent=fruitVideos.length?fruitVideos.length+' vídeos disponíveis.':'';
+   let last=0;try{last=Number(localStorage.getItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY)||0);}catch(_){}
+   scheduleFruitCatalogRetry(Math.max(1000,10*60*1000-(Date.now()-last)+1000));
   }finally{fruitCatalogRequest=null;}
  })();
  return fruitCatalogRequest;
