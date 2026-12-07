@@ -234,7 +234,8 @@ class MainActivity : AppCompatActivity() {
         Thread {
             val result = JSONObject()
             try {
-                // Manifesto publicado pelo workflow de release na raiz do repositório.\n                // Manifesto público estático: evita depender da API REST do GitHub,
+                // Manifesto publicado pelo workflow de release na raiz do repositório.
+                // Manifesto público estático: evita depender da API REST do GitHub,
                 // cujo limite anônimo pode retornar HTTP 403 para usuários atrás do mesmo NAT.
                 val manifest = fetchUpdateJson(UPDATE_MANIFEST_URL)
                 val versionCode = manifest.optInt("versionCode", -1)
