@@ -1474,7 +1474,8 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 
-const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_shared_catalog_v3';
+const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_shared_catalog_v4';
+const VIDEO_CATALOG_CACHE_FALLBACK_KEYS=['doramax_supabase_shared_catalog_v3','doramax_supabase_shared_catalog_v2'];
 let catalogRequest=null;
 let catalogCacheApplied=false;
 let catalogReady=false;
@@ -1602,9 +1603,29 @@ function applyVideoCatalog(data){
  if(!scrollRestored)restoreFeedPosition();
 }
 function loadCachedVideoCatalog(){
- if(catalogCacheApplied)return;
- catalogCacheApplied=true;
- try{const cached=localStorage.getItem(VIDEO_CATALOG_CACHE_KEY);if(cached)applyVideoCatalog(JSON.parse(cached));}catch(error){console.warn('Cache local do catálogo indisponível:',error);}
+ if(catalogCacheApplied)return true;
+ const keys=[VIDEO_CATALOG_CACHE_KEY,...VIDEO_CATALOG_CACHE_FALLBACK_KEYS];
+ for(const key of keys){
+  try{
+   const raw=localStorage.getItem(key);
+   if(!raw)continue;
+   const parsed=JSON.parse(raw);
+   const videos=Array.isArray(parsed)?parsed:parsed?.videos;
+   if(!Array.isArray(videos)||!videos.length)continue;
+   const validVideos=videos.filter(video=>video&&String(video.id||'').trim()&&String(video.source||'').trim());
+   if(!validVideos.length)continue;
+   catalogCacheApplied=true;
+   applyVideoCatalog({videos:validVideos});
+   if(key!==VIDEO_CATALOG_CACHE_KEY){
+    try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:3,savedAt:Number(parsed?.savedAt)||0,videos:validVideos}));}catch(_){}
+   }
+   console.info('[DORAMAX] Catálogo local aplicado imediatamente:',validVideos.length,'vídeos');
+   return true;
+  }catch(error){console.warn('[DORAMAX] Falha ao ler cache local',key,error);}
+ }
+ catalogCacheApplied=false;
+ console.info('[DORAMAX] Nenhum cache local válido encontrado; aguardando Supabase.');
+ return false;
 }
 const DORAMAS_CATALOG_REFRESH_INTERVAL=24*60*60*1000;
 const DORAMAS_CATALOG_LAST_ATTEMPT_KEY='doramax_doramas_catalog_last_attempt_v1';
@@ -1640,7 +1661,7 @@ async function loadRemoteVideos(force=false){
    if(!Array.isArray(rows)||!rows.length)throw new Error('Catálogo vazio ou formato inválido no Supabase');
    const data={videos:rows.filter(video=>video&&String(video.id||'').trim()&&String(video.source||'').trim())};
    if(!data.videos.length)throw new Error('Nenhum vídeo ativo do canal configurado');
-   try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:2,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
+   try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:3,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
    applyVideoCatalog(data);
   }catch(error){console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);restoreFeedPosition();}
   finally{clearTimeout(timeout);catalogRequest=null;}
