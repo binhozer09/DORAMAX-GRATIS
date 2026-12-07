@@ -39,10 +39,13 @@ import com.google.android.libraries.ads.mobile.sdk.banner.BannerAdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback
 import com.google.android.libraries.ads.mobile.sdk.common.AdRequest
 import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
+import com.google.android.libraries.ads.mobile.sdk.common.PreloadConfiguration
+import com.google.android.libraries.ads.mobile.sdk.common.PreloadCallback
+import com.google.android.libraries.ads.mobile.sdk.common.ResponseInfo
 import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAd
 import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEventCallback
-import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdPreloader
 import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback
 import com.google.android.libraries.ads.mobile.sdk.common.VideoOptions
 import com.google.android.libraries.ads.mobile.sdk.nativead.MediaView
@@ -62,9 +65,9 @@ class MainActivity : AppCompatActivity() {
     private var bannerAdView: AdView? = null
     private var playerTopNativeAd: NativeAd? = null
     private var interstitialAd: InterstitialAd? = null
-    private var rewardedAd: RewardedAd? = null
     @Volatile private var adsInitialized = false
-    private var rewardedLoadInProgress = false
+    private var rewardedPreloadStarted = false
+    private val rewardedPreloadHandler = Handler(Looper.getMainLooper())
     private var pendingRewardVideoId: String? = null
     @Volatile private var initialPageLoaded = false
     @Volatile private var isCatalogVisible = true
@@ -172,7 +175,7 @@ class MainActivity : AppCompatActivity() {
                     return@runOnUiThread
                 }
                 pendingRewardVideoId = safeVideoId
-                if (rewardedAd != null) showRewardedVideo(safeVideoId) else loadRewardedAd()
+                showRewardedVideo(safeVideoId)
             }
         }
 
@@ -932,7 +935,7 @@ class MainActivity : AppCompatActivity() {
                             if (!isFinishing && !isDestroyed) {
                                 adsInitialized = true
                                 loadBannerAd()
-                                loadRewardedAd()
+                                startRewardedAdPreloading()
                                 // O Anúncio 2 é solicitado somente quando o player já estiver visível.
                                 loadStartupInterstitial()
                             }
@@ -1027,63 +1030,56 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Mantém um anúncio premiado carregado para reduzir a espera após o toque do usuário.
-    private fun loadRewardedAd() {
-        if (!adsInitialized || isFinishing || isDestroyed || rewardedLoadInProgress || rewardedAd != null) return
-        rewardedLoadInProgress = true
+    // O SDK mantém anúncios premiados pré-carregados em memória, renova os expirados
+    // e tenta novamente solicitações sem preenchimento, sem gravar vídeos de anúncios em disco.
+    private fun startRewardedAdPreloading() {
+        if (!adsInitialized || isFinishing || isDestroyed || rewardedPreloadStarted) return
         val unitId = if (BuildConfig.DEBUG) TEST_REWARDED_AD_UNIT_ID else REWARDED_AD_UNIT_ID
-        Log.i(TAG, "Loading rewarded ad")
         try {
-            RewardedAd.load(
-                AdRequest.Builder(unitId).build(),
-                object : AdLoadCallback<RewardedAd> {
-                    override fun onAdLoaded(ad: RewardedAd) {
-                        runOnUiThread {
-                            rewardedLoadInProgress = false
-                            if (isFinishing || isDestroyed) return@runOnUiThread
-                            rewardedAd = ad
-                            Log.i(TAG, "Rewarded ad loaded")
-                            pendingRewardVideoId?.let { showRewardedVideo(it) }
-                        }
-                    }
+            val request = AdRequest.Builder(unitId).build()
+            val configuration = PreloadConfiguration(request, 2)
+            val callback = object : PreloadCallback {
+                override fun onAdFailedToPreload(preloadId: String, adError: LoadAdError) {
+                    Log.w(TAG, "Rewarded preload failed: ${adError.code} ${adError.message}")
+                }
 
-                    override fun onAdFailedToLoad(adError: LoadAdError) {
-                        Log.w(TAG, "Rewarded ad failed to load: ${adError.code} ${adError.message}")
-                        runOnUiThread {
-                            rewardedLoadInProgress = false
-                            rewardedAd = null
-                            val pending = pendingRewardVideoId
-                            if (pending != null) {
-                                pendingRewardVideoId = null
-                                notifyRewardedResult(
-                                    pending,
-                                    false,
-                                    if (adError.code.name == "NO_FILL") "NO_FILL: Nenhum anúncio está disponível agora. Tente novamente." else "Não foi possível carregar o anúncio. Tente novamente.",
-                                    adError.code.name == "NO_FILL"
-                                )
-                            }
+                override fun onAdsExhausted(preloadId: String) {
+                    Log.w(TAG, "Rewarded preload cache exhausted; SDK will manage retries")
+                }
+
+                override fun onAdPreloaded(preloadId: String, responseInfo: ResponseInfo) {
+                    Log.i(TAG, "Rewarded ad available in preload cache")
+                    // Poll fora do callback, conforme a orientação do GMA Next-Gen SDK.
+                    rewardedPreloadHandler.post {
+                        val pending = pendingRewardVideoId
+                        if (pending != null && !isFinishing && !isDestroyed) {
+                            showRewardedVideo(pending)
                         }
                     }
                 }
-            )
-        } catch (error: Exception) {
-            Log.e(TAG, "Could not request rewarded ad", error)
-            rewardedLoadInProgress = false
-            val pending = pendingRewardVideoId
-            if (pending != null) {
-                pendingRewardVideoId = null
-                notifyRewardedResult(pending, false, "Falha ao carregar o anúncio. Tente novamente.")
             }
+            RewardedAdPreloader.start(unitId, configuration, callback)
+            rewardedPreloadStarted = true
+            Log.i(TAG, "Rewarded preloading started with buffer size 2")
+        } catch (error: Exception) {
+            rewardedPreloadStarted = false
+            Log.e(TAG, "Could not start rewarded preloading", error)
         }
     }
 
     private fun showRewardedVideo(videoId: String) {
-        val ad = rewardedAd
+        val unitId = if (BuildConfig.DEBUG) TEST_REWARDED_AD_UNIT_ID else REWARDED_AD_UNIT_ID
+        val ad = try {
+            RewardedAdPreloader.pollAd(unitId)
+        } catch (error: Exception) {
+            Log.e(TAG, "Could not retrieve rewarded ad from preload cache", error)
+            null
+        }
         if (ad == null) {
-            loadRewardedAd()
+            Log.i(TAG, "No rewarded ad ready yet; keeping request pending until preload completes")
+            startRewardedAdPreloading()
             return
         }
-        rewardedAd = null
         var rewardEarned = false
         ad.adEventCallback = object : RewardedAdEventCallback {
             override fun onAdShowedFullScreenContent() {
@@ -1100,7 +1096,6 @@ class MainActivity : AppCompatActivity() {
                             notifyRewardedResult(videoId, false, "Assista ao anúncio até receber a recompensa para liberar o vídeo.")
                         }
                     }
-                    loadRewardedAd()
                 }
             }
 
@@ -1113,7 +1108,6 @@ class MainActivity : AppCompatActivity() {
                         pendingRewardVideoId = null
                         notifyRewardedResult(videoId, false, "Não foi possível exibir o anúncio. Tente novamente.")
                     }
-                    loadRewardedAd()
                 }
             }
         }
@@ -1126,7 +1120,6 @@ class MainActivity : AppCompatActivity() {
             Log.e(TAG, "Could not show rewarded ad", error)
             pendingRewardVideoId = null
             notifyRewardedResult(videoId, false, "Não foi possível abrir o anúncio. Tente novamente.")
-            loadRewardedAd()
         }
     }
 
