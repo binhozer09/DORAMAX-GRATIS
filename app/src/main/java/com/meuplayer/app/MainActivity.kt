@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity() {
             val safeTitle = title.trim().take(180).ifBlank { "Dorama completo" }
             val watchUrl = "https://www.youtube.com/watch?v=$safeId"
             val downloadUrl = "https://doramax-gratis-site.vercel.app/"
-            val deepLink = "intent://video/$safeId#Intent;scheme=doramax;package=com.meuplayer.app;S.browser_fallback_url=https%3A%2F%2Fd doramax-gratis-site.vercel.app%2F;end".replace("https%3A%2F%2Fd doramax", "https%3A%2F%2Fdoramax")
+            val deepLink = "intent://video/$safeId#Intent;scheme=doramax;package=com.meuplayer.app;S.browser_fallback_url=https%3A%2F%2Fdoramax-gratis-site.vercel.app%2F;end"
             val shareText = "$safeTitle\n\nAssista no DORAMAX GRÁTIS: $deepLink\nSe preferir, assista no YouTube: $watchUrl\nBaixe o aplicativo: $downloadUrl"
             return try {
                 runOnUiThread {
