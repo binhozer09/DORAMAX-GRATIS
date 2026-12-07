@@ -283,7 +283,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun fetchUpdateManifestWithFallback(): JSONObject {
-        val sources = listOf(UPDATE_MANIFEST_CDN_URL, UPDATE_MANIFEST_URL)
+        val sources = listOf(UPDATE_MANIFEST_URL, UPDATE_MANIFEST_CDN_URL)
         var lastError: Exception? = null
         for (source in sources) {
             try {
