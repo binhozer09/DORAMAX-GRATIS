@@ -492,12 +492,19 @@ const WATCHED_KEY='doramax_watched_videos_v1';
 
 const catalogGrid=document.getElementById('catalogGrid');
 const backCatalogBtn=document.getElementById('backCatalogBtn');
-function catalogPosterUrl(id,quality='maxresdefault'){
- return 'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/'+quality+'.jpg';
+function catalogPosterUrl(id,quality='maxresdefault',host='i.ytimg.com'){
+ return 'https://'+host+'/vi/'+encodeURIComponent(id)+'/'+quality+'.jpg';
 }
-function loadCatalogPoster(img,id,quality='maxresdefault'){
- const key=id+':'+quality,url=catalogPosterUrl(id,quality);
- if(img.dataset.posterKey!==key){img.dataset.posterKey=key;img.src=url;}
+function loadCatalogPoster(img,id){
+ const candidates=[
+  catalogPosterUrl(id,'maxresdefault','i.ytimg.com'),
+  catalogPosterUrl(id,'hqdefault','i.ytimg.com'),
+  catalogPosterUrl(id,'hqdefault','img.youtube.com'),
+  catalogPosterUrl(id,'sddefault','img.youtube.com')
+ ];
+ img.dataset.posterCandidates=JSON.stringify(candidates);
+ img.dataset.posterIndex='0';
+ img.src=candidates[0];
 }
 let catalogRenderItems=[];
 let catalogDisplayItems=[];
@@ -513,7 +520,13 @@ function buildCatalogCard(video,index){
  const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';
  const img=document.createElement('img');img.className='catalog-poster';img.loading=index<4?'eager':'lazy';img.decoding='async';img.setAttribute('fetchpriority',index<4?'high':'auto');img.alt='Capa de '+(video.title||'vídeo');
  loadCatalogPoster(img,video.id);
- img.onerror=function(){if(!this.dataset.fallback){this.dataset.fallback='1';loadCatalogPoster(this,video.id,'hqdefault');}else{this.style.opacity='0';}};
+ img.onerror=function(){
+  let candidates=[];
+  try{candidates=JSON.parse(this.dataset.posterCandidates||'[]');}catch(_){}
+  const next=(Number(this.dataset.posterIndex)||0)+1;
+  if(next<candidates.length){this.dataset.posterIndex=String(next);this.src=candidates[next];}
+  else{this.style.opacity='0';}
+ };
  const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);
  const title=document.createElement('span');title.className='catalog-title';title.textContent=video.title||'Vídeo sem título';
  card.append(wrap,title);card.addEventListener('click',()=>playCatalogVideo(video.id));catalogCardNodes.set(video.id,card);return card;
