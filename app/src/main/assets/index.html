@@ -1618,7 +1618,6 @@ async function loadRemoteVideos(force=false){
   if(!force&&cached&&Array.isArray(cached.videos)&&cached.videos.length&&Number(cached.savedAt)>0&&Date.now()-Number(cached.savedAt)<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
   const lastAttempt=Number(localStorage.getItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY)||0);
   // Sem cache válido, uma falha permite nova tentativa em 10 minutos, não só no dia seguinte.
-  const hasValidCache=!!(cached&&Array.isArray(cached.videos)&&cached.videos.length);
   if(!force&&lastAttempt&&Date.now()-lastAttempt<10*60*1000)return false;
   localStorage.setItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));
  }catch(_){}
