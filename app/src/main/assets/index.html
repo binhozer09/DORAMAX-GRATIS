@@ -1483,6 +1483,22 @@ document.addEventListener('visibilitychange', () => {
 // Só sincroniza novamente quando a conexão voltar; o catálogo salvo continua disponível offline.
 window.addEventListener('online', () => loadRemoteVideos());
 
+window.doramaxOpenSharedVideo = function(sharedVideoId) {
+ const id=String(sharedVideoId||'').trim();
+ if(!/^[A-Za-z0-9_-]{11}$/.test(id))return false;
+ let attempts=0;
+ const openShared=()=>{
+  let target=findVideoCard(id);
+  if(!target&&catalogReady)target=ensureVideoCardLoaded(id);
+  if(target){playCatalogVideo(id);return;}
+  if(attempts++<40){window.setTimeout(openShared,250);return;}
+  console.warn('[DORAMAX] Dorama compartilhado não encontrado no catálogo:',id);
+ };
+ openShared();
+ return true;
+};
+
+
 window.addEventListener('pagehide',()=>{
  try{window.doramaxSaveActiveProgress?.();}catch(_){}
  saveHistory(true);
