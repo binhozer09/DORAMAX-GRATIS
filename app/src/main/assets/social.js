@@ -71,13 +71,19 @@
     const likeCount = controls.querySelector(".social-like .social-action-count");
     const shareCount = controls.querySelector(".social-share .social-action-count");
     const row = counts.get(id) || { likes_count: 0, shares_count: 0 };
-    if (likeCount) likeCount.textContent = formatCount(row.likes_count);
-    if (shareCount) shareCount.textContent = formatCount(row.shares_count);
+    // Não recria nós de texto quando o valor já está correto: o feed é
+    // observado por MutationObserver e essa escrita repetida causava um
+    // ciclo infinito de mutações, congelando todos os toques na tela inicial.
+    const likeValue = formatCount(row.likes_count);
+    const shareValue = formatCount(row.shares_count);
+    if (likeCount && likeCount.textContent !== likeValue) likeCount.textContent = likeValue;
+    if (shareCount && shareCount.textContent !== shareValue) shareCount.textContent = shareValue;
     const isLiked = liked.has(id);
     if (likeButton) {
       likeButton.classList.toggle("is-liked", isLiked);
       const icon = likeButton.querySelector(".social-action-icon");
-      if (icon) icon.textContent = isLiked ? "♥" : "♡";
+      const iconValue = isLiked ? "♥" : "♡";
+      if (icon && icon.textContent !== iconValue) icon.textContent = iconValue;
       likeButton.setAttribute("aria-label", isLiked ? "Dorama curtido" : "Curtir dorama");
     }
   }
