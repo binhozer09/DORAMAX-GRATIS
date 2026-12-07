@@ -111,6 +111,11 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 @media(max-width:390px){.brand{font-size:18px}.brand-free{font-size:11px}.top-actions{gap:6px}.donate{height:30px;padding:0 9px}.admin-entry,.topbar-search{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){.donate{animation:none}}
 
+/* Ajustes leves de rolagem/renderização do catálogo; não se aplicam ao player. */
+#catalogScreen{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.stream-poster-row,.stream-category-shortcuts{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.stream-poster-card,.stream-category-chip{scroll-snap-align:start}
+.catalog-card,.stream-poster-card{contain:layout style}
 </style>
 </head>
 <body>
@@ -531,6 +536,49 @@ const backCatalogBtn=document.getElementById('backCatalogBtn');
 function catalogPosterUrl(id,quality='maxresdefault',host='i.ytimg.com'){
  return 'https://'+host+'/vi/'+encodeURIComponent(id)+'/'+quality+'.jpg';
 }
+// Pré-aquece poucas capas à frente, em segundo plano, sem disputar a rede com o vídeo.
+const posterWarmSeen=new Set();
+const posterWarmQueue=[];
+let posterWarmActive=0;
+let posterWarmScheduled=false;
+function pumpPosterWarmQueue(){
+ posterWarmScheduled=false;
+ if(!navigator.onLine||document.hidden)return;
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ if(connection?.saveData||connection?.effectiveType==='2g')return;
+ while(posterWarmActive<2&&posterWarmQueue.length){
+  const video=posterWarmQueue.shift();
+  posterWarmActive++;
+  const image=new Image();
+  let fallbackTried=false;
+  const finish=()=>{posterWarmActive=Math.max(0,posterWarmActive-1);schedulePosterWarmPump();};
+  image.decoding='async';
+  image.onload=finish;
+  image.onerror=()=>{
+   if(!fallbackTried){fallbackTried=true;image.src=catalogPosterUrl(video.id,'hqdefault');}
+   else finish();
+  };
+  image.src=catalogPosterUrl(video.id,'maxresdefault');
+ }
+}
+function schedulePosterWarmPump(){
+ if(posterWarmScheduled||!posterWarmQueue.length)return;
+ posterWarmScheduled=true;
+ const run=()=>pumpPosterWarmQueue();
+ if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(run,{timeout:1400});
+ else window.setTimeout(run,180);
+}
+function warmCatalogPosters(items,start=0,count=4){
+ if(!Array.isArray(items)||!navigator.onLine)return;
+ const end=Math.min(items.length,Math.max(0,start)+Math.max(0,count));
+ for(let i=Math.max(0,start);i<end;i++){
+  const video=items[i],id=String(video?.id||'');
+  if(!id||posterWarmSeen.has(id))continue;
+  posterWarmSeen.add(id);
+  posterWarmQueue.push({id});
+ }
+ schedulePosterWarmPump();
+}
 function loadCatalogPoster(img,id){
  const candidates=[
   catalogPosterUrl(id,'maxresdefault','i.ytimg.com'),
@@ -576,6 +624,7 @@ function appendCatalogGridBatch(){
  for(;catalogRenderIndex<end;catalogRenderIndex++){const video=catalogDisplayItems[catalogRenderIndex];const existing=catalogCardNodes.get(video.id);fragment.appendChild(existing||buildCatalogCard(video,catalogRenderIndex));}
  if(catalogRenderSentinel)catalogGrid.insertBefore(fragment,catalogRenderSentinel);else catalogGrid.appendChild(fragment);
  if(catalogRenderIndex>=catalogDisplayItems.length){catalogRenderObserver?.disconnect();catalogRenderSentinel?.remove();catalogRenderSentinel=null;}
+ warmCatalogPosters(catalogDisplayItems,catalogRenderIndex,4);
 }
 function renderCatalog(){
  if(!catalogGrid)return;
@@ -1527,7 +1576,7 @@ function loadCachedFruitCatalog(){renderFruitCatalog();}
 function loadFruitCatalog(){renderFruitCatalog();}
 function streamMyList(){const ids=window.doramaxGetLikedIds?.()||[];const items=ids.map(id=>remoteCatalogVideos.find(v=>v.id===id)).filter(Boolean);streamRow('streamMyListRow',items);const grid=document.getElementById('streamMyListGrid');grid.replaceChildren();if(items.length)items.forEach((v,i)=>grid.append(buildCatalogCard(v,i)));else grid.innerHTML='<div class="stream-empty">Sua lista está vazia. Use Curtir no player para guardar um dorama aqui.</div>';}
 function streamCategories(){const rows=document.getElementById('streamCategoryRows'),chips=document.getElementById('streamCategoryShortcuts');rows.replaceChildren();chips.replaceChildren();STREAM_GENRES.forEach(g=>{const items=remoteCatalogVideos.filter(v=>streamGenres(v).includes(g.name));const chip=document.createElement('button');chip.className='stream-category-chip';chip.textContent=g.name;chip.onclick=()=>{rows.replaceChildren();const s=document.createElement('section');s.className='stream-category-row';const h=document.createElement('h2');h.textContent=g.name;const grid=document.createElement('div');grid.className='catalog-grid';items.forEach((v,i)=>grid.append(buildCatalogCard(v,i)));if(!items.length)grid.innerHTML='<div class="stream-empty">Não há títulos identificados por palavras-chave nesta categoria. A classificação é indicativa, baseada no título, não na análise do vídeo.</div>';s.append(h,grid);rows.append(s);};chips.append(chip);if(items.length){const s=document.createElement('section');s.className='stream-category-row';const h=document.createElement('h2');h.textContent=g.name;const row=document.createElement('div');row.className='stream-poster-row';items.slice(0,16).forEach(v=>row.append(streamCard(v)));s.append(h,row);rows.append(s);}});if(!rows.children.length)rows.innerHTML='<div class="stream-empty">As categorias serão organizadas conforme os títulos permitirem identificação.</div>';}
-function streamCollections(){streamRow('streamPopularRow',remoteCatalogVideos,16);const first=remoteCatalogVideos[0];if(first){const im=document.getElementById('streamHeroImage');im.src=catalogPosterUrl(first.id,'maxresdefault');im.onerror=()=>{im.onerror=null;im.src=catalogPosterUrl(first.id,'hqdefault');};document.getElementById('streamHeroTitle').textContent=first.title||'DORAMAX GRÁTIS';document.getElementById('streamHeroPlay').onclick=()=>playCatalogVideo(first.id);document.getElementById('streamHeroList').onclick=()=>window.alert('Para adicionar à Minha Lista, curta o dorama no player.');}const recent=history.filter(x=>x.seconds>0&&x.duration>x.seconds+12).map(x=>remoteCatalogVideos.find(v=>v.id===x.id)||{id:x.id,title:x.title});streamRow('streamContinueRow',recent);streamRow('streamContinueGrid',recent,100);streamMyList();streamCategories();}
+function streamCollections(){streamRow('streamPopularRow',remoteCatalogVideos,16);warmCatalogPosters(remoteCatalogVideos,16,6);const first=remoteCatalogVideos[0];if(first){const im=document.getElementById('streamHeroImage');im.src=catalogPosterUrl(first.id,'maxresdefault');im.onerror=()=>{im.onerror=null;im.src=catalogPosterUrl(first.id,'hqdefault');};document.getElementById('streamHeroTitle').textContent=first.title||'DORAMAX GRÁTIS';document.getElementById('streamHeroPlay').onclick=()=>playCatalogVideo(first.id);document.getElementById('streamHeroList').onclick=()=>window.alert('Para adicionar à Minha Lista, curta o dorama no player.');}const recent=history.filter(x=>x.seconds>0&&x.duration>x.seconds+12).map(x=>remoteCatalogVideos.find(v=>v.id===x.id)||{id:x.id,title:x.title});streamRow('streamContinueRow',recent);streamRow('streamContinueGrid',recent,100);streamMyList();streamCategories();}
 function streamGo(view){const targetView=view==='doramas'?'all':view;const ids={home:'streamHome',categories:'streamCategories',fruit:'streamFruit',mylist:'streamMyList',continue:'streamContinue',all:'streamAll'};Object.entries(ids).forEach(([k,id])=>document.getElementById(id).hidden=k!==targetView);document.querySelectorAll('.stream-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='mylist')streamMyList();if(view==='fruit')loadFruitCatalog();if(view==='continue'){const items=history.filter(x=>x.seconds>0&&x.duration>x.seconds+12).map(x=>remoteCatalogVideos.find(v=>v.id===x.id)||{id:x.id,title:x.title});streamRow('streamContinueGrid',items,100);}if(view==='all'||view==='doramas'){const grid=document.getElementById('streamAllGrid');grid.replaceChildren();remoteCatalogVideos.slice(0,180).forEach((v,i)=>grid.append(buildCatalogCard(v,i)));}document.getElementById('catalogScreen').scrollTop=0;}
 document.querySelectorAll('.stream-nav-item,[data-view]').forEach(b=>b.addEventListener('click',()=>streamGo(b.dataset.view)));
 document.getElementById('streamSearchTrigger').onclick=()=>{streamGo('all');document.getElementById('streamAllSearch').focus();};
