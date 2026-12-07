@@ -24,8 +24,12 @@ internal class ThumbnailDiskCache(context: Context) {
         if (!exists()) mkdirs()
     }
     private val downloadsInFlight = ConcurrentHashMap.newKeySet<String>()
-    private val downloadExecutor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "DORAMAX-thumbnail-cache").apply { isDaemon = true }
+    // Duas tarefas simultâneas evitam uma fila longa de capas, sem saturar a rede.
+    private val downloadExecutor = Executors.newFixedThreadPool(2) { runnable ->
+        Thread(runnable, "DORAMAX-thumbnail-cache").apply {
+            isDaemon = true
+            priority = Thread.NORM_PRIORITY - 1
+        }
     }
 
     fun intercept(uri: Uri): WebResourceResponse? {
