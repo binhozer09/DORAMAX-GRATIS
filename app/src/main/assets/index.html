@@ -1588,11 +1588,14 @@ window.addEventListener('doramax:likes-updated',streamMyList);
 function applyVideoCatalog(data){
  if(!data||!Array.isArray(data.videos))return;
  catalogReady=true;
- const normalized=data.videos.map(video=>({...video,id:String(video&&video.id||'').trim()})).filter(video=>video.id);
+ const normalized=data.videos.map(video=>({...video,id:String(video&&video.id||'').trim(),source:String(video&&video.source||'').trim().toLowerCase()})).filter(video=>video.id);
  remoteCatalogVideos=normalized.filter(video=>video.source==='lucasdramascurtos');
- applyFruitCatalog(normalized.filter(video=>video.source==='historinhascomfrutas01'));
+ // Doramas é a tela principal: renderiza antes de executar qualquer rotina da aba de frutas.
+ // Uma falha isolada na seção de frutas não pode impedir o catálogo principal de aparecer.
  renderCatalog();
- streamCollections();
+ try{streamCollections();}catch(error){console.error('[DORAMAX] Falha ao montar coleções da página inicial:',error);}
+ try{applyFruitCatalog(normalized.filter(video=>video.source==='historinhascomfrutas01'));}catch(error){console.error('[DORAMAX] Falha isolada na seção Novelas das Frutas:',error);}
+ console.info('[DORAMAX] Catálogo recebido:',normalized.length,'registros; doramas:',remoteCatalogVideos.length,'frutas:',normalized.filter(video=>video.source==='historinhascomfrutas01').length);
  const known=new Set([...feed.querySelectorAll('iframe')].map(frame=>videoId(frame)).filter(Boolean));
  const slots=Math.max(0,600-feed.querySelectorAll('.video').length);
  catalogQueue=remoteCatalogVideos.filter(video=>{
