@@ -89,12 +89,6 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 .social-like.is-liked .social-action-icon{color:#ff3048}
 @media(prefers-reduced-motion:reduce){.social-actions{transition:none}}
 
-/* Cabeçalho premium do catálogo — independente da área do player. */
-.topbar{top:0;left:0;right:0;min-height:calc(54px + var(--safe-top));padding:var(--safe-top) 15px 0;background:linear-gradient(180deg,#101116 0%,#090a0f 100%);border-bottom:1px solid #ffffff12;box-shadow:0 5px 18px #0006;text-shadow:none;z-index:30}
-.brand{font-size:21px;letter-spacing:.8px;font-weight:950}.brand-name b{color:#ff3048}.brand-free{font-size:11px;font-weight:800;letter-spacing:1.4px;color:#e5e5e8}
-.top-actions{gap:9px}.top-mylist-button{display:flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #ff304866;border-radius:7px;background:linear-gradient(135deg,#291018,#151015);color:#fff;font-size:10px;letter-spacing:.45px}
-.topbar .account-avatar{width:34px;height:34px;flex-basis:34px;border:1px solid #ffffff30;background:#1b1c23}
-@media(max-width:390px){.brand{font-size:18px}.brand-free{font-size:9px}.top-mylist-button{padding:7px 8px;font-size:9px}}
 /* Tema de streaming vertical, isolado da área do player. */
 .catalog-screen{background:#08090d;padding:calc(54px + var(--safe-top)) 0 calc(30px + var(--safe-bottom))}
 .stream-nav{position:sticky;top:0;z-index:18;display:flex;align-items:center;gap:clamp(9px,2.8vw,15px);padding:12px 13px;background:#08090df2;backdrop-filter:blur(12px);border-bottom:1px solid #ffffff0c;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.stream-nav::-webkit-scrollbar{display:none}.stream-nav-item{font-size:11px;letter-spacing:-.15px}.stream-nav-item.stream-fruit-nav{font-size:11px;font-weight:700}.stream-search-trigger{flex:0 0 auto;font-size:21px}
@@ -110,7 +104,7 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 
 
 
-<div class="topbar"><div class="brand"><span class="brand-name">DORA<b>MAX</b><small class="brand-free"> GRÁTIS</small></span></div><div class="top-actions"><button class="admin-entry top-mylist-button" id="continueBtn" type="button" aria-label="Abrir Minha Lista">♡ <span>MINHA LISTA</span></button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
+<div class="topbar"><div style="display:flex;align-items:center;gap:9px"><div class="brand"><span class="brand-name">DORA<b>MAX</b> GRÁTIS</span></div></div><div class="top-actions"><button class="admin-entry" id="continueBtn" type="button">CONTINUAR ASSISTINDO</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
 <button class="back-catalog" id="backCatalogBtn" type="button">‹ VOLTAR AO CATÁLOGO</button>
 <div id="customSeekBar" role="slider" aria-label="Progresso do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="seek-time-row"><span id="seekCurrentTime">00:00</span><span id="seekTotalTime">00:00</span></div><div class="seek-track"><div class="seek-fill"></div><div class="seek-thumb"></div></div></div>
 
@@ -126,7 +120,7 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 <div id="streamHome" class="stream-view">
 <section class="stream-hero"><img id="streamHeroImage" class="stream-hero-image" alt=""><div class="stream-hero-shade"></div><div class="stream-hero-copy"><span class="stream-kicker">DORAMAX GRÁTIS</span><h1 id="streamHeroTitle">DORAMAX GRÁTIS</h1><p>Histórias completas para assistir quando quiser.</p><div class="stream-hero-actions"><button id="streamHeroPlay" class="stream-primary">▶ Assistir</button><button id="streamHeroList" class="stream-secondary">＋ Minha Lista</button></div></div></section>
 <section class="stream-row-section"><div class="stream-row-heading"><h2>Continuar Assistindo</h2><button data-view="continue">Ver tudo</button></div><div id="streamContinueRow" class="stream-poster-row"></div></section>
-
+<section class="stream-row-section"><div class="stream-row-heading"><h2>Minha Lista</h2><button data-view="mylist">Ver tudo</button></div><div id="streamMyListRow" class="stream-poster-row"></div></section>
 <section class="stream-row-section"><div class="stream-row-heading"><h2>Em alta no DORAMAX</h2><button data-view="all">Ver catálogo</button></div><div id="streamPopularRow" class="stream-poster-row"></div></section>
 <section class="stream-row-section"><div class="stream-row-heading"><h2>Explore categorias</h2><button data-view="categories">Ver todas</button></div><div id="streamCategoryShortcuts" class="stream-category-shortcuts"></div></section>
 <header class="catalog-heading stream-all-heading"><h2>Todos os doramas</h2><input id="catalogSearchInput" class="catalog-search-input" type="search" placeholder="Pesquisar dorama..." aria-label="Pesquisar títulos" autocomplete="off"><div class="catalog-toolbar"><button id="catalogRefreshButton" class="catalog-refresh-button" type="button">↻ Atualizar catálogo</button></div></header><div id="catalogGrid" class="catalog-grid"><div class="catalog-empty">Carregando catálogo...</div></div>
@@ -980,7 +974,7 @@ function renderHistory(){
 }
 function openHistory(){historyPanel.classList.add('open');historyPanel.setAttribute('aria-hidden','false');historyList.innerHTML='<div class="history-empty">Carregando seus vídeos...</div>';requestAnimationFrame(()=>requestAnimationFrame(renderHistory));}
 function hideHistory(){historyPanel.classList.remove('open');historyPanel.setAttribute('aria-hidden','true');}
-continueBtn.addEventListener('click',()=>{hideHistory();streamGo('mylist');});
+continueBtn.addEventListener('click',openHistory);
 closeHistory.addEventListener('click',hideHistory);
 historyPanel.addEventListener('click',event=>{if(event.target===historyPanel)hideHistory();});
 renderHistory();
