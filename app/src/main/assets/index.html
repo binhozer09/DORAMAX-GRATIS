@@ -1478,7 +1478,7 @@ const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_shared_catalog_v4';
 const VIDEO_CATALOG_CACHE_FALLBACK_KEYS=['doramax_supabase_shared_catalog_v3','doramax_supabase_shared_catalog_v2'];
 let catalogRequest=null;
 let catalogRetryTimer=null;
-let catalogRetryDelayMs=15000;
+let catalogRetryDelayMs=2000;
 let catalogCacheApplied=false;
 let catalogReady=false;
 let catalogQueue=[];
@@ -1680,7 +1680,7 @@ async function loadRemoteVideos(force=false){
    restoreFeedPosition();
    if(catalogRetryTimer)clearTimeout(catalogRetryTimer);
    const retryDelay=catalogRetryDelayMs;
-   catalogRetryDelayMs=Math.min(catalogRetryDelayMs*2,5*60*1000);
+   catalogRetryDelayMs=Math.min(catalogRetryDelayMs*2,30*1000);
    catalogRetryTimer=window.setTimeout(()=>{
     catalogRetryTimer=null;
     if(!document.hidden)loadRemoteVideos(true);
