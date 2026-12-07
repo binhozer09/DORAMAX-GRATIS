@@ -552,24 +552,32 @@ function shufflePaidCatalog(){
  catalogRefreshing=true;
  const indicator=document.getElementById('catalogRefreshIndicator');
  indicator?.classList.add('active');
- // Embaralha todos os vídeos igualmente, sem reservar os três primeiros.
- const shuffled=[...catalogRenderItems];
- for(let i=shuffled.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+
+ // Sorteia todos os vídeos e evita repetir no topo os que estavam visíveis
+ // antes deste toque, sempre que houver vídeos suficientes no catálogo.
+ const previousTopIds=new Set(catalogRenderItems.slice(0,CATALOG_GRID_BATCH_SIZE).map(item=>item.id));
+ const shuffleInPlace=items=>{
+  for(let i=items.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+ };
+ const newTopPool=catalogRenderItems.filter(item=>!previousTopIds.has(item.id));
+ if(newTopPool.length>=Math.min(CATALOG_GRID_BATCH_SIZE,catalogRenderItems.length)){
+  const newTop=shuffleInPlace([...newTopPool]).slice(0,CATALOG_GRID_BATCH_SIZE);
+  const selectedIds=new Set(newTop.map(item=>item.id));
+  const remaining=shuffleInPlace(catalogRenderItems.filter(item=>!selectedIds.has(item.id)));
+  catalogRenderItems=[...newTop,...remaining];
+ }else{
+  catalogRenderItems=shuffleInPlace([...catalogRenderItems]);
  }
- if(shuffled.length>1&&shuffled.every((item,index)=>item.id===catalogRenderItems[index]?.id))shuffled.push(shuffled.shift());
- catalogRenderItems=shuffled;
- catalogDisplayItems=catalogSearchInput?.value.trim()?catalogRenderItems.filter(item=>normalizeCatalogSearch(item.title||'').includes(normalizeCatalogSearch(catalogSearchInput.value))):catalogRenderItems;
- // Reordena apenas os cards que já estão renderizados. Não limpa o grid,
- // não reinicia a paginação e não consulta o Supabase novamente.
- const fragment=document.createDocumentFragment();
- for(const item of catalogRenderItems){
-  const card=catalogCardNodes.get(item.id);
-  if(card?.isConnected)fragment.appendChild(card);
- }
- if(catalogRenderSentinel?.isConnected)catalogGrid.insertBefore(fragment,catalogRenderSentinel);
- else catalogGrid.appendChild(fragment);
+
+ // Recria a primeira página na nova ordem; a rolagem incremental continua
+ // carregando todos os demais vídeos sem precisar consultar o Supabase.
+ catalogCardNodes.clear();
+ renderCatalogSearchResults();
+
  window.setTimeout(()=>{
   indicator?.classList.remove('active');
   catalogRefreshing=false;
