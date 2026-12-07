@@ -22,8 +22,8 @@ android {
         applicationId = "com.meuplayer.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 179
-        versionName = "6.42"
+        versionCode = 180
+        versionName = "6.43"
     }
 
     signingConfigs {
