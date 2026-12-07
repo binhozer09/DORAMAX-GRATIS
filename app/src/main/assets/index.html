@@ -1478,6 +1478,8 @@ const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_shared_catalog_v4';
 const VIDEO_CATALOG_CACHE_FALLBACK_KEYS=['doramax_supabase_shared_catalog_v3','doramax_supabase_shared_catalog_v2'];
 let catalogRequest=null;
 let catalogRetryTimer=null;
+let catalogStartupRetryTimer=null;
+let catalogStartupRetryCount=0;
 let catalogCacheApplied=false;
 let catalogReady=false;
 let catalogQueue=[];
@@ -1672,14 +1674,24 @@ async function loadRemoteVideos(force=false){
    if(!data.videos.length)throw new Error('Nenhum vídeo ativo do canal configurado');
    try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:3,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
    applyVideoCatalog(data);
+   catalogStartupRetryCount=0;
+   if(catalogStartupRetryTimer){clearTimeout(catalogStartupRetryTimer);catalogStartupRetryTimer=null;}
    if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;}
    console.info('[DORAMAX] Supabase conectado; catálogo atualizado:',data.videos.length);
   }catch(error){
    console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);
    restoreFeedPosition();
-   // Não agenda consultas em sequência: a próxima tentativa ocorre ao voltar à conexão,
-   // ao retornar ao app ou quando o usuário solicitar Atualizar catálogo.
    if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;}
+   // Na abertura, se ainda não existe catálogo para mostrar, repete a mesma consulta
+   // usada pelo botão "Atualizar catálogo". São poucas tentativas, somente enquanto
+   // o catálogo estiver vazio; não cria consultas periódicas quando já há conteúdo.
+   if(!catalogReady&&catalogStartupRetryCount<3&&!catalogStartupRetryTimer){
+    catalogStartupRetryCount++;
+    catalogStartupRetryTimer=setTimeout(()=>{
+     catalogStartupRetryTimer=null;
+     if(!catalogReady)loadRemoteVideos(true);
+    },2500*catalogStartupRetryCount);
+   }
   }
   finally{clearTimeout(timeout);catalogRequest=null;}
  })();
