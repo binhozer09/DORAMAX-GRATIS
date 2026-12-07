@@ -762,7 +762,7 @@
     if (!document.hidden && session) {
       loadAccess();
     }
-  }, 15000);
+  }, 60000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && session) {
       loadAccess();
