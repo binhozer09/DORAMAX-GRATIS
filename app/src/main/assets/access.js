@@ -93,6 +93,7 @@
   // A chave publicável não é segredo e nunca expõe a chave administrativa.
   window.doramaxGetDiagnosticAuthToken = () => session?.access_token || "";
   window.doramaxGetDiagnosticApiKey = () => SUPABASE_KEY;
+  window.doramaxGetSocialIdentity = () => ({ userId: currentUser?.id || null, accessToken: session?.access_token || "" });
   let currentUser = null;
   let isAdmin = false;
   let unlocked = false;
