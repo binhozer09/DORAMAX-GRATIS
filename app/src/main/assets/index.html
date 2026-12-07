@@ -1498,13 +1498,7 @@ function scheduleFruitCatalogRetry(delay){if(fruitCatalogRetryTimer)return;fruit
 function streamFruitCard(v,i){const card=document.createElement('button');card.type='button';card.className='catalog-card stream-fruit-card';card.setAttribute('aria-label','Assistir '+v.title);const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';const img=document.createElement('img');img.className='catalog-poster';img.loading=i<4?'eager':'lazy';img.alt='Capa de '+v.title;img.src=v.thumbnail||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg');img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';};const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);const title=document.createElement('span');title.className='catalog-title';title.textContent=v.title;const duration=document.createElement('span');duration.className='stream-fruit-duration';duration.textContent=v.durationText||'Mais de 20 minutos';card.append(wrap,title,duration);card.onclick=()=>playFruitVideo(v);return card;}
 function playFruitVideo(v){let target=findVideoCard(v.id);if(!target){target=buildVideoCard({id:v.id,title:v.title});target.dataset.fruitSource='true';feed.appendChild(target);refreshFeedCollections();observer.observe(target);if(window.doramaxRefreshAccessGate)window.doramaxRefreshAccessGate();}feed.classList.add('fruit-only-mode');playCatalogVideo(v.id);}
 function applyFruitCatalog(videos){
- const knownMeta={
-  '7baZ5Of4Wbc':{durationSeconds:3612,durationText:'1:00:12'},
-  '16BL98l_ez4':{durationSeconds:3610,durationText:'1:00:10'},
-  'yE9B3nFqe-I':{durationSeconds:3822,durationText:'1:03:42'},
-  'jwY7FNwswBo':{durationSeconds:1424,durationText:'23:44'}
- };
- fruitVideos=videos.filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(String(v.id||''))&&v.source==='historinhascomfrutas01'&&knownMeta[String(v.id)]&&knownMeta[String(v.id)].durationSeconds>1200).map(v=>({...v,...knownMeta[String(v.id)],id:String(v.id),title:String(v.title||'Novela das Frutas'),thumbnail:'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}));
+ fruitVideos=videos.filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(String(v.id||''))&&v.source==='historinhascomfrutas01').map(v=>({...v,id:String(v.id),title:String(v.title||'Novela das Frutas'),thumbnail:'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}));
  fruitVideos.forEach(v=>fruitVideoIds.add(v.id));
  fruitCatalogLoaded=true;
  renderFruitCatalog();
