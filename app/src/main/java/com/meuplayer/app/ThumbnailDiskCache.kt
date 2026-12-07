@@ -36,8 +36,13 @@ internal class ThumbnailDiskCache(context: Context) {
         val extension = supportedExtension(uri) ?: return null
         val cacheFile = File(directory, "${sha256(uri.toString())}.$extension")
         if (cacheFile.isFile && cacheFile.length() > 0L) {
-            cacheFile.setLastModified(System.currentTimeMillis())
-            return response(cacheFile, mimeType(extension))
+            if (isValidImage(cacheFile, extension)) {
+                cacheFile.setLastModified(System.currentTimeMillis())
+                return response(cacheFile, mimeType(extension))
+            }
+            // Remove miniaturas antigas negociadas como WebP e salvas com extensão .jpg.
+            Log.w(TAG, "Miniatura em cache com formato inválido; baixando novamente: $uri")
+            cacheFile.delete()
         }
         warmCache(uri, cacheFile)
         return null
@@ -65,12 +70,19 @@ internal class ThumbnailDiskCache(context: Context) {
                     connectTimeout = 8_000
                     readTimeout = 12_000
                     instanceFollowRedirects = true
-                    setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
+                    // Evita gravar bytes WebP/AVIF em arquivos .jpg.
+                    setRequestProperty("Accept", when (supportedExtension(uri)) {
+                        "png" -> "image/png"
+                        "gif" -> "image/gif"
+                        "webp" -> "image/webp"
+                        else -> "image/jpeg"
+                    })
                     setRequestProperty("User-Agent", "DORAMAX-GRATIS-Android")
                 }
                 if (connection.responseCode !in 200..299) return@execute
                 val contentType = connection.contentType?.substringBefore(';')?.trim()?.lowercase() ?: return@execute
-                if (!contentType.startsWith("image/") || connection.contentLengthLong > MAX_IMAGE_BYTES) return@execute
+                if (contentType != mimeType(supportedExtension(uri) ?: return@execute) ||
+                    connection.contentLengthLong > MAX_IMAGE_BYTES) return@execute
                 var totalBytes = 0L
                 connection.inputStream.use { input ->
                     FileOutputStream(temporaryFile).use { output ->
@@ -96,6 +108,30 @@ internal class ThumbnailDiskCache(context: Context) {
                 downloadsInFlight.remove(key)
             }
         }
+    }
+
+    private fun isValidImage(file: File, extension: String): Boolean {
+        return runCatching {
+            file.inputStream().use { input ->
+                val header = ByteArray(12)
+                val count = input.read(header)
+                when (extension) {
+                    "jpg", "jpeg" -> count >= 3 &&
+                        header[0] == 0xFF.toByte() &&
+                        header[1] == 0xD8.toByte() &&
+                        header[2] == 0xFF.toByte()
+                    "png" -> count >= 8 &&
+                        header.copyOfRange(0, 8).contentEquals(
+                            byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+                        )
+                    "gif" -> count >= 4 && String(header, 0, 4, Charsets.US_ASCII) == "GIF8"
+                    "webp" -> count >= 12 &&
+                        String(header, 0, 4, Charsets.US_ASCII) == "RIFF" &&
+                        String(header, 8, 4, Charsets.US_ASCII) == "WEBP"
+                    else -> false
+                }
+            }
+        }.getOrDefault(false)
     }
 
     private fun response(file: File, mime: String): WebResourceResponse? =
