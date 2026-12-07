@@ -20,9 +20,9 @@ import java.util.concurrent.Executors
  * sem bloquear a requisição do WebView por vários segundos.
  */
 internal class ThumbnailDiskCache(context: Context) {
-    private val directory = File(context.cacheDir, "doramax-thumbnail-cache").apply {
-        if (!exists()) mkdirs()
-    }
+    // Capas ficam em filesDir para o Android não apagar o cache em uma limpeza automática.
+    // Migra as miniaturas que já estavam no cacheDir, sem obrigar o usuário a baixá-las novamente.
+    private val directory = persistentDirectory(context)
     private val downloadsInFlight = ConcurrentHashMap.newKeySet<String>()
     // Duas tarefas simultâneas evitam uma fila longa de capas, sem saturar a rede.
     private val downloadExecutor = Executors.newFixedThreadPool(2) { runnable ->
@@ -129,6 +129,24 @@ internal class ThumbnailDiskCache(context: Context) {
     }
 
     companion object {
+        private fun persistentDirectory(context: Context): File {
+            val target = File(context.filesDir, "doramax-thumbnail-cache").apply { mkdirs() }
+            val previous = File(context.cacheDir, "doramax-thumbnail-cache")
+            if (previous.isDirectory) {
+                previous.listFiles()?.forEach { source ->
+                    if (!source.isFile || source.name.endsWith(".tmp")) return@forEach
+                    val destination = File(target, source.name)
+                    if (!destination.exists()) {
+                        runCatching {
+                            source.copyTo(destination, overwrite = false)
+                            destination.setLastModified(source.lastModified())
+                        }.onFailure { Log.w(TAG, "Falha ao migrar miniatura já salva", it) }
+                    }
+                }
+            }
+            return target
+        }
+
         private const val TAG = "DORAMAX_CACHE"
         private const val IMAGE_HOST = "i.ytimg.com"
         private const val MAX_CACHE_BYTES = 200L * 1024L * 1024L
