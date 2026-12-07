@@ -1478,7 +1478,6 @@ const VIDEO_CATALOG_CACHE_KEY='doramax_supabase_shared_catalog_v4';
 const VIDEO_CATALOG_CACHE_FALLBACK_KEYS=['doramax_supabase_shared_catalog_v3','doramax_supabase_shared_catalog_v2'];
 let catalogRequest=null;
 let catalogRetryTimer=null;
-let catalogRetryDelayMs=2000;
 let catalogCacheApplied=false;
 let catalogReady=false;
 let catalogQueue=[];
@@ -1652,7 +1651,8 @@ async function loadRemoteVideos(force=false){
   localStorage.setItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));
  }catch(_){}
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),9000);
+ // Evita cancelar a primeira conexão fria do WebView antes de o Supabase responder.
+ const timeout=setTimeout(()=>controller.abort(),30000);
  catalogRequest=(async()=>{
   try{
    const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=in.(lucasdramascurtos,historinhascomfrutas01)&order=position.asc,created_at.desc&limit=650',{
@@ -1673,18 +1673,13 @@ async function loadRemoteVideos(force=false){
    try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:3,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
    applyVideoCatalog(data);
    if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;}
-   catalogRetryDelayMs=15000;
    console.info('[DORAMAX] Supabase conectado; catálogo atualizado:',data.videos.length);
   }catch(error){
    console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);
    restoreFeedPosition();
-   if(catalogRetryTimer)clearTimeout(catalogRetryTimer);
-   const retryDelay=catalogRetryDelayMs;
-   catalogRetryDelayMs=Math.min(catalogRetryDelayMs*2,30*1000);
-   catalogRetryTimer=window.setTimeout(()=>{
-    catalogRetryTimer=null;
-    if(!document.hidden)loadRemoteVideos(true);
-   },retryDelay);
+   // Não agenda consultas em sequência: a próxima tentativa ocorre ao voltar à conexão,
+   // ao retornar ao app ou quando o usuário solicitar Atualizar catálogo.
+   if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;}
   }
   finally{clearTimeout(timeout);catalogRequest=null;}
  })();
