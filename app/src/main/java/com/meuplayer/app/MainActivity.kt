@@ -96,7 +96,8 @@ class MainActivity : AppCompatActivity() {
     private var fullscreenCustomViewCallback: WebChromeClient.CustomViewCallback? = null
     private var previousSystemUiVisibility: Int = 0
 
-    private var pendingSharedVideoId: String? = null\n    private var playerImmersiveMode = false
+    private var pendingSharedVideoId: String? = null
+    private var playerImmersiveMode = false
     private var playerPreviousSystemUiVisibility: Int = 0
     private var lastPlayerTapAt = 0L
     private var lastPlayerTapX = 0f
@@ -737,7 +738,8 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 if (!initialPageLoaded) {
                     initialPageLoaded = true
-                    maybeShowStartupInterstitial()\n                    openPendingSharedVideo()
+                    maybeShowStartupInterstitial()
+                    openPendingSharedVideo()
                 }
             }
 
@@ -776,7 +778,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Usa o DNS padrão do Android; não instala proxy DNS interno.
-        handleSharedDoramaIntent(intent)\n        siteWeb.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        handleSharedDoramaIntent(intent)
+        siteWeb.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         initializeAds()
     }
 
