@@ -638,7 +638,7 @@ function renderCatalog(){
  catalogRenderSentinel?.remove();catalogRenderSentinel=null;
  catalogCardNodes.clear();
  catalogGrid.replaceChildren();
- if(!catalogRenderItems.length){catalogGrid.innerHTML='<div class="catalog-empty">Não foi possível carregar o catálogo. Verifique sua conexão e tente novamente.</div>';return;}
+ if(!catalogRenderItems.length){catalogGrid.innerHTML='<div class="catalog-empty">Não foi possível carregar os doramas agora. Toque em Atualizar catálogo para tentar novamente.</div>';return;}
  // O botão de pagamento/doação permanece fora do grid e visível desde a abertura.
  const firstEnd=Math.min(CATALOG_GRID_BATCH_SIZE,catalogRenderItems.length);
  const fragment=document.createDocumentFragment();
@@ -695,7 +695,7 @@ function shufflePaidCatalog(){
 let catalogCanShuffle=true;
 const catalogRefreshButton=document.getElementById('catalogRefreshButton');
 if(catalogRefreshButton)catalogRefreshButton.hidden=false;
-catalogRefreshButton?.addEventListener('click',shufflePaidCatalog);
+catalogRefreshButton?.addEventListener('click',()=>loadRemoteVideos(true));
 
 const catalogSearchButton=document.getElementById('catalogSearchButton');
 const catalogSearchInput=document.getElementById('catalogSearchInput');
@@ -1608,16 +1608,18 @@ function loadCachedVideoCatalog(){
 }
 const DORAMAS_CATALOG_REFRESH_INTERVAL=24*60*60*1000;
 const DORAMAS_CATALOG_LAST_ATTEMPT_KEY='doramax_doramas_catalog_last_attempt_v1';
-async function loadRemoteVideos(){
+async function loadRemoteVideos(force=false){
  // Usa o cache local e só consulta o Supabase novamente depois de 24 horas.
  loadCachedVideoCatalog();
  if(!navigator.onLine)return false;
  if(catalogRequest)return catalogRequest;
  try{
   const cached=JSON.parse(localStorage.getItem(VIDEO_CATALOG_CACHE_KEY)||'null');
-  if(cached&&Array.isArray(cached.videos)&&Number(cached.savedAt)>0&&Date.now()-Number(cached.savedAt)<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
+  if(!force&&cached&&Array.isArray(cached.videos)&&cached.videos.length&&Number(cached.savedAt)>0&&Date.now()-Number(cached.savedAt)<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
   const lastAttempt=Number(localStorage.getItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY)||0);
-  if(lastAttempt&&Date.now()-lastAttempt<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
+  // Sem cache válido, uma falha permite nova tentativa em 10 minutos, não só no dia seguinte.
+  const hasValidCache=!!(cached&&Array.isArray(cached.videos)&&cached.videos.length);
+  if(!force&&lastAttempt&&Date.now()-lastAttempt<10*60*1000)return false;
   localStorage.setItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));
  }catch(_){}
  const controller=new AbortController();
