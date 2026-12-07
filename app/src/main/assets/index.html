@@ -1703,7 +1703,8 @@ async function loadRemoteVideos(force=false){
  return catalogRequest;
 }
 loadCachedVideoCatalog();
-loadRemoteVideos();
+// Na abertura, executa a mesma atualização forçada do botão manual, uma vez.
+loadRemoteVideos(true);
 // Um único ciclo diário consulta public.videos e distribui por source.
 window.setInterval(loadRemoteVideos, 24 * 60 * 60 * 1000);
 document.addEventListener('visibilitychange', () => {
