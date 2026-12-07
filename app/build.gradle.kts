@@ -80,3 +80,5 @@ dependencies {
 
 // Release rebuild: include the latest catalog refresh and cache updates.
 // Build trigger: fruit catalog empty-cache retry correction, December 7, 2026.
+
+// Rebuild: correct updater manifest source priority (Raw GitHub before jsDelivr).
