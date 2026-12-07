@@ -1685,12 +1685,17 @@ async function loadRemoteVideos(force=false){
    // Na abertura, se ainda não existe catálogo para mostrar, repete a mesma consulta
    // usada pelo botão "Atualizar catálogo". São poucas tentativas, somente enquanto
    // o catálogo estiver vazio; não cria consultas periódicas quando já há conteúdo.
-   if(!catalogReady&&catalogStartupRetryCount<3&&!catalogStartupRetryTimer){
+   // A cache containing only Novelas das Frutas is not enough to consider
+   // the main Doramas catalog ready. Retry startup until Doramas arrive.
+   const hasDoramasAfterFailure=remoteCatalogVideos.some(video=>video&&video.id);
+   if(!hasDoramasAfterFailure&&catalogStartupRetryCount<5&&!catalogStartupRetryTimer){
     catalogStartupRetryCount++;
+    const retryDelay=Math.min(15000,2000*Math.pow(2,catalogStartupRetryCount-1));
     catalogStartupRetryTimer=setTimeout(()=>{
      catalogStartupRetryTimer=null;
-     if(!catalogReady)loadRemoteVideos(true);
-    },2500*catalogStartupRetryCount);
+     if(!remoteCatalogVideos.some(video=>video&&video.id))loadRemoteVideos(true);
+    },retryDelay);
+    console.info('[DORAMAX] Nova tentativa automática de carregar os doramas em',retryDelay,'ms');
    }
   }
   finally{clearTimeout(timeout);catalogRequest=null;}
