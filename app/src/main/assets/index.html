@@ -1637,7 +1637,8 @@ const DORAMAS_CATALOG_LAST_ATTEMPT_KEY='doramax_doramas_catalog_last_attempt_v1'
 async function loadRemoteVideos(force=false){
  // Aplica o cache local, mas cache sem doramas nunca pode bloquear a consulta remota.
  loadCachedVideoCatalog();
- if(!navigator.onLine)return false;
+ // O estado navigator.onLine pode ser incorreto no WebView; o fetch real confirma a conectividade.
+ if(!navigator.onLine)console.warn('[DORAMAX] WebView marcou offline; tentando consultar o Supabase mesmo assim.');
  if(catalogRequest)return catalogRequest;
  const hasDoramas=Array.isArray(remoteCatalogVideos)&&remoteCatalogVideos.some(video=>video&&video.id);
  try{
@@ -1671,7 +1672,20 @@ async function loadRemoteVideos(force=false){
    if(!data.videos.length)throw new Error('Nenhum vídeo ativo do canal configurado');
    try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:3,savedAt:Date.now(),videos:data.videos}));}catch(cacheError){console.warn('Não foi possível salvar o catálogo local:',cacheError);}
    applyVideoCatalog(data);
-  }catch(error){console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);restoreFeedPosition();}
+   if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;}
+   catalogRetryDelayMs=15000;
+   console.info('[DORAMAX] Supabase conectado; catálogo atualizado:',data.videos.length);
+  }catch(error){
+   console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);
+   restoreFeedPosition();
+   if(catalogRetryTimer)clearTimeout(catalogRetryTimer);
+   const retryDelay=catalogRetryDelayMs;
+   catalogRetryDelayMs=Math.min(catalogRetryDelayMs*2,5*60*1000);
+   catalogRetryTimer=window.setTimeout(()=>{
+    catalogRetryTimer=null;
+    if(!document.hidden)loadRemoteVideos(true);
+   },retryDelay);
+  }
   finally{clearTimeout(timeout);catalogRequest=null;}
  })();
  return catalogRequest;
@@ -1681,9 +1695,15 @@ loadRemoteVideos();
 // Um único ciclo diário consulta public.videos e distribui por source.
 window.setInterval(loadRemoteVideos, 24 * 60 * 60 * 1000);
 document.addEventListener('visibilitychange', () => {
- if (!document.hidden) loadRemoteVideos();
+ if (!document.hidden) {
+  if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;loadRemoteVideos(true);}
+  else loadRemoteVideos();
+ }
 });
-window.addEventListener('online', () => loadRemoteVideos());
+window.addEventListener('online', () => {
+ if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;}
+ loadRemoteVideos(true);
+});
 
 window.doramaxOpenSharedVideo = function(sharedVideoId) {
  const id=String(sharedVideoId||'').trim();
