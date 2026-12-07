@@ -96,7 +96,7 @@ class MainActivity : AppCompatActivity() {
     private var fullscreenCustomViewCallback: WebChromeClient.CustomViewCallback? = null
     private var previousSystemUiVisibility: Int = 0
 
-    private var playerImmersiveMode = false
+    private var pendingSharedVideoId: String? = null\n    private var playerImmersiveMode = false
     private var playerPreviousSystemUiVisibility: Int = 0
     private var lastPlayerTapAt = 0L
     private var lastPlayerTapX = 0f
@@ -183,7 +183,8 @@ class MainActivity : AppCompatActivity() {
             val safeTitle = title.trim().take(180).ifBlank { "Dorama completo" }
             val watchUrl = "https://www.youtube.com/watch?v=$safeId"
             val downloadUrl = "https://doramax-gratis-site.vercel.app/"
-            val shareText = "$safeTitle\n\nAssista ao dorama: $watchUrl\nBaixe o DORAMAX GRÁTIS: $downloadUrl"
+            val deepLink = "intent://video/$safeId#Intent;scheme=doramax;package=com.meuplayer.app;S.browser_fallback_url=https%3A%2F%2Fd doramax-gratis-site.vercel.app%2F;end".replace("https%3A%2F%2Fd doramax", "https%3A%2F%2Fdoramax")
+            val shareText = "$safeTitle\n\nAssista no DORAMAX GRÁTIS: $deepLink\nSe preferir, assista no YouTube: $watchUrl\nBaixe o aplicativo: $downloadUrl"
             return try {
                 runOnUiThread {
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -736,7 +737,7 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 if (!initialPageLoaded) {
                     initialPageLoaded = true
-                    maybeShowStartupInterstitial()
+                    maybeShowStartupInterstitial()\n                    openPendingSharedVideo()
                 }
             }
 
@@ -775,7 +776,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Usa o DNS padrão do Android; não instala proxy DNS interno.
-        siteWeb.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        handleSharedDoramaIntent(intent)\n        siteWeb.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         initializeAds()
     }
 
@@ -1243,6 +1244,33 @@ class MainActivity : AppCompatActivity() {
             val result = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
             callback.onReceiveValue(result)
         }
+    }
+
+
+    private fun handleSharedDoramaIntent(incoming: Intent?) {
+        val uri = incoming?.data ?: return
+        if (uri.scheme != "doramax" || uri.host != "video") return
+        val sharedId = uri.pathSegments.firstOrNull().orEmpty()
+        if (sharedId.matches(Regex("^[A-Za-z0-9_-]{11}$"))) {
+            pendingSharedVideoId = sharedId
+            if (initialPageLoaded) openPendingSharedVideo()
+        }
+    }
+
+    private fun openPendingSharedVideo() {
+        val sharedId = pendingSharedVideoId ?: return
+        if (!::siteWeb.isInitialized) return
+        pendingSharedVideoId = null
+        siteWeb.evaluateJavascript(
+            "window.doramaxOpenSharedVideo && window.doramaxOpenSharedVideo('$sharedId');",
+            null
+        )
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleSharedDoramaIntent(intent)
     }
 
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
