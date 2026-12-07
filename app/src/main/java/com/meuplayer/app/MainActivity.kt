@@ -240,7 +240,7 @@ class MainActivity : AppCompatActivity() {
                 // Manifesto publicado pelo workflow de release na raiz do repositório.
                 // Manifesto público estático: evita depender da API REST do GitHub,
                 // cujo limite anônimo pode retornar HTTP 403 para usuários atrás do mesmo NAT.
-                val manifest = fetchUpdateJson(UPDATE_MANIFEST_URL)
+                val manifest = fetchUpdateManifestWithFallback()
                 val versionCode = manifest.optInt("versionCode", -1)
                 val versionName = manifest.optString("versionName")
                 val expectedSize = manifest.optLong("apkSizeBytes", -1L)
@@ -282,10 +282,25 @@ class MainActivity : AppCompatActivity() {
         }.start()
     }
 
+    private fun fetchUpdateManifestWithFallback(): JSONObject {
+        val sources = listOf(UPDATE_MANIFEST_CDN_URL, UPDATE_MANIFEST_URL)
+        var lastError: Exception? = null
+        for (source in sources) {
+            try {
+                Log.i(TAG, "Checking update manifest using ${Uri.parse(source).host}")
+                return fetchUpdateJson(source)
+            } catch (error: Exception) {
+                lastError = error
+                Log.w(TAG, "Update manifest source failed: $source", error)
+            }
+        }
+        throw lastError ?: IllegalStateException("Nenhum servidor de atualização respondeu.")
+    }
+
     private fun fetchUpdateJson(address: String): JSONObject {
         val uri = Uri.parse(address)
         val host = uri.host.orEmpty().lowercase()
-        val allowedHosts = setOf("raw.githubusercontent.com")
+        val allowedHosts = setOf("raw.githubusercontent.com", "cdn.jsdelivr.net")
         if (uri.scheme != "https" || host !in allowedHosts) {
             throw IllegalStateException("Endereço de atualização não autorizado.")
         }
@@ -606,6 +621,7 @@ class MainActivity : AppCompatActivity() {
         private const val RELEASE_API = "https://api.github.com/repos/binhozer09/DORAMAX-GRATIS/releases/latest"
         private const val APK_ASSET_NAME = "DORAMAX-GRATIS.apk"
         private const val UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/binhozer09/DORAMAX-GRATIS/main/update.json"
+        private const val UPDATE_MANIFEST_CDN_URL = "https://cdn.jsdelivr.net/gh/binhozer09/DORAMAX-GRATIS@main/update.json"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
