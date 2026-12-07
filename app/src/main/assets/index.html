@@ -1490,6 +1490,7 @@ function streamGenres(v){const t=streamNorm(v.title);return STREAM_GENRES.filter
 function streamCard(v){const b=document.createElement('button');b.type='button';b.className='stream-poster-card';const im=document.createElement('img');im.loading='lazy';im.alt='';loadCatalogPoster(im,v.id);im.onerror=()=>{im.onerror=null;im.src=catalogPosterUrl(v.id,'hqdefault');};const tx=document.createElement('strong');tx.textContent=v.title||'Dorama';b.append(im,tx);b.onclick=()=>playCatalogVideo(v.id);return b;}
 function streamRow(id,items,limit=14){const el=document.getElementById(id);if(!el)return;el.replaceChildren();items.slice(0,limit).forEach(v=>el.append(streamCard(v)));if(!items.length)el.innerHTML='<div class="stream-empty">Nenhum vídeo nesta seção por enquanto.</div>';}
 const FRUIT_CATALOG_CACHE_KEY='doramax_fruit_catalog_v1';
+const FRUIT_CATALOG_LAST_ATTEMPT_KEY='doramax_fruit_catalog_last_attempt_v1';
 const CATALOG_REFRESH_INTERVAL=24*60*60*1000;
 let fruitVideos=[];let fruitCatalogLoaded=false;let fruitCatalogLastLoadedAt=0;let fruitCatalogRequest=null;const fruitVideoIds=new Set();
 function streamFruitCard(v,i){const card=document.createElement('button');card.type='button';card.className='catalog-card stream-fruit-card';card.setAttribute('aria-label','Assistir '+v.title);const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';const img=document.createElement('img');img.className='catalog-poster';img.loading=i<4?'eager':'lazy';img.alt='Capa de '+v.title;img.src=v.thumbnail||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg');img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';};const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);const title=document.createElement('span');title.className='catalog-title';title.textContent=v.title;const duration=document.createElement('span');duration.className='stream-fruit-duration';duration.textContent=v.durationText||'Mais de 20 minutos';card.append(wrap,title,duration);card.onclick=()=>playFruitVideo(v);return card;}
@@ -1521,6 +1522,7 @@ async function loadFruitCatalog(){
  if(fruitCatalogRequest)return fruitCatalogRequest;
  if(fruitCatalogLoaded&&Date.now()-fruitCatalogLastLoadedAt<CATALOG_REFRESH_INTERVAL){renderFruitCatalog();return;}
  if(!navigator.onLine)return;
+ try{const lastAttempt=Number(localStorage.getItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY)||0);if(lastAttempt&&Date.now()-lastAttempt<CATALOG_REFRESH_INTERVAL)return;localStorage.setItem(FRUIT_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));}catch(_){}
  const status=document.getElementById('streamFruitStatus');
  if(status)status.textContent='Buscando vídeos do canal...';
  fruitCatalogRequest=(async()=>{
@@ -1571,6 +1573,7 @@ function loadCachedVideoCatalog(){
  try{const cached=localStorage.getItem(VIDEO_CATALOG_CACHE_KEY);if(cached)applyVideoCatalog(JSON.parse(cached));}catch(error){console.warn('Cache local do catálogo indisponível:',error);}
 }
 const DORAMAS_CATALOG_REFRESH_INTERVAL=24*60*60*1000;
+const DORAMAS_CATALOG_LAST_ATTEMPT_KEY='doramax_doramas_catalog_last_attempt_v1';
 async function loadRemoteVideos(){
  // Usa o cache local e só consulta o Supabase novamente depois de 24 horas.
  loadCachedVideoCatalog();
@@ -1579,6 +1582,9 @@ async function loadRemoteVideos(){
  try{
   const cached=JSON.parse(localStorage.getItem(VIDEO_CATALOG_CACHE_KEY)||'null');
   if(cached&&Array.isArray(cached.videos)&&Number(cached.savedAt)>0&&Date.now()-Number(cached.savedAt)<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
+  const lastAttempt=Number(localStorage.getItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY)||0);
+  if(lastAttempt&&Date.now()-lastAttempt<DORAMAS_CATALOG_REFRESH_INTERVAL)return false;
+  localStorage.setItem(DORAMAS_CATALOG_LAST_ATTEMPT_KEY,String(Date.now()));
  }catch(_){}
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),9000);
