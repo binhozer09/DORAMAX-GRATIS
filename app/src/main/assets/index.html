@@ -1489,6 +1489,7 @@ function streamNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u
 function streamGenres(v){const t=streamNorm(v.title);return STREAM_GENRES.filter(g=>g.keys.some(k=>t.includes(streamNorm(k)))).map(g=>g.name);}
 function streamCard(v){const b=document.createElement('button');b.type='button';b.className='stream-poster-card';const im=document.createElement('img');im.loading='lazy';im.alt='';loadCatalogPoster(im,v.id);im.onerror=()=>{im.onerror=null;im.src=catalogPosterUrl(v.id,'hqdefault');};const tx=document.createElement('strong');tx.textContent=v.title||'Dorama';b.append(im,tx);b.onclick=()=>playCatalogVideo(v.id);return b;}
 function streamRow(id,items,limit=14){const el=document.getElementById(id);if(!el)return;el.replaceChildren();items.slice(0,limit).forEach(v=>el.append(streamCard(v)));if(!items.length)el.innerHTML='<div class="stream-empty">Nenhum vídeo nesta seção por enquanto.</div>';}
+// Correção: respostas vazias não viram cache diário; falhas podem tentar novamente após 10 minutos.
 const FRUIT_CATALOG_CACHE_KEY='doramax_fruit_catalog_v3';
 const FRUIT_CATALOG_LAST_ATTEMPT_KEY='doramax_fruit_catalog_last_attempt_v3';
 const CATALOG_REFRESH_INTERVAL=24*60*60*1000;
