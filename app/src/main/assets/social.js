@@ -152,7 +152,7 @@
       : { video_id: id, device_id: installId };
     try {
       const response = await fetch(API + "/rest/v1/video_likes", {
-        method: "POST", headers: headers({ Prefer: "return=representation" }),
+        method: "POST", headers: headers({ Prefer: "return=minimal" }),
         body: JSON.stringify(payload)
       });
       if (response.status === 201 || response.status === 200) {
