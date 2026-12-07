@@ -283,21 +283,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun fetchUpdateManifestWithFallback(): JSONObject {
-        // Raw GitHub vem primeiro: jsDelivr pode servir uma cópia antiga
-        // da branch main por até 12 horas mesmo respondendo HTTP 200.
-        val sources = listOf(UPDATE_MANIFEST_URL, UPDATE_MANIFEST_CDN_URL)
+        val sources = listOf(UPDATE_MANIFEST_CDN_URL, UPDATE_MANIFEST_URL)
         var lastError: Exception? = null
         for (source in sources) {
             try {
                 Log.i(TAG, "Checking update manifest using ${Uri.parse(source).host}")
-                val manifest = fetchUpdateJson(source)
-                val versionCode = manifest.optInt("versionCode", -1)
-                val versionName = manifest.optString("versionName")
-                if (versionCode <= 0 || versionName.isBlank()) {
-                    throw IllegalStateException("Manifesto sem versão válida.")
-                }
-                Log.i(TAG, "Update manifest received: versionName=$versionName versionCode=$versionCode")
-                return manifest
+                return fetchUpdateJson(source)
             } catch (error: Exception) {
                 lastError = error
                 Log.w(TAG, "Update manifest source failed: $source", error)
