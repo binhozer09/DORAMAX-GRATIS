@@ -1266,8 +1266,19 @@ class MainActivity : AppCompatActivity() {
         if (!::nativeCatalogContainer.isInitialized || isFinishing || isDestroyed) return
         val catalog = nativeCatalogView ?: NativeCatalogView(this).also { view ->
             view.onClose = { closeNativeCatalog() }
+            view.onVideoPreload = { videoId ->
+                siteWeb.post {
+                    if (!isFinishing && !isDestroyed) {
+                        val argument = JSONObject.quote(videoId.orEmpty())
+                        siteWeb.evaluateJavascript(
+                            "window.doramaxPreloadCatalogVideo && window.doramaxPreloadCatalogVideo($argument);",
+                            null
+                        )
+                    }
+                }
+            }
             view.onVideoSelected = { videoId ->
-                closeNativeCatalog()
+                closeNativeCatalog(videoId)
                 siteWeb.post {
                     if (!isFinishing && !isDestroyed) {
                         siteWeb.evaluateJavascript(
@@ -1292,7 +1303,7 @@ class MainActivity : AppCompatActivity() {
         nativeCatalogContainer.visibility = android.view.View.VISIBLE
     }
 
-    private fun closeNativeCatalog() {
+    private fun closeNativeCatalog(keepVideoId: String? = null) {
         if (!::nativeCatalogContainer.isInitialized) return
         nativeCatalogContainer.visibility = android.view.View.GONE
         nativeCatalogView?.release()
@@ -1300,6 +1311,11 @@ class MainActivity : AppCompatActivity() {
         nativeCatalogContainer.removeAllViews()
         siteWeb.visibility = android.view.View.VISIBLE
         siteWeb.onResume()
+        val keepArgument = JSONObject.quote(keepVideoId.orEmpty())
+        siteWeb.evaluateJavascript(
+            "window.doramaxReleaseCatalogBackgroundPreload && window.doramaxReleaseCatalogBackgroundPreload($keepArgument);",
+            null
+        )
     }
 
     private fun handleSharedDoramaIntent(incoming: Intent?) {
