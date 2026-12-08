@@ -306,7 +306,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 clipToOutline = true
             }
             val poster = ImageView(context).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
+                scaleType = ImageView.ScaleType.FIT_CENTER
                 setBackgroundColor(Color.rgb(28, 35, 48))
             }
             posterFrame.addView(poster, FrameLayout.LayoutParams(
@@ -330,8 +330,8 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 setTextColor(Color.rgb(231, 235, 242))
                 textSize = 13f
                 typeface = Typeface.DEFAULT_BOLD
-                maxLines = 2
-                ellipsize = android.text.TextUtils.TruncateAt.END
+                maxLines = 5
+                ellipsize = null
                 setPadding(dp(context, 1), dp(context, 8), dp(context, 1), 0)
             }
             card.addView(title)
