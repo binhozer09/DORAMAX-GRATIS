@@ -59,7 +59,11 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         } else {
             allVideos.shuffled()
         }
-        adapter.submit(allVideos)
+        val query = normalize(searchInput.text.toString())
+        adapter.submit(if (query.isBlank()) allVideos else allVideos.filter {
+            normalize(it.title).contains(query)
+        })
+        (parent as? RecyclerView)?.scrollToPosition(0)
     }
 
     fun trimMemory(level: Int) {
