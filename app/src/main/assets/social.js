@@ -120,7 +120,9 @@
         if (!response.ok) throw new Error("HTTP " + response.status);
         const rows = await response.json();
         if (Array.isArray(rows)) rows.forEach(row => counts.set(row.video_id, row));
+        window.doramaxGetLikeCount = id => Number(counts.get(String(id))?.likes_count || 0);
         updateVideoCards();
+        window.dispatchEvent(new Event("doramax:counts-updated"));
       } catch (error) {
         console.warn("[DORAMAX] Não foi possível carregar as contagens sociais:", error);
       } finally { refreshPromise = null; }
@@ -172,6 +174,7 @@
         const row = counts.get(id) || { video_id: id, likes_count: 0, shares_count: 0 };
         row.likes_count = Number(row.likes_count || 0) + 1;
         counts.set(id, row);
+        window.dispatchEvent(new Event("doramax:counts-updated"));
       } else if (response.status === 409) {
         liked.add(id);
         if (!session.userId) saveGuestLikes(liked);
