@@ -1,24 +1,22 @@
 package com.meuplayer.app
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.os.Bundle
 import android.net.Uri
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
@@ -34,60 +32,61 @@ import android.util.LruCache
 
 /** Catálogo nativo de produção do DORAMAX GRÁTIS. */
 // Validacao executada com o fluxo de recuperacao automatica da compilacao.
-class NativeCatalogActivity : AppCompatActivity() {
+class NativeCatalogView(context: Context) : FrameLayout(context) {
     private lateinit var adapter: NativeCatalogGridAdapter
-    private lateinit var allVideos: List<Video>
+    private lateinit var searchInput: EditText
+    private var allVideos: List<Video> = emptyList()
+    var onVideoSelected: ((String) -> Unit)? = null
+    var onClose: (() -> Unit)? = null
 
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
+    init {
+        buildCatalog()
+    }
+
+    fun submitVideos(raw: String) {
+        allVideos = parseVideos(raw)
+        if (searchInput.text.isNotEmpty()) searchInput.text.clear()
+        else adapter.submit(allVideos)
+    }
+
+    fun trimMemory(level: Int) {
         NativePosterLoader.onTrimMemory(level)
     }
 
-    override fun onLowMemory() {
-        super.onLowMemory()
-        NativePosterLoader.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE)
-    }
-
-    override fun onDestroy() {
+    fun release() {
         NativePosterLoader.cancelAll()
-        super.onDestroy()
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(8, 9, 13)
-        window.navigationBarColor = Color.BLACK
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-
-        allVideos = parseVideos(intent.getStringExtra(EXTRA_VIDEOS).orEmpty())
-        val root = LinearLayout(this).apply {
+    private fun buildCatalog() {
+        setBackgroundColor(Color.rgb(8, 9, 13))
+        val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.rgb(8, 9, 13))
         }
 
-        val toolbar = LinearLayout(this).apply {
+        val toolbar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(8), dp(16), dp(8))
         }
-        val back = TextView(this).apply {
+        val back = TextView(context).apply {
             text = "‹"
             textSize = 34f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
             background = rounded(Color.rgb(35, 35, 39), dp(22).toFloat())
             layoutParams = LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(12) }
-            setOnClickListener { finish() }
+            setOnClickListener { onClose?.invoke() }
             contentDescription = "Voltar"
         }
-        val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        heading.addView(TextView(this).apply {
+        val heading = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        heading.addView(TextView(context).apply {
             text = "DORAMAX GRÁTIS"
             textSize = 11f
             setTextColor(Color.rgb(229, 9, 20))
             typeface = Typeface.DEFAULT_BOLD
         })
-        heading.addView(TextView(this).apply {
+        heading.addView(TextView(context).apply {
             text = "Todos os doramas"
             textSize = 20f
             setTextColor(Color.WHITE)
@@ -97,7 +96,7 @@ class NativeCatalogActivity : AppCompatActivity() {
         toolbar.addView(heading, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         root.addView(toolbar)
 
-        val search = EditText(this).apply {
+        searchInput = EditText(context).apply {
             hint = "Pesquisar dorama..."
             setHintTextColor(Color.rgb(155, 160, 170))
             setTextColor(Color.WHITE)
@@ -106,17 +105,14 @@ class NativeCatalogActivity : AppCompatActivity() {
             setPadding(dp(13), 0, dp(13), 0)
             background = rounded(Color.rgb(24, 27, 34), dp(9).toFloat())
         }
-        root.addView(search, LinearLayout.LayoutParams(
+        root.addView(searchInput, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(44)
         ).apply { setMargins(dp(14), dp(4), dp(14), dp(12)) })
 
-        adapter = NativeCatalogGridAdapter { video ->
-            setResult(RESULT_OK, intent.putExtra(RESULT_VIDEO_ID, video.id))
-            finish()
-        }
-        val grid = RecyclerView(this).apply {
-            layoutManager = GridLayoutManager(this@NativeCatalogActivity, 2)
-            adapter = this@NativeCatalogActivity.adapter
+        adapter = NativeCatalogGridAdapter { video -> onVideoSelected?.invoke(video.id) }
+        val grid = RecyclerView(context).apply {
+            layoutManager = GridLayoutManager(context, 2)
+            adapter = this@NativeCatalogView.adapter
             setPadding(dp(14), 0, dp(14), dp(20))
             clipToPadding = false
             setHasFixedSize(true)
@@ -127,10 +123,11 @@ class NativeCatalogActivity : AppCompatActivity() {
         root.addView(grid, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
-        setContentView(root)
+        addView(root, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
 
-        adapter.submit(allVideos)
-        search.addTextChangedListener(object : TextWatcher {
+        searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val query = normalize(s?.toString().orEmpty())
@@ -263,10 +260,6 @@ class NativeCatalogActivity : AppCompatActivity() {
             (value * context.resources.displayMetrics.density).toInt()
     }
 
-    companion object {
-        const val EXTRA_VIDEOS = "native_catalog_videos"
-        const val RESULT_VIDEO_ID = "native_catalog_video_id"
-    }
 }
 
 /** Cache de capas compartilhado com o catálogo WebView, com limites de memória e disco. */
