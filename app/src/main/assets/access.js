@@ -419,7 +419,7 @@
           ? "Nenhum anúncio disponível. Tentativas sem anúncio: " + count + "/10. "
           : "Nenhum anúncio disponível neste momento. ")
           + "Toque em TENTAR NOVAMENTE para verificar de novo. Ao chegar a 10 tentativas sem anúncio, este vídeo será liberado automaticamente.\n"
-          + "SE O ANÚNCIO NÃO APARECEU, APERTE VÁRIAS VEZES RÁPIDO EM TENTAR NOVAMENTE.";
+          + "Aguarde alguns instantes antes de tentar novamente. Não toque repetidamente no botão.";
       }
       return;
     }
