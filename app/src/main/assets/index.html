@@ -1595,7 +1595,7 @@ document.getElementById('streamFruitSearch').addEventListener('input',e=>{const 
 document.getElementById('streamAllSearch').addEventListener('input',e=>{const q=streamNorm(e.target.value),grid=document.getElementById('streamAllGrid');grid.replaceChildren();remoteCatalogVideos.filter(v=>!q||streamNorm(v.title).includes(q)).slice(0,180).forEach((v,i)=>grid.append(buildCatalogCard(v,i)));});
 window.addEventListener('doramax:likes-updated',streamMyList);
 
-let fruitShortsSyncPromise=null;
+let fruitShortsSyncPromise=null;let fruitShortsFeedVideos=[];
 function syncFruitShortsFeed(){
  if(fruitShortsSyncPromise)return fruitShortsSyncPromise;
  fruitShortsSyncPromise=(async()=>{
@@ -1604,6 +1604,7 @@ function syncFruitShortsFeed(){
    if(!response.ok)throw new Error('Feed de Shorts HTTP '+response.status);
    const payload=await response.json();
    if(!Array.isArray(payload.videos)||!payload.videos.length)throw new Error('Feed de Shorts vazio');
+   fruitShortsFeedVideos=payload.videos.filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(String(v.id||''))).map(v=>({...v,source:'frutasenlouquecidas'}));
    let cachedVideos=[];
    try{
     const cached=JSON.parse(localStorage.getItem(VIDEO_CATALOG_CACHE_KEY)||'null');
@@ -1625,7 +1626,8 @@ function syncFruitShortsFeed(){
 function applyVideoCatalog(data){
  if(!data||!Array.isArray(data.videos))return;
  catalogReady=true;
- const normalized=data.videos.map(video=>({...video,id:String(video&&video.id||'').trim(),source:String(video&&video.source||'').trim().toLowerCase()})).filter(video=>video.id);
+ const incoming=[...data.videos,...fruitShortsFeedVideos.filter(short=>!data.videos.some(video=>String(video?.id||'')===String(short.id)))];
+ const normalized=incoming.map(video=>({...video,id:String(video&&video.id||'').trim(),source:String(video&&video.source||'').trim().toLowerCase()})).filter(video=>video.id);
  remoteCatalogVideos=normalized.filter(video=>video.source==='lucasdramascurtos');
  // Doramas é a tela principal: renderiza antes de executar qualquer rotina da aba de frutas.
  // Uma falha isolada na seção de frutas não pode impedir o catálogo principal de aparecer.
