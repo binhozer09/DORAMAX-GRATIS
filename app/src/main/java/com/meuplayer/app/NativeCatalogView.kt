@@ -173,7 +173,10 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(42)
         ).apply { setMargins(dp(14), 0, dp(14), dp(12)) })
 
-        adapter = NativeCatalogGridAdapter { video -> onVideoSelected?.invoke(video.id) }
+        adapter = NativeCatalogGridAdapter(
+            onClick = { video -> onVideoSelected?.invoke(video.id) },
+            onTouchDown = { video -> onVideoPreload?.invoke(video.id) }
+        )
         val grid = RecyclerView(context).apply {
             layoutManager = GridLayoutManager(context, 2)
             adapter = this@NativeCatalogView.adapter
@@ -248,7 +251,8 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
     }
 
     private class NativeCatalogGridAdapter(
-        private val onClick: (Video) -> Unit
+        private val onClick: (Video) -> Unit,
+        private val onTouchDown: (Video) -> Unit
     ) : ListAdapter<Video, NativeCatalogGridAdapter.Holder>(DIFF) {
         companion object {
             private val DIFF = object : DiffUtil.ItemCallback<Video>() {
@@ -321,7 +325,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             NativePosterLoader.load(holder.poster, url)
             // Começa a preparar exatamente o vídeo tocado, sem esperar o clique final.
             holder.card.setOnTouchListener { _, event ->
-                if (event.actionMasked == MotionEvent.ACTION_DOWN) onVideoPreload?.invoke(video.id)
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) onTouchDown(video)
                 false
             }
             holder.card.setOnClickListener { onClick(video) }
