@@ -1303,8 +1303,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         catalog.submitVideos(videosJson)
-        siteWeb.evaluateJavascript("window.doramaxNativeCatalogActive=true;", null)
-        siteWeb.onPause()
+        siteWeb.evaluateJavascript("window.doramaxPauseForNativeCatalog && window.doramaxPauseForNativeCatalog(); window.doramaxNativeCatalogActive=true;", null)
         siteWeb.visibility = android.view.View.GONE
         nativeCatalogContainer.visibility = android.view.View.VISIBLE
     }
@@ -1449,10 +1448,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         cleanupInstalledUpdateIfComplete()
-        if (!::nativeCatalogContainer.isInitialized ||
-            nativeCatalogContainer.visibility != android.view.View.VISIBLE) {
-            siteWeb.onResume()
-        }
+        if (::siteWeb.isInitialized) siteWeb.onResume()
         if (playerImmersiveMode && !isCatalogVisible && playerTopNativeAdLoaded) {
             schedulePlayerTopAdRefresh()
         }
