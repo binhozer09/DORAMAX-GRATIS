@@ -141,7 +141,7 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 <section id="streamCategories" class="stream-view" hidden><header class="stream-page-heading"><h1>Categorias</h1><p>Encontre seu próximo dorama.</p></header><div id="streamCategoryRows"></div></section>
 <section id="streamMyList" class="stream-view" hidden><header class="stream-page-heading"><h1>Minha Lista</h1><p>Doramas que você curtiu.</p></header><div id="streamMyListGrid" class="catalog-grid"></div></section>
 <section id="streamContinue" class="stream-view" hidden><header class="stream-page-heading"><h1>Continuar Assistindo</h1><p>Retome de onde você parou.</p></header><div id="streamContinueGrid" class="catalog-grid"></div></section>
-<section id="streamFruit" class="stream-view" hidden><header class="stream-page-heading"><h1>Novelas das Frutas</h1><input id="streamFruitSearch" class="catalog-search-input" type="search" placeholder="Pesquisar novelinha..." aria-label="Pesquisar novelas das frutas" autocomplete="off"></header><div id="streamFruitStatus" class="stream-empty">Carregando...</div><div id="streamFruitGrid" class="catalog-grid"></div></section>
+<section id="streamFruit" class="stream-view" hidden><header class="stream-page-heading"><h1>Novelas das Frutas</h1><button id="streamFruitRefreshButton" class="catalog-refresh-button" type="button">↻ Embaralhar frutas</button><input id="streamFruitSearch" class="catalog-search-input" type="search" placeholder="Pesquisar novelinha..." aria-label="Pesquisar novelas das frutas" autocomplete="off"></header><div id="streamFruitStatus" class="stream-empty">Carregando...</div><div id="streamFruitGrid" class="catalog-grid"></div></section>
 <section id="streamAll" class="stream-view" hidden><header class="stream-page-heading"><h1>Todos os doramas</h1><input id="streamAllSearch" class="catalog-search-input" type="search" placeholder="Pesquisar dorama..." aria-label="Pesquisar todos os doramas" autocomplete="off"></header><div id="streamAllGrid" class="catalog-grid"></div></section>
 </section>
 <main id="feed" class="feed" aria-label="Reprodutor de vídeos">
@@ -651,15 +651,13 @@ function renderCatalog(){
   catalogRenderObserver.observe(catalogRenderSentinel);
  }
 }
-function shufflePaidCatalog(){
- if(catalogRefreshing||catalogRenderItems.length<=1)return;
+function shuffleDoramasCatalog(){
+ if(catalogRefreshing||remoteCatalogVideos.length<=1)return;
  catalogRefreshing=true;
  const indicator=document.getElementById('catalogRefreshIndicator');
  indicator?.classList.add('active');
-
- // Sorteia todos os vídeos e evita repetir no topo os que estavam visíveis
- // antes deste toque, sempre que houver vídeos suficientes no catálogo.
- const previousTopIds=new Set(catalogRenderItems.slice(0,CATALOG_GRID_BATCH_SIZE).map(item=>item.id));
+ // Embaralha exclusivamente a lista de Doramas, sem incluir vídeos das frutas.
+ const previousTopIds=new Set(remoteCatalogVideos.slice(0,CATALOG_GRID_BATCH_SIZE).map(item=>item.id));
  const shuffleInPlace=items=>{
   for(let i=items.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));
@@ -667,21 +665,26 @@ function shufflePaidCatalog(){
   }
   return items;
  };
- const newTopPool=catalogRenderItems.filter(item=>!previousTopIds.has(item.id));
- if(newTopPool.length>=Math.min(CATALOG_GRID_BATCH_SIZE,catalogRenderItems.length)){
+ const newTopPool=remoteCatalogVideos.filter(item=>!previousTopIds.has(item.id));
+ if(newTopPool.length>=Math.min(CATALOG_GRID_BATCH_SIZE,remoteCatalogVideos.length)){
   const newTop=shuffleInPlace([...newTopPool]).slice(0,CATALOG_GRID_BATCH_SIZE);
   const selectedIds=new Set(newTop.map(item=>item.id));
-  const remaining=shuffleInPlace(catalogRenderItems.filter(item=>!selectedIds.has(item.id)));
-  catalogRenderItems=[...newTop,...remaining];
+  const remaining=shuffleInPlace(remoteCatalogVideos.filter(item=>!selectedIds.has(item.id)));
+  remoteCatalogVideos=[...newTop,...remaining];
  }else{
-  catalogRenderItems=shuffleInPlace([...catalogRenderItems]);
+  remoteCatalogVideos=shuffleInPlace([...remoteCatalogVideos]);
  }
-
- // Recria a primeira página na nova ordem; a rolagem incremental continua
- // carregando todos os demais vídeos sem precisar consultar o Supabase.
- catalogCardNodes.clear();
- renderCatalogSearchResults();
-
+ // Atualiza o catálogo web mantendo paginação em lotes de 12 e toda a lista.
+ renderCatalog();
+ // Atualiza as fileiras da tela inicial com a mesma nova ordem de Doramas.
+ try{streamCollections();}catch(error){console.warn('[DORAMAX] Não foi possível atualizar as fileiras após embaralhar:',error);}
+ // Se a lista web estiver aberta, ela também recebe a nova ordem completa.
+ const allGrid=document.getElementById('streamAllGrid');
+ if(allGrid&&!document.getElementById('streamAll').hidden){
+  const q=streamNorm(document.getElementById('streamAllSearch')?.value||'');
+  allGrid.replaceChildren();
+  remoteCatalogVideos.filter(v=>!q||streamNorm(v.title).includes(q)).forEach((v,i)=>allGrid.append(buildCatalogCard(v,i)));
+ }
  window.setTimeout(()=>{
   indicator?.classList.remove('active');
   catalogRefreshing=false;
@@ -690,7 +693,7 @@ function shufflePaidCatalog(){
 let catalogCanShuffle=true;
 const catalogRefreshButton=document.getElementById('catalogRefreshButton');
 if(catalogRefreshButton)catalogRefreshButton.hidden=false;
-catalogRefreshButton?.addEventListener('click',()=>loadRemoteVideos(true));
+catalogRefreshButton?.addEventListener('click',()=>shuffleDoramasCatalog());
 
 const catalogSearchButton=document.getElementById('catalogSearchButton');
 const catalogSearchInput=document.getElementById('catalogSearchInput');
@@ -1498,14 +1501,14 @@ function startCatalogBatchLoading(){
 }
 /* Navegação do catálogo — não toca no player nem nos seus controles. */
 const STREAM_GENRES=[
-{name:'Ação',keys:['acao','luta','guerra','vinganca','combate','assassino','mafioso','submundo']},
-{name:'Romance',keys:['amor','romance','casamento','noiva','noivo','marido','esposa','namorada','namorado','apaixon']},
-{name:'Comédia',keys:['comedia','engracado','engracada','humor','hilario','hilária']},
-{name:'Drama',keys:['humilh','familia','filho','mae','pai','herdeiro','pobre','rico','milionario','rejeitado']},
-{name:'Suspense',keys:['misterio','segredo','morte','crime','perigo','conspiracao']},
-{name:'Fantasia',keys:['sistema','renascer','reencarn','magia','imortal','cultivacao','poder']},
-{name:'Histórico',keys:['imperador','imperatriz','dinastia','reino','principe','princesa','palacio']},
-{name:'Artes marciais',keys:['kung fu','mestre','lutador','dojo','espada']}];
+{name:'Ação',keys:['acao','action','luta','fight','guerra','war','vinganca','revenge','combate','combat','assassino','killer','mafioso','gangster','submundo','underworld','batalha','battle','slap']},
+{name:'Romance',keys:['amor','love','romance','casamento','marriage','married','noiva','bride','noivo','groom','marido','husband','esposa','wife','namorada','girlfriend','namorado','boyfriend','apaixon','wedding','fiance','lover','dating']},
+{name:'Comédia',keys:['comedia','comedy','engracado','engracada','funny','hilarious','humor','hilario','hilária','laugh']},
+{name:'Drama',keys:['humilh','humiliated','familia','family','filho','son','daughter','mae','mother','pai','father','herdeiro','heir','pobre','poor','rico','rich','milionario','billionaire','rejeitado','rejected','paralyzed','divorce','betray']},
+{name:'Suspense',keys:['misterio','mystery','segredo','secret','morte','death','murder','crime','perigo','danger','conspiracao','conspiracy','disappear']},
+{name:'Fantasia',keys:['sistema','system','renascer','reborn','reencarn','reincarnated','magia','magic','imortal','immortal','cultivacao','cultivation','poder','power','transmigrat','supernatural']},
+{name:'Histórico',keys:['imperador','emperor','imperatriz','empress','dinastia','dynasty','reino','kingdom','king','queen','principe','prince','princesa','princess','palacio','palace','ancient','royal']},
+{name:'Artes marciais',keys:['kung fu','martial','mestre','master','lutador','fighter','dojo','espada','sword','warrior','cultivator']}];
 function streamNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 function streamGenres(v){const t=streamNorm(v.title);return STREAM_GENRES.filter(g=>g.keys.some(k=>t.includes(streamNorm(k)))).map(g=>g.name);}
 function streamCard(v,showProgress=false){const b=document.createElement('button');b.type='button';b.className='stream-poster-card';const im=document.createElement('img');im.loading='lazy';im.alt='';loadCatalogPoster(im,v.id);im.onerror=()=>{im.onerror=null;im.src=catalogPosterUrl(v.id,'hqdefault');};const tx=document.createElement('strong');tx.textContent=v.title||'Dorama';b.append(im,tx);if(showProgress){const progress=history.find(item=>item.id===v.id&&item.seconds>0&&item.duration>item.seconds+12);if(progress){const wrap=document.createElement('span');wrap.className='stream-progress';const track=document.createElement('span');track.className='stream-progress-track';const fill=document.createElement('span');fill.style.width=Math.min(100,Math.max(0,progress.seconds/progress.duration*100))+'%';track.append(fill);const time=document.createElement('span');time.className='stream-progress-time';time.textContent=formatTime(progress.duration-progress.seconds)+' restantes';wrap.append(track,time);b.append(wrap);}}b.onclick=()=>playCatalogVideo(v.id);return b;}
@@ -1610,11 +1613,55 @@ function paintHeroCarousel(animate=false){
 function loadCachedFruitCatalog(){renderFruitCatalog();}
 function loadFruitCatalog(){renderFruitCatalog();}
 function streamMyList(){const ids=window.doramaxGetLikedIds?.()||[];const items=ids.map(id=>remoteCatalogVideos.find(v=>v.id===id)).filter(Boolean);streamRow('streamMyListRow',items);const grid=document.getElementById('streamMyListGrid');grid.replaceChildren();if(items.length)items.forEach((v,i)=>grid.append(buildCatalogCard(v,i)));else grid.innerHTML='<div class="stream-empty">Sua lista está vazia. Use Curtir no player para guardar um dorama aqui.</div>';}
-function streamCategories(){const rows=document.getElementById('streamCategoryRows'),chips=document.getElementById('streamCategoryShortcuts');rows.replaceChildren();chips.replaceChildren();STREAM_GENRES.forEach(g=>{const items=remoteCatalogVideos.filter(v=>streamGenres(v).includes(g.name));const chip=document.createElement('button');chip.className='stream-category-chip';chip.textContent=g.name;chip.onclick=()=>{rows.replaceChildren();const s=document.createElement('section');s.className='stream-category-row';const h=document.createElement('h2');h.textContent=g.name;const grid=document.createElement('div');grid.className='catalog-grid';items.forEach((v,i)=>grid.append(buildCatalogCard(v,i)));if(!items.length)grid.innerHTML='<div class="stream-empty">Não há títulos identificados por palavras-chave nesta categoria. A classificação é indicativa, baseada no título, não na análise do vídeo.</div>';s.append(h,grid);rows.append(s);};chips.append(chip);if(items.length){const s=document.createElement('section');s.className='stream-category-row';const h=document.createElement('h2');h.textContent=g.name;const row=document.createElement('div');row.className='stream-poster-row';items.slice(0,16).forEach(v=>row.append(streamCard(v)));s.append(h,row);rows.append(s);}});if(!rows.children.length)rows.innerHTML='<div class="stream-empty">As categorias serão organizadas conforme os títulos permitirem identificação.</div>';}
+function streamCategories(){
+ const rows=document.getElementById('streamCategoryRows'),chips=document.getElementById('streamCategoryShortcuts');
+ if(!rows||!chips)return;
+ rows.replaceChildren();chips.replaceChildren();
+ const categories=STREAM_GENRES.map(g=>({name:g.name,items:remoteCatalogVideos.filter(v=>streamGenres(v).includes(g.name))}));
+ const classified=new Set(categories.flatMap(c=>c.items.map(v=>v.id)));
+ categories.push({name:'Outros',items:remoteCatalogVideos.filter(v=>!classified.has(v.id))});
+ const renderCategory=(category,container,asGrid=false)=>{
+  const section=document.createElement('section');section.className='stream-category-row';
+  const heading=document.createElement('h2');heading.textContent=category.name;
+  const list=document.createElement('div');list.className=asGrid?'catalog-grid':'stream-poster-row';
+  if(category.items.length){category.items.slice(0,asGrid?500:16).forEach((v,i)=>list.append(asGrid?buildCatalogCard(v,i):streamCard(v)));}
+  else{list.className='stream-empty';list.textContent='Ainda não há títulos identificados nesta categoria. A classificação é automática pelo título e pode não identificar todos os gêneros.';}
+  section.append(heading,list);container.append(section);
+ };
+ categories.forEach(category=>{
+  const chip=document.createElement('button');chip.type='button';chip.className='stream-category-chip';
+  chip.textContent=category.name+' ('+category.items.length+')';
+  chip.onclick=()=>{rows.replaceChildren();renderCategory(category,rows,true);};
+  chips.append(chip);
+  renderCategory(category,rows,false);
+ });
+}
 function streamCollections(){streamRow('streamPopularRow',remoteCatalogVideos,16);warmCatalogPosters(remoteCatalogVideos,16,6);updateHeroCarousel();const recent=history.filter(x=>x.seconds>0&&x.duration>x.seconds+12).map(x=>remoteCatalogVideos.find(v=>v.id===x.id)||{id:x.id,title:x.title});streamRow('streamContinueRow',recent,14,true);streamRow('streamContinueGrid',recent,100,true);streamMyList();streamCategories();}
 let activeStreamView='home';function streamGo(view){const targetView=view==='doramas'?'all':view;activeStreamView=view;const ids={home:'streamHome',categories:'streamCategories',fruit:'streamFruit',mylist:'streamMyList',continue:'streamContinue',all:'streamAll'};Object.entries(ids).forEach(([k,id])=>document.getElementById(id).hidden=k!==targetView);document.querySelectorAll('.stream-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='mylist')streamMyList();if(view==='fruit')loadFruitCatalog();if(view==='continue'){const items=history.filter(x=>x.seconds>0&&x.duration>x.seconds+12).map(x=>remoteCatalogVideos.find(v=>v.id===x.id)||{id:x.id,title:x.title});streamRow('streamContinueGrid',items,100,true);}if(view==='all'||view==='doramas'){const grid=document.getElementById('streamAllGrid');grid.replaceChildren();remoteCatalogVideos.slice(0,180).forEach((v,i)=>grid.append(buildCatalogCard(v,i)));}document.getElementById('catalogScreen').scrollTop=0;}
 document.querySelectorAll('.stream-nav-item,[data-view]').forEach(b=>b.addEventListener('click',()=>{const view=b.dataset.view;if(view==='doramas'&&remoteCatalogVideos.length&&window.DoramaxAndroid?.openNativeCatalog){window.DoramaxAndroid.openNativeCatalog(JSON.stringify(remoteCatalogVideos));return;}streamGo(view);}));
 document.getElementById('streamSearchTrigger').onclick=()=>{if(activeStreamView==='fruit'){document.getElementById('streamFruitSearch').focus();return;}streamGo('all');document.getElementById('streamAllSearch').focus();};
+function shuffleFruitCatalog(){
+ if(fruitVideos.length<=1)return;
+ const previousTopIds=new Set(fruitVideos.slice(0,12).map(v=>v.id));
+ const shuffleInPlace=items=>{
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+  return items;
+ };
+ const newTopPool=fruitVideos.filter(v=>!previousTopIds.has(v.id));
+ if(newTopPool.length>=Math.min(12,fruitVideos.length)){
+  const top=shuffleInPlace([...newTopPool]).slice(0,12);
+  const ids=new Set(top.map(v=>v.id));
+  fruitVideos=[...top,...shuffleInPlace(fruitVideos.filter(v=>!ids.has(v.id)))];
+ }else fruitVideos=shuffleInPlace([...fruitVideos]);
+ renderFruitCatalog();
+ const q=streamNorm(document.getElementById('streamFruitSearch')?.value||'');
+ if(q){
+  const grid=document.getElementById('streamFruitGrid');grid.replaceChildren();
+  const matches=fruitVideos.filter(v=>streamNorm(v.title).includes(q));
+  matches.forEach((v,i)=>grid.appendChild(streamFruitCard(v,i)));
+ }
+}
+document.getElementById('streamFruitRefreshButton')?.addEventListener('click',shuffleFruitCatalog);
 document.getElementById('streamFruitSearch').addEventListener('input',e=>{const q=streamNorm(e.target.value),grid=document.getElementById('streamFruitGrid'),status=document.getElementById('streamFruitStatus');grid.replaceChildren();const matches=fruitVideos.filter(v=>!q||streamNorm(v.title).includes(q));matches.forEach((v,i)=>grid.appendChild(streamFruitCard(v,i)));if(status){status.hidden=matches.length>0;status.textContent=q?'Nenhuma novelinha encontrada.':(fruitCatalogLoaded?'Nenhum vídeo disponível nesta seção por enquanto.':'Carregando...');}});
 document.getElementById('streamAllSearch').addEventListener('input',e=>{const q=streamNorm(e.target.value),grid=document.getElementById('streamAllGrid');grid.replaceChildren();remoteCatalogVideos.filter(v=>!q||streamNorm(v.title).includes(q)).slice(0,180).forEach((v,i)=>grid.append(buildCatalogCard(v,i)));});
 window.addEventListener('doramax:likes-updated',streamMyList);

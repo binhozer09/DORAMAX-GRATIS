@@ -34,6 +34,7 @@ import android.util.LruCache
 class NativeCatalogView(context: Context) : FrameLayout(context) {
     private lateinit var adapter: NativeCatalogGridAdapter
     private lateinit var searchInput: EditText
+    private var catalogRecycler: RecyclerView? = null
     private var allVideos: List<Video> = emptyList()
     var onVideoSelected: ((String) -> Unit)? = null
     var onClose: (() -> Unit)? = null
@@ -46,6 +47,24 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         allVideos = parseVideos(raw)
         if (searchInput.text.isNotEmpty()) searchInput.text.clear()
         else adapter.submit(allVideos)
+    }
+
+    private fun shuffleAllVideos() {
+        if (allVideos.size <= 1) return
+        val previousTopIds = allVideos.take(12).map { it.id }.toSet()
+        val newTopPool = allVideos.filterNot { it.id in previousTopIds }
+        allVideos = if (newTopPool.size >= minOf(12, allVideos.size)) {
+            val newTop = newTopPool.shuffled().take(12)
+            val selectedIds = newTop.map { it.id }.toSet()
+            newTop + allVideos.filterNot { it.id in selectedIds }.shuffled()
+        } else {
+            allVideos.shuffled()
+        }
+        val query = normalize(searchInput.text.toString())
+        adapter.submit(if (query.isBlank()) allVideos else allVideos.filter {
+            normalize(it.title).contains(query)
+        })
+        catalogRecycler?.scrollToPosition(0)
     }
 
     fun trimMemory(level: Int) {
@@ -112,7 +131,20 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         }
         root.addView(searchInput, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(44)
-        ).apply { setMargins(dp(14), dp(4), dp(14), dp(12)) })
+        ).apply { setMargins(dp(14), dp(4), dp(14), dp(8)) })
+
+        val shuffleButton = TextView(context).apply {
+            text = "↻  Embaralhar doramas"
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            background = rounded(Color.rgb(190, 20, 31), dp(9).toFloat())
+            setOnClickListener { shuffleAllVideos() }
+        }
+        root.addView(shuffleButton, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(42)
+        ).apply { setMargins(dp(14), 0, dp(14), dp(12)) })
 
         adapter = NativeCatalogGridAdapter { video -> onVideoSelected?.invoke(video.id) }
         val grid = RecyclerView(context).apply {
@@ -125,6 +157,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             overScrollMode = View.OVER_SCROLL_NEVER
         }
         grid.addItemDecoration(GridGapDecoration(dp(11), dp(17)))
+        catalogRecycler = grid
         root.addView(grid, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
