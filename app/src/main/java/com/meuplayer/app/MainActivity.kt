@@ -622,6 +622,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val NATIVE_CATALOG_REQUEST_CODE = 7101
         private const val FILE_CHOOSER_REQUEST_CODE = 7401
         private const val TAG = "DORAMAX_ADS"
         // DORAMAX GRÁTIS production AdMob App ID.
