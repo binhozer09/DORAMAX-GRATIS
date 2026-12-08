@@ -47,10 +47,31 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
     }
 
     fun submitVideos(raw: String) {
-        allVideos = parseVideos(raw)
-        if (searchInput.text.isNotEmpty()) searchInput.text.clear()
-        else adapter.submit(allVideos)
-        catalogRecycler?.post { updatePreloadCandidate() }
+        val updatedVideos = parseVideos(raw)
+        if (updatedVideos == allVideos) {
+            catalogRecycler?.post { updatePreloadCandidate() }
+            return
+        }
+
+        val grid = catalogRecycler
+        val layout = grid?.layoutManager as? GridLayoutManager
+        val previousPosition = layout?.findFirstVisibleItemPosition() ?: 0
+        val previousTop = layout?.findViewByPosition(previousPosition)?.top ?: 0
+        val query = normalize(searchInput.text.toString())
+
+        allVideos = updatedVideos
+        val visibleVideos = if (query.isBlank()) allVideos else allVideos.filter {
+            normalize(it.title).contains(query)
+        }
+        adapter.submit(visibleVideos) {
+            if (layout != null && adapter.itemCount > 0) {
+                layout.scrollToPositionWithOffset(
+                    previousPosition.coerceIn(0, adapter.itemCount - 1),
+                    previousTop
+                )
+            }
+            grid?.post { updatePreloadCandidate() }
+        }
     }
 
     private fun shuffleAllVideos() {
@@ -75,9 +96,17 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         NativePosterLoader.onTrimMemory(level)
     }
 
-    fun release() {
+    fun activate() {
+        post { updatePreloadCandidate() }
+    }
+
+    fun deactivate() {
         preloadCandidateId = null
         onVideoPreload?.invoke(null)
+    }
+
+    fun release() {
+        deactivate()
         NativePosterLoader.cancelAll()
     }
 
@@ -95,10 +124,9 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
         if (visibility == View.VISIBLE) {
-            post { updatePreloadCandidate() }
+            activate()
         } else {
-            preloadCandidateId = null
-            onVideoPreload?.invoke(null)
+            deactivate()
         }
     }
 
@@ -331,8 +359,8 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             holder.card.setOnClickListener { onClick(video) }
         }
 
-        fun submit(next: List<Video>) {
-            submitList(next.toList())
+        fun submit(next: List<Video>, onCommitted: (() -> Unit)? = null) {
+            submitList(next.toList()) { onCommitted?.invoke() }
         }
 
         private fun dp(context: android.content.Context, value: Int) =
