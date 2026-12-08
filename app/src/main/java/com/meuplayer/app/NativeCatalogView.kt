@@ -324,7 +324,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             }
             posterFrame.addView(artTitle, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, width * 3 / 2 - width * 9 / 16, Gravity.BOTTOM
-            )
+            ))
             val play = TextView(context).apply {
                 text = "▶"
                 textSize = 14f
