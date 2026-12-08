@@ -1,9 +1,9 @@
 {
   "enabled": true,
-  "versionCode": 229,
-  "versionName": "6.92",
+  "versionCode": 230,
+  "versionName": "6.93",
   "apkFile": "DORAMAX-GRATIS.apk",
-  "apkSha256": "8214b03333d06031a431c032fda428f726e793661ac8c55e27fa27a97c84d8c4",
-  "apkSizeBytes": 8720768,
-  "apkUrl": "https://github.com/binhozer09/DORAMAX-GRATIS/releases/download/doramax-v6.92/DORAMAX-GRATIS.apk"
+  "apkSha256": "f2c7a78174d50340728ccfccc11c397b2635ec3dc82de2a3b3cf5eb2a20b3723",
+  "apkSizeBytes": 8721160,
+  "apkUrl": "https://github.com/binhozer09/DORAMAX-GRATIS/releases/download/doramax-v6.93/DORAMAX-GRATIS.apk"
 }
