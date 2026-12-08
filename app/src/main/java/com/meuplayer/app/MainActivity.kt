@@ -102,6 +102,7 @@ class MainActivity : AppCompatActivity() {
     private var previousSystemUiVisibility: Int = 0
 
     private var pendingSharedVideoId: String? = null
+    private var pendingNativeVideoId: String? = null
     private var playerImmersiveMode = false
     private var playerPreviousSystemUiVisibility: Int = 0
     private var lastPlayerTapAt = 0L
@@ -159,6 +160,17 @@ class MainActivity : AppCompatActivity() {
                 } else if (playerImmersiveMode && playerTopNativeAdLoaded) {
                     schedulePlayerTopAdRefresh()
                 }
+            }
+        }
+
+        @JavascriptInterface
+        fun openNativeCatalog(videosJson: String) {
+            if (videosJson.length > 2_000_000 || !videosJson.trim().startsWith("[")) return
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val catalogIntent = Intent(this@MainActivity, NativeCatalogActivity::class.java)
+                    .putExtra(NativeCatalogActivity.EXTRA_VIDEOS, videosJson)
+                startActivityForResult(catalogIntent, NATIVE_CATALOG_REQUEST_CODE)
             }
         }
 
@@ -612,6 +624,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 7401
+        private const val NATIVE_CATALOG_REQUEST_CODE = 7101
         private const val TAG = "DORAMAX_ADS"
         // DORAMAX GRÁTIS production AdMob App ID.
         private const val ADMOB_APP_ID = "ca-app-pub-2488297391470541~6107052736"
@@ -1242,6 +1255,15 @@ class MainActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == NATIVE_CATALOG_REQUEST_CODE) {
+            if (resultCode == RESULT_OK) {
+                val selectedId = data?.getStringExtra(NativeCatalogActivity.RESULT_VIDEO_ID).orEmpty().trim()
+                if (selectedId.matches(Regex("^[A-Za-z0-9_-]{11}$"))) {
+                    pendingNativeVideoId = selectedId
+                }
+            }
+            return
+        }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
             val callback = pendingFileChooser ?: return
             pendingFileChooser = null
@@ -1370,6 +1392,17 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         cleanupInstalledUpdateIfComplete()
         siteWeb.onResume()
+        pendingNativeVideoId?.let { selectedId ->
+            pendingNativeVideoId = null
+            siteWeb.post {
+                if (!isFinishing && !isDestroyed) {
+                    siteWeb.evaluateJavascript(
+                        "window.playCatalogVideo && window.playCatalogVideo(${JSONObject.quote(selectedId)});",
+                        null
+                    )
+                }
+            }
+        }
         if (playerImmersiveMode && !isCatalogVisible && playerTopNativeAdLoaded) {
             schedulePlayerTopAdRefresh()
         }
