@@ -841,7 +841,7 @@ window.doramaxPreloadCatalogVideo=(id)=>{
  if(started)doramaxCatalogBackgroundPreload={id:videoIdValue,card:findVideoCard(videoIdValue)};
  return started;
 };
-window.doramaxReleaseCatalogBackgroundPreload=(keepId='')=>doramaxReleaseCatalogBackgroundPreload(keepId);
+window.doramaxReleaseNativePreload=(keepId='')=>doramaxReleaseCatalogBackgroundPreload(keepId);
 function bindVideoPreload(card,id,isFruit=false){
  if(!card||card.dataset.doramaxPreloadBound==='true')return;
  card.dataset.doramaxPreloadBound='true';
