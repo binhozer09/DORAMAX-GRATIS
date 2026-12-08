@@ -18,7 +18,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONArray
 import java.io.File
@@ -163,8 +165,13 @@ class NativeCatalogPilotActivity : AppCompatActivity() {
 
     private class NativeCatalogGridAdapter(
         private val onClick: (Video) -> Unit
-    ) : RecyclerView.Adapter<NativeCatalogGridAdapter.Holder>() {
-        private val items = mutableListOf<Video>()
+    ) : ListAdapter<Video, NativeCatalogGridAdapter.Holder>(DIFF) {
+        companion object {
+            private val DIFF = object : DiffUtil.ItemCallback<Video>() {
+                override fun areItemsTheSame(oldItem: Video, newItem: Video) = oldItem.id == newItem.id
+                override fun areContentsTheSame(oldItem: Video, newItem: Video) = oldItem == newItem
+            }
+        }
 
         class Holder(val card: LinearLayout, val poster: ImageView, val title: TextView) :
             RecyclerView.ViewHolder(card)
@@ -216,7 +223,7 @@ class NativeCatalogPilotActivity : AppCompatActivity() {
         }
 
         override fun onBindViewHolder(holder: Holder, position: Int) {
-            val video = items[position]
+            val video = getItem(position)
             holder.title.text = video.title
             val url = "https://i.ytimg.com/vi/" + video.id + "/hqdefault.jpg"
             holder.poster.tag = url
@@ -225,12 +232,8 @@ class NativeCatalogPilotActivity : AppCompatActivity() {
             holder.card.setOnClickListener { onClick(video) }
         }
 
-        override fun getItemCount() = items.size
-
         fun submit(next: List<Video>) {
-            items.clear()
-            items.addAll(next)
-            notifyDataSetChanged()
+            submitList(next.toList())
         }
 
         private fun dp(context: android.content.Context, value: Int) =
