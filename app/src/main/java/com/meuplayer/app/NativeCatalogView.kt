@@ -306,13 +306,14 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 clipToOutline = true
             }
             val poster = ImageView(context).apply {
-                scaleType = ImageView.ScaleType.CENTER_CROP
-                setBackgroundColor(Color.rgb(28, 35, 48))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setBackgroundColor(Color.rgb(8, 9, 13))
             }
             posterFrame.addView(poster, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, width * 9 / 16, Gravity.TOP
+                ViewGroup.LayoutParams.MATCH_PARENT, width * 3 / 2, Gravity.CENTER
             ))
             val artTitle = TextView(context).apply {
+                visibility = View.GONE
                 setTextColor(Color.WHITE)
                 textSize = 12f
                 typeface = Typeface.DEFAULT_BOLD
