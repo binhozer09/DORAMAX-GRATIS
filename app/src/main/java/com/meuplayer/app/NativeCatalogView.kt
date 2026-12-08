@@ -34,6 +34,7 @@ import android.util.LruCache
 class NativeCatalogView(context: Context) : FrameLayout(context) {
     private lateinit var adapter: NativeCatalogGridAdapter
     private lateinit var searchInput: EditText
+    private var catalogRecycler: RecyclerView? = null
     private var allVideos: List<Video> = emptyList()
     var onVideoSelected: ((String) -> Unit)? = null
     var onClose: (() -> Unit)? = null
@@ -63,7 +64,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         adapter.submit(if (query.isBlank()) allVideos else allVideos.filter {
             normalize(it.title).contains(query)
         })
-        (parent as? RecyclerView)?.scrollToPosition(0)
+        catalogRecycler?.scrollToPosition(0)
     }
 
     fun trimMemory(level: Int) {
@@ -156,6 +157,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             overScrollMode = View.OVER_SCROLL_NEVER
         }
         grid.addItemDecoration(GridGapDecoration(dp(11), dp(17)))
+        catalogRecycler = grid
         root.addView(grid, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
