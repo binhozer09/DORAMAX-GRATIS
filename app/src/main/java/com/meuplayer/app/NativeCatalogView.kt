@@ -289,7 +289,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             }
         }
 
-        class Holder(val card: LinearLayout, val poster: ImageView, val title: TextView) :
+        class Holder(val card: LinearLayout, val poster: ImageView, val artTitle: TextView, val title: TextView) :
             RecyclerView.ViewHolder(card)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
@@ -306,12 +306,25 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 clipToOutline = true
             }
             val poster = ImageView(context).apply {
-                scaleType = ImageView.ScaleType.FIT_XY
+                scaleType = ImageView.ScaleType.CENTER_CROP
                 setBackgroundColor(Color.rgb(28, 35, 48))
             }
             posterFrame.addView(poster, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                ViewGroup.LayoutParams.MATCH_PARENT, width * 9 / 16, Gravity.TOP
             ))
+            val artTitle = TextView(context).apply {
+                setTextColor(Color.WHITE)
+                textSize = 12f
+                typeface = Typeface.DEFAULT_BOLD
+                maxLines = 3
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                gravity = Gravity.BOTTOM
+                setPadding(dp(context, 9), dp(context, 8), dp(context, 9), dp(context, 11))
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(32, 43, 59), Color.rgb(17, 23, 34)))
+            }
+            posterFrame.addView(artTitle, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.BOTTOM
+            ).apply { topMargin = width * 9 / 16 })
             val play = TextView(context).apply {
                 text = "▶"
                 textSize = 14f
@@ -335,7 +348,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 setPadding(dp(context, 1), dp(context, 8), dp(context, 1), 0)
             }
             card.addView(title)
-            return Holder(card, poster, title)
+            return Holder(card, poster, artTitle, title)
         }
 
         override fun onViewRecycled(holder: Holder) {
@@ -347,6 +360,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val video = getItem(position)
             holder.title.text = video.title
+            holder.artTitle.text = video.title
             val url = "https://i.ytimg.com/vi/" + video.id + "/maxresdefault.jpg"
             holder.poster.tag = url
             holder.poster.setImageDrawable(null)
