@@ -1294,6 +1294,9 @@ class MainActivity : AppCompatActivity() {
     private fun closeNativeCatalog() {
         if (!::nativeCatalogContainer.isInitialized) return
         nativeCatalogContainer.visibility = android.view.View.GONE
+        nativeCatalogView?.release()
+        nativeCatalogView = null
+        nativeCatalogContainer.removeAllViews()
         siteWeb.visibility = android.view.View.VISIBLE
     }
 
@@ -1428,7 +1431,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        nativeCatalogView?.trimMemory(level)
+        NativeCatalogView.trimSharedMemory(level)
     }
 
     override fun onDestroy() {
