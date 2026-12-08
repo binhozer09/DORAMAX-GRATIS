@@ -248,7 +248,7 @@ class NativeCatalogActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val video = getItem(position)
             holder.title.text = video.title
-            val url = "https://i.ytimg.com/vi/" + video.id + "/hqdefault.jpg"
+            val url = "https://i.ytimg.com/vi/" + video.id + "/maxresdefault.jpg"
             holder.poster.tag = url
             holder.poster.setImageDrawable(null)
             NativePosterLoader.load(holder.poster, url)
@@ -300,10 +300,24 @@ private object NativePosterLoader {
         val task = executor.submit {
             val file = cacheFile(appContext, address)
             val bitmap = runCatching {
-                if (isValidJpeg(file)) decode(file) else {
+                if (isValidJpeg(file)) {
+                    file.setLastModified(System.currentTimeMillis())
+                    decode(file)
+                } else {
                     file.delete()
                     download(address, file)
-                    if (isValidJpeg(file)) decode(file) else null
+                    if (isValidJpeg(file)) decode(file)
+                    else {
+                        val fallbackAddress = address.replace("maxresdefault", "hqdefault")
+                        val fallbackFile = cacheFile(appContext, fallbackAddress)
+                        if (isValidJpeg(fallbackFile)) {
+                            fallbackFile.setLastModified(System.currentTimeMillis())
+                            decode(fallbackFile)
+                        } else {
+                            download(fallbackAddress, fallbackFile)
+                            if (isValidJpeg(fallbackFile)) decode(fallbackFile) else null
+                        }
+                    }
                 }
             }.getOrNull()
             if (bitmap != null && !Thread.currentThread().isInterrupted) {
