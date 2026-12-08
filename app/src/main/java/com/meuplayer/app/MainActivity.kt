@@ -1287,6 +1287,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         catalog.submitVideos(videosJson)
+        siteWeb.onPause()
         siteWeb.visibility = android.view.View.GONE
         nativeCatalogContainer.visibility = android.view.View.VISIBLE
     }
@@ -1298,6 +1299,7 @@ class MainActivity : AppCompatActivity() {
         nativeCatalogView = null
         nativeCatalogContainer.removeAllViews()
         siteWeb.visibility = android.view.View.VISIBLE
+        siteWeb.onResume()
     }
 
     private fun handleSharedDoramaIntent(incoming: Intent?) {
@@ -1423,7 +1425,10 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         cleanupInstalledUpdateIfComplete()
-        siteWeb.onResume()
+        if (!::nativeCatalogContainer.isInitialized ||
+            nativeCatalogContainer.visibility != android.view.View.VISIBLE) {
+            siteWeb.onResume()
+        }
         if (playerImmersiveMode && !isCatalogVisible && playerTopNativeAdLoaded) {
             schedulePlayerTopAdRefresh()
         }
