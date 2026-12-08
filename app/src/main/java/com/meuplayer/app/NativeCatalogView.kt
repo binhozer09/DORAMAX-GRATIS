@@ -10,6 +10,7 @@ import android.net.Uri
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -318,6 +319,11 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
             holder.poster.tag = url
             holder.poster.setImageDrawable(null)
             NativePosterLoader.load(holder.poster, url)
+            // Começa a preparar exatamente o vídeo tocado, sem esperar o clique final.
+            holder.card.setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) onVideoPreload?.invoke(video.id)
+                false
+            }
             holder.card.setOnClickListener { onClick(video) }
         }
 
