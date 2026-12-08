@@ -61,6 +61,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var thumbnailCache: ThumbnailDiskCache
     private lateinit var assetLoader: WebViewAssetLoader
     private lateinit var adContainer: FrameLayout
+    private lateinit var nativeCatalogContainer: FrameLayout
+    private var nativeCatalogView: NativeCatalogView? = null
     private lateinit var playerTopAdContainer: FrameLayout
     private var bannerAdView: AdView? = null
     private var playerTopNativeAd: NativeAd? = null
@@ -102,7 +104,6 @@ class MainActivity : AppCompatActivity() {
     private var previousSystemUiVisibility: Int = 0
 
     private var pendingSharedVideoId: String? = null
-    private var pendingNativeVideoId: String? = null
     private var playerImmersiveMode = false
     private var playerPreviousSystemUiVisibility: Int = 0
     private var lastPlayerTapAt = 0L
@@ -167,10 +168,7 @@ class MainActivity : AppCompatActivity() {
         fun openNativeCatalog(videosJson: String) {
             if (videosJson.length > 2_000_000 || !videosJson.trim().startsWith("[")) return
             runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                val catalogIntent = Intent(this@MainActivity, NativeCatalogActivity::class.java)
-                    .putExtra(NativeCatalogActivity.EXTRA_VIDEOS, videosJson)
-                startActivityForResult(catalogIntent, NATIVE_CATALOG_REQUEST_CODE)
+                if (!isFinishing && !isDestroyed) showNativeCatalog(videosJson)
             }
         }
 
@@ -624,7 +622,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 7401
-        private const val NATIVE_CATALOG_REQUEST_CODE = 7101
         private const val TAG = "DORAMAX_ADS"
         // DORAMAX GRÁTIS production AdMob App ID.
         private const val ADMOB_APP_ID = "ca-app-pub-2488297391470541~6107052736"
@@ -653,6 +650,7 @@ class MainActivity : AppCompatActivity() {
             .build()
 
         siteWeb = findViewById(R.id.siteWeb)
+        nativeCatalogContainer = findViewById(R.id.nativeCatalogContainer)
         // Desativa o efeito elástico/brilho de overscroll nativo do WebView.
         siteWeb.overScrollMode = android.view.View.OVER_SCROLL_NEVER
         thumbnailCache = ThumbnailDiskCache(this)
@@ -1255,15 +1253,6 @@ class MainActivity : AppCompatActivity() {
     @Deprecated("Deprecated in Android")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == NATIVE_CATALOG_REQUEST_CODE) {
-            if (resultCode == RESULT_OK) {
-                val selectedId = data?.getStringExtra(NativeCatalogActivity.RESULT_VIDEO_ID).orEmpty().trim()
-                if (selectedId.matches(Regex("^[A-Za-z0-9_-]{11}$"))) {
-                    pendingNativeVideoId = selectedId
-                }
-            }
-            return
-        }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
             val callback = pendingFileChooser ?: return
             pendingFileChooser = null
@@ -1272,6 +1261,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    private fun showNativeCatalog(videosJson: String) {
+        if (!::nativeCatalogContainer.isInitialized || isFinishing || isDestroyed) return
+        val catalog = nativeCatalogView ?: NativeCatalogView(this).also { view ->
+            view.onClose = { closeNativeCatalog() }
+            view.onVideoSelected = { videoId ->
+                closeNativeCatalog()
+                siteWeb.post {
+                    if (!isFinishing && !isDestroyed) {
+                        siteWeb.evaluateJavascript(
+                            "window.playCatalogVideo && window.playCatalogVideo(${JSONObject.quote(videoId)});",
+                            null
+                        )
+                    }
+                }
+            }
+            nativeCatalogView = view
+            nativeCatalogContainer.addView(
+                view,
+                FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            )
+        }
+        catalog.submitVideos(videosJson)
+        siteWeb.visibility = android.view.View.GONE
+        nativeCatalogContainer.visibility = android.view.View.VISIBLE
+    }
+
+    private fun closeNativeCatalog() {
+        if (!::nativeCatalogContainer.isInitialized) return
+        nativeCatalogContainer.visibility = android.view.View.GONE
+        siteWeb.visibility = android.view.View.VISIBLE
+    }
 
     private fun handleSharedDoramaIntent(incoming: Intent?) {
         val uri = incoming?.data ?: return
@@ -1357,6 +1381,11 @@ class MainActivity : AppCompatActivity() {
 
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
+        if (::nativeCatalogContainer.isInitialized &&
+            nativeCatalogContainer.visibility == android.view.View.VISIBLE) {
+            closeNativeCatalog()
+            return
+        }
         if (fullscreenCustomView != null) {
             (siteWeb.webChromeClient as? WebChromeClient)?.onHideCustomView()
             return
@@ -1392,26 +1421,21 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         cleanupInstalledUpdateIfComplete()
         siteWeb.onResume()
-        pendingNativeVideoId?.let { selectedId ->
-            pendingNativeVideoId = null
-            siteWeb.post {
-                if (!isFinishing && !isDestroyed) {
-                    siteWeb.evaluateJavascript(
-                        "window.playCatalogVideo && window.playCatalogVideo(${JSONObject.quote(selectedId)});",
-                        null
-                    )
-                }
-            }
-        }
         if (playerImmersiveMode && !isCatalogVisible && playerTopNativeAdLoaded) {
             schedulePlayerTopAdRefresh()
         }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        nativeCatalogView?.trimMemory(level)
     }
 
     override fun onDestroy() {
         if (isFinishing && ::siteWeb.isInitialized) {
             runCatching { siteWeb.evaluateJavascript("window.doramaxResetRewardSession && window.doramaxResetRewardSession();", null) }
         }
+        nativeCatalogView?.release()
         playerTopAdRefreshHandler.removeCallbacks(playerTopAdRefreshRunnable)
         bannerRetryHandler.removeCallbacks(bannerRetryRunnable)
         bannerLoadInProgress = false
