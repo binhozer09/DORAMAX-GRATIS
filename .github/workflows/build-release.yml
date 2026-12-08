@@ -28,7 +28,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Detect and reserve next app version
+      - name: Incrementar, validar e gravar versão e código automaticamente
         id: app_version
         shell: bash
         run: |
@@ -49,6 +49,9 @@ jobs:
           parts[-1] = str(int(parts[-1]) + 1)
           next_name = ".".join(parts)
           next_code = current_code + 1
+          # Trava de segurança: toda publicação precisa avançar os dois identificadores.
+          if next_code <= current_code or tuple(map(int, next_name.split("."))) <= tuple(map(int, current_name.split("."))):
+              raise SystemExit("A nova versão e o versionCode precisam ser maiores que os valores atuais.")
           updated = source[:code_match.start(1)] + str(next_code) + source[code_match.end(1):]
           updated = updated[:name_match.start(1)] + next_name + updated[name_match.end(1):]
           path.write_text(updated)
@@ -63,7 +66,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/build.gradle.kts
-          git commit -m "Reserve next DORAMAX release version [skip ci]"
+          git diff --cached --quiet && { echo "A versão não avançou; publicação cancelada para evitar APK sem versão nova."; exit 1; }
+          git commit -m "Reserve DORAMAX version ${next_name} (${next_code}) [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Mostrar versões detectada e reservada
@@ -73,6 +77,7 @@ jobs:
             echo "### Controle automático de versão"
             echo "Versão atual detectada: **${{ steps.app_version.outputs.current_name }}** (código ${{ steps.app_version.outputs.current_code }})"
             echo "Versão reservada para esta compilação: **${{ steps.app_version.outputs.version_name }}** (código ${{ steps.app_version.outputs.version_code }})"
+            echo "Os dois valores foram gravados em app/build.gradle.kts antes da compilação, para a próxima publicação continuar a sequência."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Java 17
