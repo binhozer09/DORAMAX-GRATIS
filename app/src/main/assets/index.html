@@ -600,13 +600,15 @@ function doramaxReleaseCatalogBackgroundPreload(keepId=''){
  if(!current||current.id===String(keepId||''))return;
  doramaxCatalogBackgroundPreload=null;
  const card=findVideoCard(current.id);
- if(card&&!document.body.classList.contains('player-open'))unloadFrame(card);
+ const frame=card?.querySelector('iframe');
+ if(card&&frame&&frame!==activeFrame&&!document.body.classList.contains('player-open'))unloadFrame(card);
  doramaxLog('catalog_background_preload_released',{videoId:current.id,reason:'candidate_changed_or_app_hidden'});
 }
 function doramaxStartCatalogBackgroundPreload(card,id){
  const videoIdValue=String(id||'').trim();
  if(!card||!videoIdValue||document.hidden||document.body.classList.contains('player-open'))return;
- if(typeof window.doramaxCanPlayCard==='function'&&!window.doramaxCanPlayCard(findVideoCard(videoIdValue)))return;
+ const target=findVideoCard(videoIdValue);
+ if(target&&typeof window.doramaxCanPlayCard==='function'&&!window.doramaxCanPlayCard(target))return;
  if(doramaxCatalogBackgroundPreload?.id===videoIdValue)return;
  doramaxReleaseCatalogBackgroundPreload(videoIdValue);
  if(preloadCatalogVideo(videoIdValue)){
