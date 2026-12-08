@@ -322,9 +322,12 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 setPadding(dp(context, 9), dp(context, 8), dp(context, 9), dp(context, 11))
                 background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(32, 43, 59), Color.rgb(17, 23, 34)))
             }
-            posterFrame.addView(artTitle, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, width * 3 / 2 - width * 9 / 16, Gravity.BOTTOM
-            ))
+            val artTitleParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                width * 3 / 2 - width * 9 / 16,
+                Gravity.BOTTOM
+            )
+            posterFrame.addView(artTitle, artTitleParams)
             val play = TextView(context).apply {
                 text = "▶"
                 textSize = 14f
