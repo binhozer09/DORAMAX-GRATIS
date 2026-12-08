@@ -1162,7 +1162,8 @@ updateConfirm.addEventListener('click',()=>{
  }
 });
 checkAppUpdate(false);
-window.setInterval(()=>checkAppUpdate(false),15*60*1000);
+// Consulta o manifesto a cada minuto para detectar novas versões rapidamente.
+window.setInterval(()=>checkAppUpdate(false),60*1000);
 window.addEventListener('online',()=>checkAppUpdate(false));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppUpdate(false);});
 
