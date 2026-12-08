@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.net.Uri
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -286,6 +287,7 @@ private object NativePosterLoader {
         java.util.WeakHashMap<ImageView, java.util.concurrent.Future<*>>()
     )
     private val diskTrimLock = Any()
+    @Volatile private var sharedCacheDirectory: File? = null
 
     fun load(view: ImageView, address: String) {
         cancel(view)
@@ -338,6 +340,7 @@ private object NativePosterLoader {
 
     private fun cacheFile(context: android.content.Context, address: String): File {
         val directory = File(context.filesDir, "doramax-thumbnail-cache")
+        sharedCacheDirectory = directory
         val hash = MessageDigest.getInstance("SHA-256")
             .digest(address.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it.toInt() and 0xff) }
@@ -414,12 +417,7 @@ private object NativePosterLoader {
 
     private fun trimDiskCache() {
         synchronized(diskTrimLock) {
-            val directory = File(android.os.Environment.getDataDirectory(), "unused")
-            // Resolve the app's shared cache directory from any currently bound poster view.
-            val appFiles = synchronized(pending) {
-                pending.keys.firstOrNull()?.context?.applicationContext?.filesDir
-            } ?: return
-            val cache = File(appFiles, "doramax-thumbnail-cache")
+            val cache = sharedCacheDirectory ?: return
             val files = cache.listFiles()?.filter { it.isFile && !it.name.endsWith(".tmp") } ?: return
             var total = files.sumOf { it.length() }
             if (total <= MAX_DISK_CACHE_BYTES) return
