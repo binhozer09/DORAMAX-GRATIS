@@ -310,7 +310,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 setBackgroundColor(Color.rgb(28, 35, 48))
             }
             posterFrame.addView(poster, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, width * 9 / 16, Gravity.TOP
+                ViewGroup.LayoutParams.MATCH_PARENT, width * 3 / 2, Gravity.TOP
             ))
             val artTitle = TextView(context).apply {
                 setTextColor(Color.WHITE)
