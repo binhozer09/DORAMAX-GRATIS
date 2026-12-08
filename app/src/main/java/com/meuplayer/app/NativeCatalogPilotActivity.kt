@@ -85,7 +85,7 @@ class NativeCatalogPilotActivity : AppCompatActivity() {
             setHintTextColor(Color.rgb(155, 160, 170))
             setTextColor(Color.WHITE)
             textSize = 14f
-            singleLine = true
+            setSingleLine(true)
             setPadding(dp(13), 0, dp(13), 0)
             background = rounded(Color.rgb(24, 27, 34), dp(9).toFloat())
         }
