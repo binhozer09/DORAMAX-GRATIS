@@ -1727,7 +1727,7 @@ function paintHeroCarousel(animate=false){
  im.onerror=()=>{im.onerror=null;im.src=catalogPosterUrl(item.id,'hqdefault');};
  im.src=catalogPosterUrl(item.id,'maxresdefault');im.alt=item.title||'DORAMAX GRÁTIS';title.textContent=item.title||'DORAMAX GRÁTIS';
  const kicker=hero.querySelector('.stream-kicker');if(kicker)kicker.textContent=item.heroKind||'DORAMAX GRÁTIS';
- play.onpointerdown=()=>preloadCatalogVideo(item.id);play.onclick=()=>playCatalogVideo(item.id);if(list)list.onclick=()=>window.alert('Para adicionar à Minha Lista, curta o dorama no player.');
+ play.onpointerdown=()=>preloadCatalogVideo(item.id);play.onclick=()=>playCatalogVideo(item.id);if(list){const paintListButton=()=>{const saved=!!window.doramaxIsLiked?.(item.id);list.textContent=saved?'✓ Na Minha Lista':'＋ Minha Lista';list.classList.toggle('is-saved',saved);};paintListButton();list.onclick=async()=>{if(list.disabled)return;list.disabled=true;const saved=await window.doramaxAddToMyList?.(item.id);paintListButton();if(!saved)list.textContent='＋ Tentar novamente';list.disabled=false;};}
  dots.replaceChildren();
  streamHeroItems.forEach((entry,index)=>{const dot=document.createElement('button');dot.type='button';dot.className='stream-hero-dot'+(index===streamHeroIndex?' active':'');dot.setAttribute('aria-label','Abrir '+(entry.title||'destaque '+(index+1)));dot.onclick=()=>chooseHero(index);dots.append(dot);});
 }
@@ -1790,7 +1790,7 @@ document.getElementById('streamFruitSearch').addEventListener('input',e=>{const 
 document.getElementById('streamAllSearch').addEventListener('input',renderDoramaCatalog);
 function shuffleDoramaCatalog(){if(remoteCatalogVideos.length<=1)return;const previousTopIds=new Set(remoteCatalogVideos.slice(0,12).map(v=>v.id));const shuffled=items=>{for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;};const newTopPool=remoteCatalogVideos.filter(v=>!previousTopIds.has(v.id));if(newTopPool.length>=Math.min(12,remoteCatalogVideos.length)){const top=shuffled([...newTopPool]).slice(0,12);const ids=new Set(top.map(v=>v.id));remoteCatalogVideos=[...top,...shuffled(remoteCatalogVideos.filter(v=>!ids.has(v.id)))];}else remoteCatalogVideos=shuffled([...remoteCatalogVideos]);renderDoramaCatalog();}
 document.getElementById('streamAllRefreshButton')?.addEventListener('click',shuffleDoramaCatalog);
-window.addEventListener('doramax:likes-updated',()=>{streamMyList();streamPopular();});
+window.addEventListener('doramax:likes-updated',()=>{streamMyList();streamPopular();paintHeroCarousel();});
 window.addEventListener('doramax:counts-updated',streamPopular);
 
 function applyVideoCatalog(data){
