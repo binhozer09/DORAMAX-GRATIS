@@ -1,15 +1,12 @@
 name: Build and publish DORAMAX-GRATIS APK
 
 on:
+  # Toda alteração integrada à main deve gerar e publicar uma nova versão.
+  # Sem filtro de paths: mudanças de catálogo, configuração e automações também
+  # entram no ciclo de publicação. O commit de reserva usa [skip ci] para não
+  # disparar uma segunda compilação.
   push:
     branches: [main]
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - 'build.gradle*'
-      - 'settings.gradle*'
-      - 'gradle.properties'
-      - 'gradlew'
   workflow_dispatch:
 
 concurrency:
