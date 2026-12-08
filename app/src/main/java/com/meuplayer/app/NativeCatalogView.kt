@@ -303,7 +303,7 @@ private object NativePosterLoader {
                     decode(file)
                 } else {
                     file.delete()
-                    download(address, file)
+                    runCatching { download(address, file) }
                     if (isValidJpeg(file)) decode(file)
                     else {
                         val fallbackAddress = address.replace("maxresdefault", "hqdefault")
@@ -312,7 +312,7 @@ private object NativePosterLoader {
                             fallbackFile.setLastModified(System.currentTimeMillis())
                             decode(fallbackFile)
                         } else {
-                            download(fallbackAddress, fallbackFile)
+                            runCatching { download(fallbackAddress, fallbackFile) }
                             if (isValidJpeg(fallbackFile)) decode(fallbackFile) else null
                         }
                     }
