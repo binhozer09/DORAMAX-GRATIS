@@ -69,6 +69,8 @@ class MainActivity : AppCompatActivity() {
     private var rewardedPreloadStarted = false
     private val rewardedPreloadHandler = Handler(Looper.getMainLooper())
     private var pendingRewardVideoId: String? = null
+    // Impede que callbacks repetidos do pré-carregador exibam mais de um anúncio para a mesma solicitação.
+    private var rewardedAdShowing = false
     @Volatile private var initialPageLoaded = false
     @Volatile private var isCatalogVisible = true
     @Volatile private var bannerAdLoaded = false
@@ -171,7 +173,11 @@ class MainActivity : AppCompatActivity() {
                     return@runOnUiThread
                 }
                 if (pendingRewardVideoId != null) {
-                    notifyRewardedResult(safeVideoId, false, "Já existe um anúncio em andamento.")
+                    // Toques repetidos no mesmo botão são ignorados sem enviar falha ao JavaScript,
+                    // pois uma resposta falsa reabilitaria o botão enquanto o anúncio real está aberto.
+                    if (pendingRewardVideoId != safeVideoId) {
+                        notifyRewardedResult(safeVideoId, false, "Já existe outro anúncio em andamento.")
+                    }
                     return@runOnUiThread
                 }
                 pendingRewardVideoId = safeVideoId
@@ -1084,6 +1090,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showRewardedVideo(videoId: String) {
+        if (pendingRewardVideoId != videoId || rewardedAdShowing) {
+            Log.d(TAG, "Ignoring duplicate rewarded show request for video $videoId")
+            return
+        }
         val unitId = if (BuildConfig.DEBUG) TEST_REWARDED_AD_UNIT_ID else REWARDED_AD_UNIT_ID
         val ad = try {
             RewardedAdPreloader.pollAd(unitId)
@@ -1096,6 +1106,9 @@ class MainActivity : AppCompatActivity() {
             startRewardedAdPreloading()
             return
         }
+        // Trava antes de configurar/exibir. Callbacks repetidos de pré-carga não podem
+        // consumir outro anúncio enquanto este estiver carregando ou em tela cheia.
+        rewardedAdShowing = true
         var rewardEarned = false
         ad.adEventCallback = object : RewardedAdEventCallback {
             override fun onAdShowedFullScreenContent() {
@@ -1106,6 +1119,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     if (pendingRewardVideoId == videoId) {
                         pendingRewardVideoId = null
+                        rewardedAdShowing = false
                         if (rewardEarned) {
                             notifyRewardedResult(videoId, true, "Vídeo liberado nesta sessão.")
                         } else {
@@ -1122,6 +1136,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     if (pendingRewardVideoId == videoId) {
                         pendingRewardVideoId = null
+                        rewardedAdShowing = false
                         notifyRewardedResult(videoId, false, "Não foi possível exibir o anúncio. Tente novamente.")
                     }
                 }
@@ -1135,6 +1150,7 @@ class MainActivity : AppCompatActivity() {
         } catch (error: Exception) {
             Log.e(TAG, "Could not show rewarded ad", error)
             pendingRewardVideoId = null
+            rewardedAdShowing = false
             notifyRewardedResult(videoId, false, "Não foi possível abrir o anúncio. Tente novamente.")
         }
     }
