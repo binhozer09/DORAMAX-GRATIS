@@ -109,7 +109,7 @@
       if (card.querySelector(".social-actions")) { renderCard(card); return; }
       const actions = document.createElement("div");
       actions.className = "social-actions";
-      actions.innerHTML = '<button class="social-action social-like" type="button" aria-label="Curtir dorama"><span class="social-action-icon">♡</span><span class="social-action-count">0</span></button><button class="social-action social-share" type="button" aria-label="Compartilhar dorama"><span class="social-action-icon">↗</span><span class="social-action-count">0</span></button>';
+      actions.innerHTML = '<button class="social-action social-like" type="button" aria-label="Curtir dorama"><svg class="social-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg><span class="social-action-count">0</span></button><button class="social-action social-share" type="button" aria-label="Compartilhar dorama"><svg class="social-action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51 8.59 10.49"/></svg><span class="social-action-count">0</span></button>';
       const likeButton = actions.querySelector(".social-like");
       const shareButton = actions.querySelector(".social-share");
       likeButton.addEventListener("click", event => {
