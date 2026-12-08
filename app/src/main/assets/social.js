@@ -9,6 +9,8 @@
   const GUEST_LIKES_KEY = "doramax_social_guest_likes_v1";
   const counts = new Map();
   const liked = new Set();
+  window.doramaxGetLikedIds = () => Array.from(liked);
+  window.doramaxIsLiked = id => liked.has(String(id || ""));
   let activeUserId = null;
   let likesLoadedForUser = false;
   let refreshPromise = null;
@@ -150,25 +152,28 @@
     } else {
       guestLikes().forEach(id => liked.add(id));
     }
+    // Descarta uma resposta atrasada se a conta mudou durante a consulta.
+    if ((identity().userId || null) !== userId) return refreshMyLikes();
     likesLoadedForUser = true;
     updateVideoCards();
-    window.doramaxGetLikedIds = () => Array.from(liked);
     window.dispatchEvent(new Event('doramax:likes-updated'));
   }
   async function addLike(card, button) {
     const id = videoId(card);
-    if (!id || liked.has(id) || button.disabled) return;
+    if (!id || liked.has(id) || button.disabled) return false;
     button.disabled = true;
     const session = identity();
     const payload = session.userId
       ? { video_id: id, user_id: session.userId }
       : { video_id: id, device_id: installId };
+    let saved = false;
     try {
       const response = await fetch(API + "/rest/v1/video_likes", {
         method: "POST", headers: headers({ Prefer: "return=minimal" }),
         body: JSON.stringify(payload)
       });
       if (response.status === 201 || response.status === 200) {
+        saved = true;
         liked.add(id);
         if (!session.userId) saveGuestLikes(liked);
         const row = counts.get(id) || { video_id: id, likes_count: 0, shares_count: 0 };
@@ -176,6 +181,7 @@
         counts.set(id, row);
         window.dispatchEvent(new Event("doramax:counts-updated"));
       } else if (response.status === 409) {
+        saved = true;
         liked.add(id);
         if (!session.userId) saveGuestLikes(liked);
       } else {
@@ -187,7 +193,40 @@
     } catch (error) {
       console.warn("[DORAMAX] Falha ao registrar curtida:", error);
     } finally { button.disabled = false; }
+    return saved;
   }
+  window.doramaxAddToMyList = async function (videoIdValue) {
+    const id = String(videoIdValue || "").trim();
+    if (!id) return false;
+    if (liked.has(id)) return true;
+    const card = [...document.querySelectorAll("#feed .video")].find(item => videoId(item) === id);
+    if (card) {
+      const likeButton = card.querySelector(".social-like");
+      if (likeButton) return addLike(card, likeButton);
+    }
+    const session = identity();
+    const payload = session.userId ? { video_id: id, user_id: session.userId } : { video_id: id, device_id: installId };
+    try {
+      const response = await fetch(API + "/rest/v1/video_likes", {
+        method: "POST", headers: headers({ Prefer: "return=minimal" }), body: JSON.stringify(payload)
+      });
+      if (response.status !== 201 && response.status !== 200 && response.status !== 409) {
+        throw new Error("HTTP " + response.status + " " + (await response.text()).slice(0, 180));
+      }
+      liked.add(id);
+      if (!session.userId) saveGuestLikes(liked);
+      const row = counts.get(id) || { video_id: id, likes_count: 0, shares_count: 0 };
+      if (response.status !== 409) row.likes_count = Number(row.likes_count || 0) + 1;
+      counts.set(id, row);
+      updateVideoCards();
+      window.dispatchEvent(new Event("doramax:likes-updated"));
+      window.dispatchEvent(new Event("doramax:counts-updated"));
+      return true;
+    } catch (error) {
+      console.warn("[DORAMAX] Não foi possível adicionar à Minha Lista:", error);
+      return false;
+    }
+  };
   async function recordShare(id) {
     const session = identity();
     const payload = session.userId
