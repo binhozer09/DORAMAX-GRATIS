@@ -592,6 +592,51 @@ const catalogCardNodes=new Map();
 let catalogRefreshing=false;
 let catalogPullStartY=null;
 const CATALOG_GRID_BATCH_SIZE=12;
+// Pré-carregamento leve do catálogo: mantém somente um vídeo provável preparado.
+let doramaxCatalogBackgroundPreload=null;
+let doramaxCatalogBackgroundObserver=null;
+function doramaxReleaseCatalogBackgroundPreload(keepId=''){
+ const current=doramaxCatalogBackgroundPreload;
+ if(!current||current.id===String(keepId||''))return;
+ doramaxCatalogBackgroundPreload=null;
+ const card=findVideoCard(current.id);
+ if(card&&!document.body.classList.contains('player-open'))unloadFrame(card);
+ doramaxLog('catalog_background_preload_released',{videoId:current.id,reason:'candidate_changed_or_app_hidden'});
+}
+function doramaxStartCatalogBackgroundPreload(card,id){
+ const videoIdValue=String(id||'').trim();
+ if(!card||!videoIdValue||document.hidden||document.body.classList.contains('player-open'))return;
+ if(typeof window.doramaxCanPlayCard==='function'&&!window.doramaxCanPlayCard(findVideoCard(videoIdValue)))return;
+ if(doramaxCatalogBackgroundPreload?.id===videoIdValue)return;
+ doramaxReleaseCatalogBackgroundPreload(videoIdValue);
+ if(preloadCatalogVideo(videoIdValue)){
+  doramaxCatalogBackgroundPreload={id:videoIdValue,card};
+  doramaxLog('catalog_background_preload_started',{videoId:videoIdValue,reason:'visible_catalog_card'});
+ }
+}
+function doramaxObserveCatalogCard(card,id){
+ if(!card||!id||!('IntersectionObserver' in window))return;
+ if(!doramaxCatalogBackgroundObserver){
+  doramaxCatalogBackgroundObserver=new IntersectionObserver(entries=>{
+   if(document.hidden||document.body.classList.contains('player-open'))return;
+   const candidate=entries.filter(entry=>entry.isIntersecting&&entry.intersectionRatio>=0.55)
+    .sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+   if(candidate){
+    doramaxStartCatalogBackgroundPreload(candidate.target,candidate.target.dataset.doramaxVideoId);
+   }else if(doramaxCatalogBackgroundPreload){
+    const current=doramaxCatalogBackgroundPreload.card;
+    const stillVisible=current?.isConnected&&(()=>{const r=current.getBoundingClientRect();return r.bottom>0&&r.top<window.innerHeight;})();
+    if(!stillVisible)doramaxReleaseCatalogBackgroundPreload();
+   }
+  },{root:document.getElementById('catalogScreen'),rootMargin:'80px 0px',threshold:[0,0.55,0.8]});
+ }
+ card.dataset.doramaxVideoId=String(id);
+ doramaxCatalogBackgroundObserver.observe(card);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)doramaxReleaseCatalogBackgroundPreload();
+});
+window.addEventListener('pagehide',()=>doramaxReleaseCatalogBackgroundPreload());
 function buildCatalogCard(video,index){
  const card=document.createElement('button');card.type='button';card.className='catalog-card';card.setAttribute('aria-label','Assistir '+(video.title||'vídeo'));
  const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';
@@ -606,7 +651,7 @@ function buildCatalogCard(video,index){
  };
  const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,play);
  const title=document.createElement('span');title.className='catalog-title';title.textContent=video.title||'Vídeo sem título';
- card.append(wrap,title);bindVideoPreload(card,video.id);card.addEventListener('click',()=>playCatalogVideo(video.id));catalogCardNodes.set(video.id,card);return card;
+ card.append(wrap,title);bindVideoPreload(card,video.id);doramaxObserveCatalogCard(card,video.id);card.addEventListener('click',()=>playCatalogVideo(video.id));catalogCardNodes.set(video.id,card);return card;
 }
 function appendCatalogGridBatch(){
  if(!catalogGrid||catalogRenderIndex>=catalogDisplayItems.length){
@@ -792,6 +837,7 @@ function bindVideoPreload(card,id,isFruit=false){
  card.addEventListener('pointerdown',()=>preloadCatalogVideo(id,isFruit),{passive:true});
 }
 function playCatalogVideo(id){
+ doramaxReleaseCatalogBackgroundPreload(id);
  let target=findVideoCard(id);
  if(!target)target=ensureVideoCardLoaded(id);
  if(!target){console.warn('[DORAMAX] Vídeo não encontrado no catálogo:',id);return;}
