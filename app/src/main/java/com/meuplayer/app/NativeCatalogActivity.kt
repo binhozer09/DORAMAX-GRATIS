@@ -57,6 +57,12 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         NativePosterLoader.cancelAll()
     }
 
+    companion object {
+        fun trimSharedMemory(level: Int) {
+            NativePosterLoader.onTrimMemory(level)
+        }
+    }
+
     private fun buildCatalog() {
         setBackgroundColor(Color.rgb(8, 9, 13))
         val root = LinearLayout(context).apply {
