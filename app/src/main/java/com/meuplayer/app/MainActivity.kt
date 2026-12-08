@@ -1269,9 +1269,14 @@ class MainActivity : AppCompatActivity() {
             view.onVideoPreload = { videoId ->
                 siteWeb.post {
                     if (!isFinishing && !isDestroyed) {
-                        val argument = JSONObject.quote(videoId.orEmpty())
+                        val script = if (videoId == null) {
+                            "window.doramaxReleaseNativePreload && window.doramaxReleaseNativePreload();"
+                        } else {
+                            val argument = JSONObject.quote(videoId)
+                            "window.doramaxPreloadCatalogVideo && window.doramaxPreloadCatalogVideo($argument);"
+                        }
                         siteWeb.evaluateJavascript(
-                            "window.doramaxPreloadCatalogVideo && window.doramaxPreloadCatalogVideo($argument);",
+                            script,
                             null
                         )
                     }
@@ -1316,7 +1321,7 @@ class MainActivity : AppCompatActivity() {
         siteWeb.evaluateJavascript("window.doramaxNativeCatalogActive=false;", null)
         val keepArgument = JSONObject.quote(keepVideoId.orEmpty())
         siteWeb.evaluateJavascript(
-            "window.doramaxReleaseCatalogBackgroundPreload && window.doramaxReleaseCatalogBackgroundPreload($keepArgument);",
+            "window.doramaxReleaseNativePreload && window.doramaxReleaseNativePreload($keepArgument);",
             null
         )
     }
