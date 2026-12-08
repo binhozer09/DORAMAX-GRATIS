@@ -98,9 +98,6 @@
     const isLiked = liked.has(id);
     if (likeButton) {
       likeButton.classList.toggle("is-liked", isLiked);
-      const icon = likeButton.querySelector(".social-action-icon");
-      const iconValue = isLiked ? "♥" : "♡";
-      if (icon && icon.textContent !== iconValue) icon.textContent = iconValue;
       likeButton.setAttribute("aria-label", isLiked ? "Dorama curtido" : "Curtir dorama");
     }
   }
