@@ -67,7 +67,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/build.gradle.kts
           git diff --cached --quiet && { echo "A versão não avançou; publicação cancelada para evitar APK sem versão nova."; exit 1; }
-          git commit -m "Reserve DORAMAX version ${next_name} (${next_code}) [skip ci]"
+          git commit -m "Reserve DORAMAX version ${{ steps.app_version.outputs.version_name }} (${{ steps.app_version.outputs.version_code }}) [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Mostrar versões detectada e reservada
