@@ -1528,7 +1528,7 @@ function renderFruitCatalog(){
  fruitVideos.forEach((video,index)=>grid.appendChild(streamFruitCard(video,index)));
 }
 function applyFruitCatalog(videos){
- fruitVideos=videos.filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(String(v.id||''))&&v.source==='historinhascomfrutas01').map(v=>({...v,id:String(v.id),title:String(v.title||'Novela das Frutas'),thumbnail:'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}));
+ fruitVideos=videos.filter(v=>v&&/^[A-Za-z0-9_-]{11}$/.test(String(v.id||''))&&(v.source==='historinhascomfrutas01'||v.source==='noveladefrutas-s1n')).map(v=>({...v,id:String(v.id),title:String(v.title||'Novela das Frutas'),thumbnail:'https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg'}));
  fruitVideos.forEach(v=>fruitVideoIds.add(v.id));
  fruitCatalogLoaded=true;
  renderFruitCatalog();
