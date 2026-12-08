@@ -1306,15 +1306,14 @@ class MainActivity : AppCompatActivity() {
         siteWeb.evaluateJavascript("window.doramaxPauseForNativeCatalog && window.doramaxPauseForNativeCatalog(); window.doramaxNativeCatalogActive=true;", null)
         siteWeb.visibility = android.view.View.GONE
         nativeCatalogContainer.visibility = android.view.View.VISIBLE
+        catalog.activate()
     }
 
     private fun closeNativeCatalog(keepVideoId: String? = null) {
         if (!::nativeCatalogContainer.isInitialized) return
-        nativeCatalogView?.onVideoPreload = null
+        // Mantém a tela nativa e seus componentes vivos para reutilização na próxima abertura.
+        nativeCatalogView?.deactivate()
         nativeCatalogContainer.visibility = android.view.View.GONE
-        nativeCatalogView?.release()
-        nativeCatalogView = null
-        nativeCatalogContainer.removeAllViews()
         siteWeb.visibility = android.view.View.VISIBLE
         siteWeb.onResume()
         siteWeb.evaluateJavascript("window.doramaxNativeCatalogActive=false;", null)
@@ -1464,6 +1463,11 @@ class MainActivity : AppCompatActivity() {
             runCatching { siteWeb.evaluateJavascript("window.doramaxResetRewardSession && window.doramaxResetRewardSession();", null) }
         }
         nativeCatalogView?.release()
+        nativeCatalogView?.onVideoPreload = null
+        nativeCatalogView?.onVideoSelected = null
+        nativeCatalogView?.onClose = null
+        if (::nativeCatalogContainer.isInitialized) nativeCatalogContainer.removeAllViews()
+        nativeCatalogView = null
         playerTopAdRefreshHandler.removeCallbacks(playerTopAdRefreshRunnable)
         bannerRetryHandler.removeCallbacks(bannerRetryRunnable)
         bannerLoadInProgress = false
