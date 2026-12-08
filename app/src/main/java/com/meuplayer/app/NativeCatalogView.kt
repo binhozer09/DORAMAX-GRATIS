@@ -37,7 +37,9 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
     private var catalogRecycler: RecyclerView? = null
     private var allVideos: List<Video> = emptyList()
     var onVideoSelected: ((String) -> Unit)? = null
+    var onVideoPreload: ((String?) -> Unit)? = null
     var onClose: (() -> Unit)? = null
+    private var preloadCandidateId: String? = null
 
     init {
         buildCatalog()
@@ -47,6 +49,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         allVideos = parseVideos(raw)
         if (searchInput.text.isNotEmpty()) searchInput.text.clear()
         else adapter.submit(allVideos)
+        catalogRecycler?.post { updatePreloadCandidate() }
     }
 
     private fun shuffleAllVideos() {
@@ -72,7 +75,30 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
     }
 
     fun release() {
+        preloadCandidateId = null
+        onVideoPreload?.invoke(null)
         NativePosterLoader.cancelAll()
+    }
+
+    private fun updatePreloadCandidate() {
+        val grid = catalogRecycler ?: return
+        if (grid.visibility != View.VISIBLE || !grid.isShown) return
+        val layout = grid.layoutManager as? GridLayoutManager ?: return
+        val position = layout.findFirstVisibleItemPosition()
+        val video = adapter.currentList.getOrNull(position) ?: return
+        if (preloadCandidateId == video.id) return
+        preloadCandidateId = video.id
+        onVideoPreload?.invoke(video.id)
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == View.VISIBLE) {
+            post { updatePreloadCandidate() }
+        } else {
+            preloadCandidateId = null
+            onVideoPreload?.invoke(null)
+        }
     }
 
     companion object {
@@ -158,6 +184,11 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         }
         grid.addItemDecoration(GridGapDecoration(dp(11), dp(17)))
         catalogRecycler = grid
+        grid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) updatePreloadCandidate()
+            }
+        })
         root.addView(grid, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
         ))
