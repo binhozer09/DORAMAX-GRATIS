@@ -488,6 +488,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 let cards=[...document.querySelectorAll('.video')];
 let frames=cards.map(card=>card.querySelector('iframe')).filter(Boolean);
+let videoCardById=new Map(cards.map(card=>[videoId(card.querySelector('iframe')),card]).filter(([id])=>!!id));
 const preparedFrames=new Set(frames.filter(frame=>{
  const src=frame.getAttribute('src')||'';
  return src&&src!=='about:blank'&&/youtube\.com\/embed\//.test(src);
@@ -828,7 +829,10 @@ function preloadCatalogVideo(id,isFruit=false){
  if(!current||current==='about:blank'){
   frame.dataset.doramaxPreloadAt=String(Date.now());
   activateFrame(frame);
+  ensurePlayer(frame);
   doramaxLog('video_iframe_preload_started',{videoId:videoIdValue,source:isFruit?'fruit':'catalog'});
+ }else{
+  ensurePlayer(frame);
  }
  return true;
 }
@@ -870,6 +874,7 @@ function playCatalogVideo(id){
  showPlayerControls(target);
  const frame=target.querySelector('iframe');
  const preloadAt=Number(frame?.dataset.doramaxPreloadAt)||0;
+ if(frame)frame.dataset.doramaxTapAt=String(Date.now());
  doramaxLog('video_open_requested',{videoId:id,preloaded:!!preloadAt,preloadAgeMs:preloadAt?Math.max(0,Date.now()-preloadAt):null});
  const saved=history.find(item=>item.id===id);
  if(saved&&Number(saved.seconds)>0)pendingSeek.set(id,Number(saved.seconds));
@@ -899,9 +904,15 @@ function saveWatchedVideos(){
 }
 function refreshFeedCollections(){
  cards=[...document.querySelectorAll('#feed .video')];
- frames=cards.map(card=>card.querySelector('iframe')).filter(Boolean);
+ frames=[];
+ videoCardById.clear();
  preparedFrames.clear();
- frames.forEach(frame=>{
+ cards.forEach(card=>{
+  const frame=card.querySelector('iframe');
+  if(!frame)return;
+  frames.push(frame);
+  const id=videoId(frame);
+  if(id)videoCardById.set(id,card);
   const src=frame.getAttribute('src')||'';
   if(src&&src!=='about:blank'&&/youtube\.com\/embed\//.test(src))preparedFrames.add(frame);
  });
@@ -971,15 +982,25 @@ function saveFeedPosition(immediate=false){
  scrollSaveTimer=setTimeout(()=>{scrollSaveTimer=null;writeFeedPosition();},180);
 }
 function findVideoCard(id){
- return id?cards.find(card=>videoId(card.querySelector('iframe'))===id)||null:null;
+ return id?videoCardById.get(String(id))||null:null;
 }
 function ensureVideoCardLoaded(id){
- let target=findVideoCard(id);
- let guard=0;
- while(!target&&catalogQueue.length&&guard++<Math.ceil(600/CATALOG_BATCH_SIZE)+1){
-  appendCatalogBatch();
-  target=findVideoCard(id);
- }
+ const key=String(id||'').trim();
+ if(!key)return null;
+ let target=findVideoCard(key);
+ if(target)return target;
+ // Cria somente o vídeo solicitado, sem materializar todos os lotes anteriores.
+ const index=catalogQueue.findIndex(video=>video.id===key);
+ const video=index>=0?catalogQueue.splice(index,1)[0]:remoteCatalogVideos.find(item=>item.id===key);
+ if(!video)return null;
+ target=buildVideoCard(video);
+ feed.appendChild(target);
+ cards.push(target);
+ const frame=target.querySelector('iframe');
+ if(frame)frames.push(frame);
+ videoCardById.set(key,target);
+ if(frame)observer.observe(target);
+ if(window.doramaxRefreshAccessGate)window.doramaxRefreshAccessGate();
  return target;
 }
 function restoreFeedPosition(){
@@ -1298,7 +1319,8 @@ function ensurePlayer(frame){
      if(Number.isFinite(resumeAt)&&resumeAt>0){pendingSeek.set(id,resumeAt);applyPendingResume(frame,event.target);}
      const card=frame.closest('.video');
      const isActiveCard=!!card&&card===activeFrame?.closest('.video');
-     doramaxLog('youtube_player_ready',{videoId:videoId(frame)||null,isActiveCard,iframeConnected:frame.isConnected,iframeSrc:frame.getAttribute('src')||'',...doramaxCurrentState()});
+     const tapAt=Number(frame.dataset.doramaxTapAt)||0;
+     doramaxLog('youtube_player_ready',{videoId:videoId(frame)||null,isActiveCard,iframeConnected:frame.isConnected,tapToReadyMs:tapAt?Math.max(0,Date.now()-tapAt):null,iframeSrc:frame.getAttribute('src')||'',...doramaxCurrentState()});
      if(card&&activeFrame===frame&&(isActiveCard||(card.getBoundingClientRect().top<innerHeight*0.65&&card.getBoundingClientRect().bottom>innerHeight*0.35))){
       doramaxWatchStartTimeout(frame);
       try{event.target.playVideo();}catch(error){doramaxLog('youtube_play_on_ready_error',{message:String(error)});}
@@ -1370,7 +1392,7 @@ function ensurePlayer(frame){
   players.set(frame,player);
  }catch(error){console.warn('Não foi possível iniciar controle de retomada',error);}
 }
-window.onYouTubeIframeAPIReady=function(){cards.forEach(card=>{const rect=card.getBoundingClientRect();if(rect.top<innerHeight&&rect.bottom>0){const frame=card.querySelector('iframe');if(!frame)return;activateFrame(frame);ensurePlayer(frame);}});};
+window.onYouTubeIframeAPIReady=function(){cards.forEach(card=>{const rect=card.getBoundingClientRect();if(rect.top<innerHeight&&rect.bottom>0){const frame=card.querySelector('iframe');if(!frame)return;activateFrame(frame);ensurePlayer(frame);}});const pending=doramaxCatalogBackgroundPreload?.card?.querySelector('iframe');if(pending?.isConnected){activateFrame(pending);ensurePlayer(pending);}};
 const apiScript=document.createElement('script');apiScript.src='https://www.youtube.com/iframe_api';apiScript.async=true;document.head.appendChild(apiScript);
 
 function resumeVideo(item){
@@ -1570,7 +1592,7 @@ function appendCatalogBatch(){
  else feed.appendChild(fragment);
  refreshFeedCollections();
  batch.forEach(video=>{
-  const card=cards.find(item=>videoId(item.querySelector('iframe'))===video.id);
+  const card=videoCardById.get(video.id);
   if(card)observer.observe(card);
  });
  if(window.doramaxRefreshAccessGate)window.doramaxRefreshAccessGate();
