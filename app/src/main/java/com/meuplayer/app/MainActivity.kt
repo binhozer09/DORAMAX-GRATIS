@@ -1298,6 +1298,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         catalog.submitVideos(videosJson)
+        siteWeb.evaluateJavascript("window.doramaxNativeCatalogActive=true;", null)
         siteWeb.onPause()
         siteWeb.visibility = android.view.View.GONE
         nativeCatalogContainer.visibility = android.view.View.VISIBLE
@@ -1305,12 +1306,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun closeNativeCatalog(keepVideoId: String? = null) {
         if (!::nativeCatalogContainer.isInitialized) return
+        nativeCatalogView?.onVideoPreload = null
         nativeCatalogContainer.visibility = android.view.View.GONE
         nativeCatalogView?.release()
         nativeCatalogView = null
         nativeCatalogContainer.removeAllViews()
         siteWeb.visibility = android.view.View.VISIBLE
         siteWeb.onResume()
+        siteWeb.evaluateJavascript("window.doramaxNativeCatalogActive=false;", null)
         val keepArgument = JSONObject.quote(keepVideoId.orEmpty())
         siteWeb.evaluateJavascript(
             "window.doramaxReleaseCatalogBackgroundPreload && window.doramaxReleaseCatalogBackgroundPreload($keepArgument);",
