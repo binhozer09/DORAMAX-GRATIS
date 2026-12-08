@@ -832,6 +832,12 @@ function preloadCatalogVideo(id,isFruit=false){
  }
  return true;
 }
+window.doramaxPauseForNativeCatalog=()=>{
+ try{frames.forEach(frame=>pauseFrame(frame));}catch(_){}
+ activeFrame=null;
+ if(progressTimer){clearInterval(progressTimer);progressTimer=null;progressFrame=null;}
+ try{window.doramaxSaveActiveProgress?.();}catch(_){}
+};
 window.doramaxPreloadCatalogVideo=(id)=>{
  const videoIdValue=String(id||'').trim();
  if(!videoIdValue)return false;
