@@ -82,3 +82,5 @@ dependencies {
 // Build trigger: fruit catalog empty-cache retry correction, December 7, 2026.
 
 // Rebuild: correct updater manifest source priority (Raw GitHub before jsDelivr).
+
+// Solicitação de recompilação manual: 2026-12-08.
