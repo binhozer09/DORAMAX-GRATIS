@@ -690,7 +690,7 @@ function shufflePaidCatalog(){
 let catalogCanShuffle=true;
 const catalogRefreshButton=document.getElementById('catalogRefreshButton');
 if(catalogRefreshButton)catalogRefreshButton.hidden=false;
-catalogRefreshButton?.addEventListener('click',()=>loadRemoteVideos(true));
+catalogRefreshButton?.addEventListener('click',()=>shufflePaidCatalog());
 
 const catalogSearchButton=document.getElementById('catalogSearchButton');
 const catalogSearchInput=document.getElementById('catalogSearchInput');
