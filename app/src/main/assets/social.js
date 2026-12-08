@@ -7,6 +7,7 @@
   const API_KEY = "sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK";
   const DEVICE_KEY = "doramax_social_device_v1";
   const GUEST_LIKES_KEY = "doramax_social_guest_likes_v1";
+  const USER_LIKES_CACHE_KEY = "doramax_social_user_likes_cache_v1";
   const counts = new Map();
   const liked = new Set();
   window.doramaxGetLikedIds = () => Array.from(liked);
@@ -64,6 +65,20 @@
   }
   function saveGuestLikes(set) {
     try { localStorage.setItem(GUEST_LIKES_KEY, JSON.stringify([...set])); } catch (_) {}
+  }
+  function cachedUserLikes(userId) {
+    try {
+      const all = JSON.parse(localStorage.getItem(USER_LIKES_CACHE_KEY) || "{}");
+      const ids = all && Array.isArray(all[userId]) ? all[userId] : [];
+      return new Set(ids.filter(id => typeof id === "string" && id));
+    } catch (_) { return new Set(); }
+  }
+  function saveUserLikes(userId, set) {
+    try {
+      const all = JSON.parse(localStorage.getItem(USER_LIKES_CACHE_KEY) || "{}");
+      all[userId] = [...set];
+      localStorage.setItem(USER_LIKES_CACHE_KEY, JSON.stringify(all));
+    } catch (_) {}
   }
   function renderCard(card) {
     const id = videoId(card);
@@ -138,23 +153,29 @@
     activeUserId = userId;
     likesLoadedForUser = false;
     liked.clear();
+    let loadedSuccessfully = true;
     if (userId) {
+      // Mostra o último estado confirmado imediatamente, inclusive sem rede.
+      cachedUserLikes(userId).forEach(id => liked.add(id));
       try {
         const response = await fetch(API + "/rest/v1/video_likes?select=video_id&user_id=eq." + encodeURIComponent(userId) + "&limit=1000", {
           headers: headers(), cache: "no-store"
         });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const rows = await response.json();
-        if (Array.isArray(rows)) rows.forEach(row => liked.add(row.video_id));
+        liked.clear();
+        if (Array.isArray(rows)) rows.forEach(row => { if (row && row.video_id) liked.add(row.video_id); });
+        saveUserLikes(userId, liked);
       } catch (error) {
-        console.warn("[DORAMAX] Não foi possível recuperar as curtidas da conta:", error);
+        loadedSuccessfully = false;
+        console.warn("[DORAMAX] Não foi possível recuperar as curtidas da conta; mantendo a última cópia salva e tentando novamente:", error);
       }
     } else {
       guestLikes().forEach(id => liked.add(id));
     }
     // Descarta uma resposta atrasada se a conta mudou durante a consulta.
     if ((identity().userId || null) !== userId) return refreshMyLikes();
-    likesLoadedForUser = true;
+    likesLoadedForUser = loadedSuccessfully;
     updateVideoCards();
     window.dispatchEvent(new Event('doramax:likes-updated'));
   }
@@ -279,7 +300,7 @@
   refreshCounts();
   refreshMyLikes();
   window.addEventListener("doramax:account-state", () => refreshMyLikes());
-  window.addEventListener("online", refreshCounts);
+  window.addEventListener("online", () => { refreshCounts(); refreshMyLikes(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { refreshCounts(); refreshMyLikes(); } });
   window.setInterval(refreshCounts, 60000);
 })();
