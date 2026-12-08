@@ -636,7 +636,7 @@ function doramaxObserveCatalogCard(card,id){
  doramaxCatalogBackgroundObserver.observe(card);
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)doramaxReleaseCatalogBackgroundPreload();
+ if(document.hidden&&!window.doramaxNativeCatalogActive)doramaxReleaseCatalogBackgroundPreload();
 });
 window.addEventListener('pagehide',()=>doramaxReleaseCatalogBackgroundPreload());
 function buildCatalogCard(video,index){
