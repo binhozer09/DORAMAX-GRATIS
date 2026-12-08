@@ -163,6 +163,17 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun openNativeCatalogPilot(videosJson: String) {
+            if (videosJson.length > 2_000_000 || !videosJson.trim().startsWith("[")) return
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val pilotIntent = Intent(this@MainActivity, NativeCatalogPilotActivity::class.java)
+                    .putExtra(NativeCatalogPilotActivity.EXTRA_VIDEOS, videosJson)
+                startActivityForResult(pilotIntent, NATIVE_CATALOG_REQUEST_CODE)
+            }
+        }
+
+        @JavascriptInterface
         fun requestRewardedVideo(videoId: String) {
             val safeVideoId = videoId.trim()
             if (!safeVideoId.matches(Regex("^[A-Za-z0-9_-]{6,128}$"))) return
@@ -611,6 +622,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val NATIVE_CATALOG_REQUEST_CODE = 7101
         private const val FILE_CHOOSER_REQUEST_CODE = 7401
         private const val TAG = "DORAMAX_ADS"
         // DORAMAX GRÁTIS production AdMob App ID.
