@@ -195,3 +195,63 @@ jobs:
             -f content="$CONTENT" \
             -f sha="$SHA" \
             -f branch="${GITHUB_REF_NAME}"
+
+      - name: Verificar publicação real do APK e do atualizador
+        shell: bash
+        env:
+          EXPECTED_VERSION_CODE: ${{ steps.app_version.outputs.version_code }}
+          EXPECTED_VERSION_NAME: ${{ steps.app_version.outputs.version_name }}
+        run: |
+          set -euo pipefail
+          EXPECTED_SHA="$(sha256sum release/DORAMAX-GRATIS.apk | awk '{print $1}')"
+          EXPECTED_SIZE="$(stat -c%s release/DORAMAX-GRATIS.apk)"
+          RAW_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/update.json"
+          APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/doramax-v${EXPECTED_VERSION_NAME}/DORAMAX-GRATIS.apk"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          echo "Conferindo manifesto publicado em: $RAW_URL"
+          manifest_ok=0
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL --retry 2 --retry-delay 2 "$RAW_URL" -o "$TMP_DIR/update.json"; then
+              if python3 - "$TMP_DIR/update.json" "$EXPECTED_VERSION_CODE" "$EXPECTED_VERSION_NAME" "$EXPECTED_SHA" "$EXPECTED_SIZE" "$APK_URL" <<'PY'
+          import json, pathlib, sys
+          path, code, name, sha, size, url = sys.argv[1:]
+          data = json.loads(pathlib.Path(path).read_text())
+          expected = {
+              "enabled": True,
+              "versionCode": int(code),
+              "versionName": name,
+              "apkSha256": sha,
+              "apkSizeBytes": int(size),
+              "apkUrl": url,
+          }
+          for key, value in expected.items():
+              if data.get(key) != value:
+                  raise SystemExit(f"Manifesto ainda divergente em {key}: recebido={data.get(key)!r}, esperado={value!r}")
+          PY
+              then
+                manifest_ok=1
+                break
+              fi
+            fi
+            echo "Manifesto ainda não está sincronizado; nova conferência ($attempt/8)..."
+            sleep 5
+          done
+          test "$manifest_ok" -eq 1 || { echo "ERRO: o update.json publicado não corresponde ao APK desta compilação."; exit 1; }
+
+          echo "Baixando o APK pela URL pública do release para validar o arquivo realmente publicado..."
+          curl -fL --retry 5 --retry-all-errors --retry-delay 3 "$APK_URL" -o "$TMP_DIR/published.apk"
+          PUBLISHED_SHA="$(sha256sum "$TMP_DIR/published.apk" | awk '{print $1}')"
+          PUBLISHED_SIZE="$(stat -c%s "$TMP_DIR/published.apk")"
+          test "$PUBLISHED_SHA" = "$EXPECTED_SHA" || { echo "ERRO: SHA-256 do APK publicado diverge do APK compilado."; exit 1; }
+          test "$PUBLISHED_SIZE" = "$EXPECTED_SIZE" || { echo "ERRO: tamanho do APK publicado diverge do APK compilado."; exit 1; }
+
+          {
+            echo "### Verificação pós-publicação"
+            echo "- APK release: **validado**"
+            echo "- Assinatura e package/version: **validados na etapa de build**"
+            echo "- Release público: **download conferido**"
+            echo "- update.json: **versão, código, URL, tamanho e SHA-256 conferidos**"
+            echo "- Versão publicada: **${EXPECTED_VERSION_NAME} (${EXPECTED_VERSION_CODE})**"
+          } >> "$GITHUB_STEP_SUMMARY"
