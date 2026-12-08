@@ -306,7 +306,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 clipToOutline = true
             }
             val poster = ImageView(context).apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
+                scaleType = ImageView.ScaleType.CENTER_CROP
                 setBackgroundColor(Color.rgb(8, 9, 13))
             }
             posterFrame.addView(poster, FrameLayout.LayoutParams(
