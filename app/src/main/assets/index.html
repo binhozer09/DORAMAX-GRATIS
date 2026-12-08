@@ -122,15 +122,11 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 
 
 
-<div class="topbar"><div class="brand"><span class="brand-name">DORA<b>MAX</b> <span class="brand-free">GRÁTIS</span></span></div><div class="top-actions"><button class="admin-entry" id="continueBtn" type="button" aria-label="Abrir continuar assistindo" title="Continuar Assistindo">◷</button><button id="streamSearchTrigger" class="topbar-search" type="button" aria-label="Pesquisar" title="Pesquisar">⌕</button><button class="donate" id="pixDonateButton" type="button" aria-label="Doar via PIX para apoiar o DORAMAX" title="Doar via PIX">DOAR</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
+<div class="topbar"><div class="brand"><span class="brand-name">DORA<b>MAX</b> <span class="brand-free">GRÁTIS</span></span></div><div class="top-actions"><button id="streamSearchTrigger" class="topbar-search" type="button" aria-label="Pesquisar" title="Pesquisar">⌕</button><button class="donate" id="pixDonateButton" type="button" aria-label="Doar via PIX para apoiar o DORAMAX" title="Doar via PIX">DOAR</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
 <button class="back-catalog" id="backCatalogBtn" type="button">‹ VOLTAR AO CATÁLOGO</button>
 <div id="customSeekBar" role="slider" aria-label="Progresso do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="seek-time-row"><span id="seekCurrentTime">00:00</span><span id="seekTotalTime">00:00</span></div><div class="seek-track"><div class="seek-fill"></div><div class="seek-thumb"></div></div></div>
 
 <div id="accountMenu" class="account-menu" aria-hidden="true"><section class="account-menu-card" role="dialog" aria-modal="true" aria-label="Menu da conta"><header class="account-menu-header"><div class="account-avatar large" id="accountMenuAvatar">D</div><div class="account-menu-heading"><strong>DORAMAX GRÁTIS</strong><small id="accountMenuSubtitle">Sua conta e novidades</small></div><button id="accountMenuClose" class="account-menu-close" type="button" aria-label="Fechar">×</button></header><button class="account-menu-item" id="accountMenuAccount" type="button"><span class="account-menu-icon">◉</span><span><strong>Minha conta / Login</strong><small id="accountMenuEmail">Entre ou veja sua conta conectada</small></span><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuNotifications" type="button"><span class="account-menu-icon">♧</span><span><strong>Notificações</strong><small id="accountMenuNotificationText">Nenhuma novidade por enquanto</small></span><i id="accountMenuNotificationDot" hidden></i><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuUpdates" type="button"><span class="account-menu-icon">↓</span><span><strong>Atualizações do aplicativo</strong><small id="accountMenuUpdateText">Verificar nova versão</small></span><i id="accountMenuUpdateDot" hidden></i><span class="account-menu-chevron">›</span></button></section></div><div id="updatePanel" class="update-panel" aria-hidden="true"><div class="update-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><h2 id="updateTitle">Atualização do DORAMAX</h2><p id="updateMessage">Verificando atualizações...</p><div class="update-actions"><button class="update-cancel" id="updateCancel" type="button">Fechar</button><button class="update-confirm" id="updateConfirm" type="button" hidden>Baixar atualização</button></div><div class="update-status" id="updateStatus"></div><div class="update-progress" id="updateProgressBox" hidden><div class="update-progress-track"><div class="update-progress-fill" id="updateProgressFill"></div></div><div class="update-progress-label"><span id="updateProgressLabel">Preparando download...</span><strong id="updateProgressPercent">0%</strong></div></div></div></div>
-<div id="historyPanel" class="history-panel" aria-hidden="true">
- <div class="history-header"><h2>CONTINUAR ASSISTINDO</h2><button id="closeHistory" type="button" aria-label="Fechar">✕</button></div>
- <div id="historyList" class="history-list"></div>
-</div>
 <section id="catalogScreen" class="catalog-screen" aria-label="Catálogo DORAMAX GRÁTIS">
 <div id="catalogRefreshIndicator" class="catalog-refresh-indicator" aria-live="polite"><span class="catalog-refresh-spinner"></span><span>Atualizando catálogo...</span></div>
 <nav class="stream-nav"><button class="stream-nav-item active" data-view="home">Início</button><button class="stream-nav-item" data-view="categories">Categorias</button><button class="stream-nav-item" data-view="doramas">Doramas</button><button class="stream-nav-item stream-fruit-nav" data-view="fruit">Novelas das Frutas</button><button class="stream-nav-item" data-view="mylist">Minha Lista</button></nav>
@@ -497,10 +493,6 @@ const preparedFrames=new Set(frames.filter(frame=>{
  return src&&src!=='about:blank'&&/youtube\.com\/embed\//.test(src);
 }));
 const HISTORY_KEY='doramax_continue_watching_v1';
-const historyPanel=document.getElementById('historyPanel');
-const historyList=document.getElementById('historyList');
-const continueBtn=document.getElementById('continueBtn');
-const closeHistory=document.getElementById('closeHistory');
 const players=new WeakMap();
 const pendingSeek=new Map();
 const pendingSeekLastAttempt=new Map();
@@ -1014,33 +1006,6 @@ function formatTime(value){
  const n=Math.max(0,Math.floor(value||0));
  return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 }
-function renderHistory(){
- historyList.innerHTML='';
- if(!history.length){
-  historyList.innerHTML='<div class="history-empty">Seus vídeos assistidos aparecerão aqui. Quando você pausar ou sair de um vídeo, poderá continuar de onde parou.</div>';
-  return;
- }
- history.forEach(item=>{
-  const card=document.createElement('button');
-  card.type='button';card.className='history-item';
-  const thumb=document.createElement('img');thumb.className='history-thumb';thumb.loading='lazy';thumb.src='https://i.ytimg.com/vi/'+encodeURIComponent(item.id)+'/hqdefault.jpg';thumb.alt='';
-  const copy=document.createElement('div');copy.className='history-copy';
-  const title=document.createElement('div');title.className='history-title';title.textContent=item.title;
-  const time=document.createElement('div');time.className='history-time';time.textContent='Continuar em '+formatTime(item.seconds)+(item.duration?' de '+formatTime(item.duration):'');
-  const bar=document.createElement('div');bar.className='history-progress';
-  const fill=document.createElement('span');fill.style.width=(item.duration?Math.min(100,item.seconds/item.duration*100):0)+'%';bar.appendChild(fill);
-  copy.append(title,time,bar);card.append(thumb,copy);
-  card.addEventListener('click',()=>resumeVideo(item));
-  historyList.appendChild(card);
- });
-}
-function openHistory(){historyPanel.classList.add('open');historyPanel.setAttribute('aria-hidden','false');historyList.innerHTML='<div class="history-empty">Carregando seus vídeos...</div>';requestAnimationFrame(()=>requestAnimationFrame(renderHistory));}
-function hideHistory(){historyPanel.classList.remove('open');historyPanel.setAttribute('aria-hidden','true');}
-continueBtn.addEventListener('click',openHistory);
-closeHistory.addEventListener('click',hideHistory);
-historyPanel.addEventListener('click',event=>{if(event.target===historyPanel)hideHistory();});
-renderHistory();
-
 const updatePanel=document.getElementById('updatePanel');
 const accountMenu=document.getElementById('accountMenu');
 const accountMenuButton=document.getElementById('accountMenuButton');
