@@ -32,6 +32,7 @@ import java.util.concurrent.Executors
 import android.util.LruCache
 
 /** Piloto isolado do catálogo nativo. A tela WebView original continua intacta. */
+// Validacao executada com o fluxo de recuperacao automatica da compilacao.
 class NativeCatalogPilotActivity : AppCompatActivity() {
     private lateinit var adapter: NativeCatalogGridAdapter
     private lateinit var allVideos: List<Video>
