@@ -637,6 +637,8 @@ function renderCatalog(){
  const fragment=document.createDocumentFragment();
  for(;catalogRenderIndex<firstEnd;catalogRenderIndex++)fragment.appendChild(buildCatalogCard(catalogRenderItems[catalogRenderIndex],catalogRenderIndex));
  catalogGrid.appendChild(fragment);
+ // Aquece poucas capas seguintes em segundo plano; respeita economia de dados e limite de 2 downloads.
+ warmCatalogPosters(catalogDisplayItems,catalogRenderIndex,4);
  if(catalogRenderIndex<catalogRenderItems.length){
   catalogRenderSentinel=document.createElement('div');
   catalogRenderSentinel.className='catalog-load-sentinel';
@@ -715,6 +717,7 @@ function renderCatalogSearchResults(){
   fragment.appendChild(catalogCardNodes.get(video.id)||buildCatalogCard(video,catalogRenderIndex));
  }
  catalogGrid.appendChild(fragment);
+ warmCatalogPosters(catalogDisplayItems,catalogRenderIndex,4);
  if(catalogRenderIndex<catalogDisplayItems.length){
   catalogRenderSentinel=document.createElement('div');
   catalogRenderSentinel.className='catalog-load-sentinel';
@@ -1544,16 +1547,35 @@ function applyFruitCatalog(videos){
 }
 // Destaque automático e manual: dois Doramas seguidos de duas Novelas das Frutas.
 let streamHeroItems=[],streamHeroIndex=0,streamHeroTimer=null,streamHeroTouchStartX=0;
+let streamHeroVisible=true,streamHeroVisibilityObserver=null,streamHeroVisibilityBound=false;
+function syncHeroTimer(){
+ if(streamHeroTimer){clearInterval(streamHeroTimer);streamHeroTimer=null;}
+ if(!document.hidden&&streamHeroVisible&&streamHeroItems.length>1){
+  streamHeroTimer=window.setInterval(()=>{streamHeroIndex=(streamHeroIndex+1)%streamHeroItems.length;paintHeroCarousel(true);},6500);
+ }
+}
+function observeHeroVisibility(){
+ const hero=document.querySelector('.stream-hero');
+ if(!hero)return;
+ if(!streamHeroVisibilityObserver&&'IntersectionObserver' in window){
+  streamHeroVisibilityObserver=new IntersectionObserver(entries=>{
+   streamHeroVisible=entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>0);
+   syncHeroTimer();
+  },{threshold:0.01});
+ }
+ if(streamHeroVisibilityObserver)streamHeroVisibilityObserver.observe(hero);
+ if(!streamHeroVisibilityBound){
+  streamHeroVisibilityBound=true;
+  document.addEventListener('visibilitychange',syncHeroTimer,{passive:true});
+ }
+}
 function chooseHero(index){
  if(!streamHeroItems.length)return;
  streamHeroIndex=(index+streamHeroItems.length)%streamHeroItems.length;
  paintHeroCarousel(true);
  restartHeroTimer();
 }
-function restartHeroTimer(){
- if(streamHeroTimer)clearInterval(streamHeroTimer);
- streamHeroTimer=streamHeroItems.length>1?window.setInterval(()=>{streamHeroIndex=(streamHeroIndex+1)%streamHeroItems.length;paintHeroCarousel(true);},6500):null;
-}
+function restartHeroTimer(){syncHeroTimer();}
 function updateHeroCarousel(){
  const next=[...remoteCatalogVideos.slice(0,2).map(v=>({...v,heroKind:'DORAMA'})),...fruitVideos.slice(0,2).map(v=>({...v,heroKind:'NOVELA DAS FRUTAS'}))];
  const previous=streamHeroItems[streamHeroIndex]?.id;streamHeroItems=next;
@@ -1561,6 +1583,7 @@ function updateHeroCarousel(){
  if(streamHeroIndex>=streamHeroItems.length)streamHeroIndex=0;
  paintHeroCarousel();
  const hero=document.querySelector('.stream-hero');
+ observeHeroVisibility();
  if(hero&&!hero.dataset.manualControls){
   hero.dataset.manualControls='true';
   document.getElementById('streamHeroPrev')?.addEventListener('click',()=>chooseHero(streamHeroIndex-1));
