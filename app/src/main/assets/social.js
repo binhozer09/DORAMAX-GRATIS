@@ -196,7 +196,7 @@
       if (response.status === 201 || response.status === 200) {
         saved = true;
         liked.add(id);
-        if (!session.userId) saveGuestLikes(liked);
+        if (session.userId) saveUserLikes(session.userId, liked); else saveGuestLikes(liked);
         const row = counts.get(id) || { video_id: id, likes_count: 0, shares_count: 0 };
         row.likes_count = Number(row.likes_count || 0) + 1;
         counts.set(id, row);
@@ -204,7 +204,7 @@
       } else if (response.status === 409) {
         saved = true;
         liked.add(id);
-        if (!session.userId) saveGuestLikes(liked);
+        if (session.userId) saveUserLikes(session.userId, liked); else saveGuestLikes(liked);
       } else {
         const message = await response.text();
         throw new Error("HTTP " + response.status + " " + message.slice(0, 180));
