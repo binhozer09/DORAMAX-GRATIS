@@ -25,7 +25,10 @@ apply_safe_fixes() {
     changed=1
   fi
 
-  return "$changed"
+  if [[ "$changed" -eq 1 ]]; then
+    return 0
+  fi
+  return 1
 }
 
 if run_compile; then
