@@ -832,6 +832,16 @@ function preloadCatalogVideo(id,isFruit=false){
  }
  return true;
 }
+window.doramaxPreloadCatalogVideo=(id)=>{
+ const videoIdValue=String(id||'').trim();
+ if(!videoIdValue)return false;
+ if(doramaxCatalogBackgroundPreload?.id===videoIdValue)return true;
+ doramaxReleaseCatalogBackgroundPreload(videoIdValue);
+ const started=preloadCatalogVideo(videoIdValue);
+ if(started)doramaxCatalogBackgroundPreload={id:videoIdValue,card:findVideoCard(videoIdValue)};
+ return started;
+};
+window.doramaxReleaseCatalogBackgroundPreload=(keepId='')=>doramaxReleaseCatalogBackgroundPreload(keepId);
 function bindVideoPreload(card,id,isFruit=false){
  if(!card||card.dataset.doramaxPreloadBound==='true')return;
  card.dataset.doramaxPreloadBound='true';
