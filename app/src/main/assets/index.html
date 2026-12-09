@@ -1962,13 +1962,14 @@ async function loadRemoteVideos(force=false){
  const timeout=setTimeout(()=>controller.abort(),30000);
  catalogRequest=(async()=>{
   try{
-   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=in.(lucasdramascurtos,historinhascomfrutas01,frutasenlouquecidas)&order=position.asc,created_at.desc&limit=650',{
+   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=eq.lucasdramascurtos&order=position.asc,created_at.desc&limit=650',{
     method:'GET',
     cache:'no-store',
     signal:controller.signal,
     headers:{
+     // A publishable key identifica o projeto no gateway. Sem enviá-la como
+     // Bearer JWT: a leitura pública usa o papel anon e a política RLS existente.
      'apikey':'sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK',
-     'Authorization':'Bearer sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK',
      'Accept':'application/json'
     }
    });
