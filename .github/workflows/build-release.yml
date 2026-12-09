@@ -11,7 +11,8 @@ on:
 
 concurrency:
   group: doramax-release-build-${{ github.ref }}
-  cancel-in-progress: false
+  # Builds antigos sao cancelados quando chega um commit mais novo; so a versao atual publica APK.
+  cancel-in-progress: true
 
 permissions:
   contents: write
