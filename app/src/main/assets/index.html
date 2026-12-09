@@ -1162,9 +1162,11 @@ function keepPlayerControlsVisible(card){
 let lastHistoryPersistAt=0;
 function saveHistory(force=false){
  const now=Date.now();
- if(force||now-lastHistoryPersistAt>=4000){
-  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,50)));lastHistoryPersistAt=now;}catch(_){}
- }
+ // O player consulta o progresso a cada 500 ms; gravação e atualização visual ficam limitadas a 4 s.
+ // Isso evita reconstruir a lista e as fileiras de Continuar Assistindo em cada pulso do player.
+ if(!force&&now-lastHistoryPersistAt<4000)return;
+ try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,50)));}catch(_){}
+ lastHistoryPersistAt=now;
  if(historyPanel?.classList.contains('open'))renderHistory();
  if(typeof refreshContinueRows==='function')refreshContinueRows();
 }
