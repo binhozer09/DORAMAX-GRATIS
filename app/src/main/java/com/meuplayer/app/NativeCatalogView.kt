@@ -320,11 +320,11 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 gravity = Gravity.BOTTOM
                 setPadding(dp(context, 9), dp(context, 8), dp(context, 9), dp(context, 11))
-                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(32, 43, 59), Color.rgb(17, 23, 34)))
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.TRANSPARENT, Color.argb(205, 8, 12, 20), Color.argb(245, 8, 12, 20)))
             }
             val artTitleParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                width * 3 / 2 - width * 9 / 16,
+                width * 9 / 16,
                 Gravity.BOTTOM
             )
             posterFrame.addView(artTitle, artTitleParams)
