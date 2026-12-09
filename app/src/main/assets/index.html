@@ -699,7 +699,8 @@ function buildCatalogCard(video,index){
  const card=document.createElement('button');card.type='button';card.className='catalog-card';card.setAttribute('aria-label','Assistir '+(video.title||'vídeo'));
  const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';
  const img=document.createElement('img');img.className='catalog-poster';img.loading=index<4?'eager':'lazy';img.decoding='async';img.setAttribute('fetchpriority',index<4?'high':'auto');img.alt='Capa de '+(video.title||'vídeo');
- loadCatalogPoster(img,video.id);
+ const hasCustomCover=typeof video.cover_url==='string'&&/^https:\/\//i.test(video.cover_url);
+ if(hasCustomCover){img.src=video.cover_url;img.onerror=function(){this.onerror=null;loadCatalogPoster(this,video.id);};}else{loadCatalogPoster(img,video.id);}
  img.onload=function(){setPosterBackdrop(this);};
  img.onerror=function(){
   let candidates=[];
@@ -708,7 +709,7 @@ function buildCatalogCard(video,index){
   if(next<candidates.length){this.dataset.posterIndex=String(next);this.src=candidates[next];}
   else{this.style.opacity='0';}
  };
- const artTitle=document.createElement('span');artTitle.className='catalog-art-title';const artText=document.createElement('span');artText.textContent=catalogDisplayTitle(video);artTitle.append(artText);const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,artTitle,play);
+ const artTitle=document.createElement('span');artTitle.className='catalog-art-title';const artText=document.createElement('span');artText.textContent=catalogDisplayTitle(video);artTitle.append(artText);const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img);if(!hasCustomCover)wrap.append(artTitle);wrap.append(play);
  const title=document.createElement('span');title.className='catalog-title';title.textContent=catalogDisplayTitle(video);
  card.append(wrap,title);bindVideoPreload(card,video.id);doramaxObserveCatalogCard(card,video.id);card.addEventListener('click',()=>playCatalogVideo(video.id));catalogCardNodes.set(video.id,card);return card;
 }
@@ -1919,7 +1920,7 @@ async function loadRemoteVideos(force=false){
  const timeout=setTimeout(()=>controller.abort(),30000);
  catalogRequest=(async()=>{
   try{
-   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=in.(lucasdramascurtos,historinhascomfrutas01,frutasenlouquecidas)&order=position.asc,created_at.desc&limit=650',{
+   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source,cover_url&is_active=eq.true&source=in.(lucasdramascurtos,historinhascomfrutas01,frutasenlouquecidas)&order=position.asc,created_at.desc&limit=650',{
     method:'GET',
     cache:'no-store',
     signal:controller.signal,
