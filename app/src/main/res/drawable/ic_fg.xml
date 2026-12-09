@@ -4,12 +4,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Redução de 11% do símbolo completo, preservando o desenho original. -->
+    <!-- Símbolo IU + Play reduzido mais 7%, mantendo proporções e área livre ao redor. -->
     <group
-        android:translateX="5.94"
-        android:translateY="5.94"
-        android:scaleX="0.89"
-        android:scaleY="0.89">
+        android:translateX="9.3042"
+        android:translateY="9.3042"
+        android:scaleX="0.8277"
+        android:scaleY="0.8277">
         <path
             android:fillColor="#E5092A"
             android:pathData="M58,22 L96,54 L58,86 Z" />
