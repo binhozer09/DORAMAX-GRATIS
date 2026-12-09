@@ -1962,7 +1962,7 @@ async function loadRemoteVideos(force=false){
  const timeout=setTimeout(()=>controller.abort(),30000);
  catalogRequest=(async()=>{
   try{
-   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=eq.lucasdramascurtos&order=position.asc,created_at.desc&limit=650',{
+   const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/rest/v1/videos?select=id,title,published,source&is_active=eq.true&source=in.(lucasdramascurtos,frutasenlouquecidas)&order=position.asc,created_at.desc&limit=700',{
     method:'GET',
     cache:'no-store',
     signal:controller.signal,
