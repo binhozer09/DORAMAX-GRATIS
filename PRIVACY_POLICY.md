@@ -9,7 +9,6 @@ Esta Política de Privacidade explica como o aplicativo **IU PLAY** trata inform
 Conforme os recursos utilizados pelo usuário, o aplicativo poderá tratar:
 - dados de cadastro e autenticação, como endereço de e-mail;
 - informações necessárias para verificar o estado de acesso à conta e a liberação de recursos;
-- informações de confirmação de pagamentos e identificadores de transação;
 - dados técnicos e de uso, como versão do aplicativo, informações do dispositivo, registros de falhas e identificadores utilizados para publicidade.
 
 Não solicitamos que o usuário informe senhas bancárias ou dados completos de cartão dentro do aplicativo.
@@ -19,7 +18,6 @@ Não solicitamos que o usuário informe senhas bancárias ou dados completos de 
 As informações são utilizadas para:
 - criar e manter contas e permitir autenticação;
 - liberar e administrar o acesso aos recursos do aplicativo;
-- confirmar pagamentos e prevenir fraudes;
 - manter a segurança, corrigir falhas e melhorar o funcionamento;
 - exibir e medir anúncios, quando essa funcionalidade estiver habilitada;
 - responder a solicitações de suporte.
@@ -28,7 +26,6 @@ As informações são utilizadas para:
 
 O aplicativo pode utilizar serviços de terceiros para funcionalidades técnicas:
 - **Supabase**, para serviços de backend, banco de dados e/ou autenticação;
-- **Asaas**, para processamento e confirmação de pagamentos;
 - **Google AdMob**, para exibição e medição de anúncios;
 - **YouTube ou outros provedores**, quando o usuário acessa conteúdo hospedado por esses serviços.
 
@@ -36,11 +33,11 @@ Esses fornecedores podem tratar informações de acordo com suas próprias polí
 
 ## 4. Compartilhamento
 
-As informações poderão ser compartilhadas com os prestadores de serviços necessários para autenticação, hospedagem, pagamentos, segurança e publicidade, ou quando houver obrigação legal. Não comercializamos dados pessoais.
+As informações poderão ser compartilhadas com os prestadores de serviços necessários para autenticação, hospedagem, segurança e publicidade, ou quando houver obrigação legal. Não comercializamos dados pessoais.
 
 ## 5. Armazenamento e segurança
 
-Adotamos medidas técnicas e administrativas razoáveis para proteger as informações. Nenhum sistema é totalmente livre de riscos. Os dados são mantidos pelo período necessário para cumprir as finalidades descritas, obrigações legais e resolução de questões relacionadas à conta ou pagamentos.
+Adotamos medidas técnicas e administrativas razoáveis para proteger as informações. Nenhum sistema é totalmente livre de riscos. Os dados são mantidos pelo período necessário para cumprir as finalidades descritas, obrigações legais e resolução de questões relacionadas à conta.
 
 ## 6. Direitos do titular
 
