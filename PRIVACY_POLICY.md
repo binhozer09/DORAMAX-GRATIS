@@ -1,8 +1,8 @@
-# Política de Privacidade — DORAMAX GRÁTIS
+# Política de Privacidade — IU PLAY
 
 **Última atualização: 27 de novembro de 2026**
 
-Esta Política de Privacidade explica como o aplicativo **DORAMAX GRÁTIS** trata informações relacionadas ao uso do aplicativo. O responsável indicado pelo projeto é **Robert Carvalho**.
+Esta Política de Privacidade explica como o aplicativo **IU PLAY** trata informações relacionadas ao uso do aplicativo. O responsável indicado pelo projeto é **Robert Carvalho**.
 
 ## 1. Informações que podem ser tratadas
 
@@ -59,9 +59,9 @@ Esta política poderá ser atualizada para refletir mudanças no aplicativo, nos
 ## 9. Contato
 
 **Responsável indicado:** Robert Carvalho  
-**Aplicativo:** DORAMAX GRÁTIS  
+**Aplicativo:** IU PLAY  
 **E-mail:** binhozer09@gmail.com  
-**Site oficial:** https://doramax-gratis-site.vercel.app/
+**Site oficial:** https://iu-play-site-binhozer09-2720.vercel.app/
 
 ---
 
