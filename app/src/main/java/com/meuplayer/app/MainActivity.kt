@@ -634,7 +634,6 @@ class MainActivity : AppCompatActivity() {
         private const val REWARDED_AD_UNIT_ID = "ca-app-pub-2488297391470541/8758218490"
         private const val TEST_REWARDED_AD_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
         @Volatile private var startupInterstitialShownThisProcess = false
-        private const val RELEASE_API = "https://api.github.com/repos/binhozer09/IU-PLAY/releases/latest"
         private const val APK_ASSET_NAME = "DORAMAX-GRATIS.apk"
         private const val UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/binhozer09/IU-PLAY/main/update.json"
         private const val UPDATE_MANIFEST_CDN_URL = "https://cdn.jsdelivr.net/gh/binhozer09/IU-PLAY@main/update.json"
