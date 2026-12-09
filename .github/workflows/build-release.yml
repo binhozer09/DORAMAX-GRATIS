@@ -141,10 +141,10 @@ jobs:
           for value in (bundle["keystoreBase64"], bundle["keystorePassword"], bundle["keyPassword"]):
               print(f"::add-mask::{value}")
           with open(os.environ["GITHUB_ENV"], "a") as env:
-              env.write(f"CM_KEYSTORE_PATH={path}" + chr(10))
-              env.write(f"CM_KEYSTORE_PASSWORD={bundle['keystorePassword']}" + chr(10))
-              env.write(f"CM_KEY_ALIAS={bundle['keyAlias']}" + chr(10))
-              env.write(f"CM_KEY_PASSWORD={bundle['keyPassword']}" + chr(10))
+              env.write(f"IU_PLAY_KEYSTORE_PATH={path}" + chr(10))
+              env.write(f"IU_PLAY_KEYSTORE_PASSWORD={bundle['keystorePassword']}" + chr(10))
+              env.write(f"IU_PLAY_KEY_ALIAS={bundle['keyAlias']}" + chr(10))
+              env.write(f"IU_PLAY_KEY_PASSWORD={bundle['keyPassword']}" + chr(10))
           PY
 
       - name: Build signed APK
