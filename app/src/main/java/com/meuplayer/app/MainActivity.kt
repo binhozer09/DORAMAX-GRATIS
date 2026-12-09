@@ -780,9 +780,8 @@ class MainActivity : AppCompatActivity() {
 
                 if (!request.isForMainFrame) return false
 
-                // Keep the app's local content and supported PicPay pages inside the WebView.
-                if (host == "appassets.androidplatform.net" ||
-                    host == "picpay.com" || host.endsWith(".picpay.com")) {
+                // Keep only the app's local content inside the WebView.
+                if (host == "appassets.androidplatform.net") {
                     return false
                 }
                 return true
