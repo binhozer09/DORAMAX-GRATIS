@@ -259,7 +259,7 @@
     document.getElementById("dmModalTitle").textContent = loggedIn ? "Minha conta" : (mode === "signup" ? "Criar conta" : "Entrar no DORAMAX");
     document.getElementById("dmModalDesc").textContent = loggedIn
       ? "Logado com " + (currentUser.email || "sua conta") + "."
-      : (mode === "signup" ? "Cadastre seu e-mail e crie uma senha para usar sua conta e o suporte." : "Entre com sua conta para acessar o suporte.");
+      : (mode === "signup" ? "Cadastre seu e-mail e crie uma senha para usar sua conta IU PLAY." : "Entre com sua conta IU PLAY.");
     document.getElementById("dmStatus").textContent = loggedIn
       ? "Sua conta está conectada ao DORAMAX."
       : "";
