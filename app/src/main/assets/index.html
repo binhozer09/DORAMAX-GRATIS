@@ -590,7 +590,6 @@ let catalogRenderObserver=null;
 let catalogRenderSentinel=null;
 const catalogCardNodes=new Map();
 let catalogRefreshing=false;
-let catalogPullStartY=null;
 const CATALOG_GRID_BATCH_SIZE=12;
 // Pré-carregamento leve do catálogo: mantém somente um vídeo provável preparado.
 let doramaxCatalogBackgroundPreload=null;
@@ -792,7 +791,6 @@ function shuffleDoramasCatalog(){
   catalogRefreshing=false;
  },350);
 }
-let catalogCanShuffle=true;
 const catalogRefreshButton=document.getElementById('catalogRefreshButton');
 if(catalogRefreshButton)catalogRefreshButton.hidden=false;
 catalogRefreshButton?.addEventListener('click',()=>shuffleDoramasCatalog());
@@ -1616,7 +1614,6 @@ const observer=new IntersectionObserver(entries=>{
    const activeIndex=frames.indexOf(frame);
    // Mantém o player atual e prepara até dois próximos na direção da rolagem.
    // O limite de três iframes evita recriações frequentes sem carregar o catálogo inteiro.
-   const nextIndex=activeIndex+scrollDirection;
    const keepFrames=new Set([frame]);
    for(let ahead=1;ahead<=2;ahead++){
     const warmIndex=activeIndex+(scrollDirection*ahead);
@@ -1734,11 +1731,7 @@ function streamCard(v,showProgress=false){const b=document.createElement('button
 function streamRow(id,items,limit=14,showProgress=false){const el=document.getElementById(id);if(!el)return;el.replaceChildren();items.slice(0,limit).forEach(v=>el.append(streamCard(v,showProgress)));if(!items.length)el.innerHTML='<div class="stream-empty">Nenhum vídeo nesta seção por enquanto.</div>';}
 function refreshContinueRows(){const items=history.filter(x=>x.seconds>0&&x.duration>x.seconds+12).map(x=>remoteCatalogVideos.find(v=>v.id===x.id)||fruitVideos.find(v=>v.id===x.id)||{id:x.id,title:x.title});streamRow('streamContinueRow',items,14,true);streamRow('streamContinueGrid',items,100,true);}
 // Correção: respostas vazias não viram cache diário; falhas podem tentar novamente após 10 minutos.
-const FRUIT_CATALOG_CACHE_KEY='doramax_fruit_catalog_v4';
-const FRUIT_CATALOG_LAST_ATTEMPT_KEY='doramax_fruit_catalog_last_attempt_v4';
-const CATALOG_REFRESH_INTERVAL=24*60*60*1000;
-let fruitVideos=[];let fruitCatalogLoaded=false;let fruitCatalogLastLoadedAt=0;let fruitCatalogRequest=null;let fruitCatalogRetryTimer=null;const fruitVideoIds=new Set();
-function scheduleFruitCatalogRetry(delay){if(fruitCatalogRetryTimer)return;fruitCatalogRetryTimer=setTimeout(()=>{fruitCatalogRetryTimer=null;loadFruitCatalog();},Math.max(1000,delay||10*60*1000));}
+
 function streamFruitCard(v,i){const card=document.createElement('button');card.type='button';card.className='catalog-card stream-fruit-card';card.setAttribute('aria-label','Assistir '+v.title);const wrap=document.createElement('span');wrap.className='catalog-poster-wrap';const img=document.createElement('img');img.className='catalog-poster';img.loading=i<4?'eager':'lazy';img.alt='Capa de '+v.title;img.src=v.thumbnail||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg');img.onerror=()=>{img.onerror=null;img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';};const artTitle=document.createElement('span');artTitle.className='catalog-art-title';const artText=document.createElement('span');artText.textContent=catalogDisplayTitle(v);artTitle.append(artText);const play=document.createElement('span');play.className='catalog-play';play.textContent='▶';wrap.append(img,artTitle,play);const title=document.createElement('span');title.className='catalog-title';title.textContent=v.title;const duration=document.createElement('span');duration.className='stream-fruit-duration';duration.textContent=v.durationText||'História completa';card.append(wrap,title,duration);bindVideoPreload(card,v.id,true);card.onclick=()=>playFruitVideo(v);return card;}
 function playFruitVideo(v){let target=findVideoCard(v.id);if(!target){target=buildVideoCard({id:v.id,title:v.title});target.dataset.fruitSource='true';feed.appendChild(target);refreshFeedCollections();observer.observe(target);if(window.doramaxRefreshAccessGate)window.doramaxRefreshAccessGate();}feed.classList.add('fruit-only-mode');playCatalogVideo(v.id);}
 function renderFruitCatalog(){
@@ -1829,7 +1822,6 @@ function paintHeroCarousel(animate=false){
  streamHeroItems.forEach((entry,index)=>{const dot=document.createElement('button');dot.type='button';dot.className='stream-hero-dot'+(index===streamHeroIndex?' active':'');dot.setAttribute('aria-label','Abrir '+(entry.title||'destaque '+(index+1)));dot.onclick=()=>chooseHero(index);dots.append(dot);});
 }
 // Frutas e Doramas usam o mesmo cache e a mesma leitura da tabela public.videos.
-function loadCachedFruitCatalog(){renderFruitCatalog();}
 function loadFruitCatalog(){renderFruitCatalog();}
 function streamMyList(){const ids=window.doramaxGetLikedIds?.()||[];const items=ids.map(id=>remoteCatalogVideos.find(v=>v.id===id)).filter(Boolean);streamRow('streamMyListRow',items);const grid=document.getElementById('streamMyListGrid');grid.replaceChildren();if(items.length)items.forEach((v,i)=>grid.append(buildCatalogCard(v,i)));else grid.innerHTML='<div class="stream-empty">Sua lista está vazia. Use Curtir no player para guardar um dorama aqui.</div>';}
 function streamCategories(){
