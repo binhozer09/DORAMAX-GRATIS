@@ -223,7 +223,7 @@
         <button class="dm-btn secondary" id="dmLogout" type="button" style="display:none">Sair da conta</button>
         <div class="dm-error" id="dmError" role="status"></div>
         <div class="dm-status" id="dmStatus"></div>
-        <p class="dm-small" id="dmPaymentInfo">Todos os doramas são gratuitos. Os vídeos são liberados por anúncios premiados durante a sessão.</p>
+        <p class="dm-small" id="dmRewardInfo">Todos os doramas são gratuitos. Os vídeos são liberados por anúncios premiados durante a sessão.</p>
       </section>`;
     // Mantém o modal fora de stacking contexts criados pelo conteúdo do app/WebView.
     (document.documentElement || document.body).appendChild(backdrop);
@@ -263,8 +263,8 @@
     document.getElementById("dmStatus").textContent = loggedIn
       ? "Sua conta está conectada ao DORAMAX."
       : "";
-    const paymentInfo = document.getElementById("dmPaymentInfo");
-    if (paymentInfo) paymentInfo.hidden = !!(unlocked || isAdmin);
+    const rewardInfo = document.getElementById("dmRewardInfo");
+    if (rewardInfo) rewardInfo.hidden = !!(unlocked || isAdmin);
     document.getElementById("dmModal").style.display = "flex";
   }
 
@@ -558,8 +558,8 @@
 
       // Falha isolada na consulta de admin_users não pode revogar nem esconder
       // uma liberação já confirmada em access_grants.
-      const paymentInfo = document.getElementById("dmPaymentInfo");
-      if (paymentInfo) paymentInfo.hidden = unlocked;
+      const rewardInfo = document.getElementById("dmRewardInfo");
+      if (rewardInfo) rewardInfo.hidden = unlocked;
       if (unlocked) {
         document.getElementById("dmStatus").textContent = "Acesso liberado. Aproveite todos os vídeos!";
         setError("");
