@@ -1,4 +1,4 @@
-DORAMAX-GRATIS - projeto Android (Kotlin)
+IU-PLAY - projeto Android (Kotlin)
 
 ARQUITETURA DO APLICATIVO
 - Supabase e a fonte central dos dados e configuracoes remotas.
@@ -24,7 +24,7 @@ ARQUITETURA DO APLICATIVO
 
 COMO GERAR O APK
 Opcao 1 - Codemagic
-1. Conecte o repositorio binhozer09/DORAMAX-GRATIS ao Codemagic.
+1. Conecte o repositorio binhozer09/IU-PLAY ao Codemagic.
 2. Execute o workflow android-debug definido em codemagic.yaml.
 3. Baixe o APK nos artefatos do build.
 
@@ -33,7 +33,7 @@ Abra a pasta no Android Studio, aguarde o sync e use Build > Build APK(s).
 
 CATALOGO DE VIDEOS
 Gerencie os registros e o campo is_active em public.videos no Supabase.
-Para buscar os videos mais recentes do canal, entre no painel DORAMAX ADM e use SINCRONIZAR CANAL DO YOUTUBE.
+Para buscar os videos mais recentes do canal, entre no painel IU PLAY ADM e use SINCRONIZAR CANAL DO YOUTUBE.
 O aplicativo guarda uma copia local do catalogo para abertura rapida e consulta offline.
 
 VERSOES: Gradle 8.7, Android Gradle Plugin 8.5.2, Kotlin 1.9.24, JDK 17, minSdk 26 (Android 8+).
