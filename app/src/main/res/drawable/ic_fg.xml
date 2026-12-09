@@ -4,12 +4,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Símbolo IU + Play menor e centralizado, com margem maior ao redor. -->
+    <!-- Símbolo IU + Play reduzido para 60% e centralizado. -->
     <group
-        android:translateX="11.3"
-        android:translateY="16.2"
-        android:scaleX="0.7"
-        android:scaleY="0.7">
+        android:translateX="18"
+        android:translateY="24.33"
+        android:scaleX="0.6"
+        android:scaleY="0.6">
         <path
             android:fillColor="#E5092A"
             android:pathData="M58,22 L96,54 L58,86 Z" />
