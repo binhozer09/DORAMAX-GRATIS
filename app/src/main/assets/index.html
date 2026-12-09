@@ -122,11 +122,11 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 
 
 
-<div class="topbar"><div class="brand"><span class="brand-name"><b style="color:var(--accent)">IU</b> <span style="color:#fff">PLAY</span></span></div><div class="top-actions"><button id="streamSearchTrigger" class="topbar-search" type="button" aria-label="Pesquisar" title="Pesquisar">⌕</button><button class="donate" id="pixDonateButton" type="button" aria-label="Doar via PIX para apoiar o DORAMAX" title="Doar via PIX">DOAR</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
+<div class="topbar"><div class="brand"><span class="brand-name"><b style="color:var(--accent)">IU</b> <span style="color:#fff">PLAY</span></span></div><div class="top-actions"><button id="streamSearchTrigger" class="topbar-search" type="button" aria-label="Pesquisar" title="Pesquisar">⌕</button><button class="donate" id="pixDonateButton" type="button" aria-label="Doar via PIX para apoiar o IU PLAY" title="Doar via PIX">DOAR</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
 <button class="back-catalog" id="backCatalogBtn" type="button">‹ VOLTAR AO CATÁLOGO</button>
 <div id="customSeekBar" role="slider" aria-label="Progresso do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="seek-time-row"><span id="seekCurrentTime">00:00</span><span id="seekTotalTime">00:00</span></div><div class="seek-track"><div class="seek-fill"></div><div class="seek-thumb"></div></div></div>
 
-<div id="accountMenu" class="account-menu" aria-hidden="true"><section class="account-menu-card" role="dialog" aria-modal="true" aria-label="Menu da conta"><header class="account-menu-header"><div class="account-avatar large" id="accountMenuAvatar">D</div><div class="account-menu-heading"><strong>IU PLAY</strong><small id="accountMenuSubtitle">Sua conta e novidades</small></div><button id="accountMenuClose" class="account-menu-close" type="button" aria-label="Fechar">×</button></header><button class="account-menu-item" id="accountMenuAccount" type="button"><span class="account-menu-icon">◉</span><span><strong>Minha conta / Login</strong><small id="accountMenuEmail">Entre ou veja sua conta conectada</small></span><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuNotifications" type="button"><span class="account-menu-icon">♧</span><span><strong>Notificações</strong><small id="accountMenuNotificationText">Nenhuma novidade por enquanto</small></span><i id="accountMenuNotificationDot" hidden></i><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuUpdates" type="button"><span class="account-menu-icon">↓</span><span><strong>Atualizações do aplicativo</strong><small id="accountMenuUpdateText">Verificar nova versão</small></span><i id="accountMenuUpdateDot" hidden></i><span class="account-menu-chevron">›</span></button></section></div><div id="updatePanel" class="update-panel" aria-hidden="true"><div class="update-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><h2 id="updateTitle">Atualização do DORAMAX</h2><p id="updateMessage">Verificando atualizações...</p><div class="update-actions"><button class="update-cancel" id="updateCancel" type="button">Fechar</button><button class="update-confirm" id="updateConfirm" type="button" hidden>Baixar atualização</button></div><div class="update-status" id="updateStatus"></div><div class="update-progress" id="updateProgressBox" hidden><div class="update-progress-track"><div class="update-progress-fill" id="updateProgressFill"></div></div><div class="update-progress-label"><span id="updateProgressLabel">Preparando download...</span><strong id="updateProgressPercent">0%</strong></div></div></div></div>
+<div id="accountMenu" class="account-menu" aria-hidden="true"><section class="account-menu-card" role="dialog" aria-modal="true" aria-label="Menu da conta"><header class="account-menu-header"><div class="account-avatar large" id="accountMenuAvatar">D</div><div class="account-menu-heading"><strong>IU PLAY</strong><small id="accountMenuSubtitle">Sua conta e novidades</small></div><button id="accountMenuClose" class="account-menu-close" type="button" aria-label="Fechar">×</button></header><button class="account-menu-item" id="accountMenuAccount" type="button"><span class="account-menu-icon">◉</span><span><strong>Minha conta / Login</strong><small id="accountMenuEmail">Entre ou veja sua conta conectada</small></span><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuNotifications" type="button"><span class="account-menu-icon">♧</span><span><strong>Notificações</strong><small id="accountMenuNotificationText">Nenhuma novidade por enquanto</small></span><i id="accountMenuNotificationDot" hidden></i><span class="account-menu-chevron">›</span></button><button class="account-menu-item" id="accountMenuUpdates" type="button"><span class="account-menu-icon">↓</span><span><strong>Atualizações do aplicativo</strong><small id="accountMenuUpdateText">Verificar nova versão</small></span><i id="accountMenuUpdateDot" hidden></i><span class="account-menu-chevron">›</span></button></section></div><div id="updatePanel" class="update-panel" aria-hidden="true"><div class="update-card" role="dialog" aria-modal="true" aria-labelledby="updateTitle"><h2 id="updateTitle">Atualização do IU PLAY</h2><p id="updateMessage">Verificando atualizações...</p><div class="update-actions"><button class="update-cancel" id="updateCancel" type="button">Fechar</button><button class="update-confirm" id="updateConfirm" type="button" hidden>Baixar atualização</button></div><div class="update-status" id="updateStatus"></div><div class="update-progress" id="updateProgressBox" hidden><div class="update-progress-track"><div class="update-progress-fill" id="updateProgressFill"></div></div><div class="update-progress-label"><span id="updateProgressLabel">Preparando download...</span><strong id="updateProgressPercent">0%</strong></div></div></div></div>
 <section id="catalogScreen" class="catalog-screen" aria-label="Catálogo IU PLAY">
 <div id="catalogRefreshIndicator" class="catalog-refresh-indicator" aria-live="polite"><span class="catalog-refresh-spinner"></span><span>Atualizando catálogo...</span></div>
 <nav class="stream-nav"><button class="stream-nav-item active" data-view="home">Início</button><button class="stream-nav-item" data-view="categories">Categorias</button><button class="stream-nav-item" data-view="doramas">Doramas</button><button class="stream-nav-item stream-fruit-nav" data-view="fruit">Novelas das Frutas</button><button class="stream-nav-item" data-view="mylist">Minha Lista</button></nav>
@@ -134,7 +134,7 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 <section class="stream-hero"><img id="streamHeroImage" class="stream-hero-image" alt=""><div class="stream-hero-controls"><button class="stream-hero-arrow" id="streamHeroPrev" type="button" aria-label="Destaque anterior">‹</button><button class="stream-hero-arrow" id="streamHeroNext" type="button" aria-label="Próximo destaque">›</button></div><div class="stream-hero-shade"></div><div class="stream-hero-copy"><span class="stream-kicker">IU PLAY</span><h1 id="streamHeroTitle">IU PLAY</h1><p>Histórias completas para assistir quando quiser.</p><div class="stream-hero-actions"><button id="streamHeroPlay" class="stream-primary">▶ Assistir</button><button id="streamHeroList" class="stream-secondary">＋ Minha Lista</button></div><div id="streamHeroDots" class="stream-hero-dots" aria-label="Destaques"></div></div></section>
 <section class="stream-row-section"><div class="stream-row-heading"><h2>Continuar Assistindo</h2><button data-view="continue">Ver tudo</button></div><div id="streamContinueRow" class="stream-poster-row"></div></section>
 <section class="stream-row-section"><div class="stream-row-heading"><h2>Minha Lista</h2><button data-view="mylist">Ver tudo</button></div><div id="streamMyListRow" class="stream-poster-row"></div></section>
-<section class="stream-row-section"><div class="stream-row-heading"><h2>Em alta no DORAMAX</h2><button data-view="all">Ver catálogo</button></div><div id="streamPopularRow" class="stream-poster-row"></div></section>
+<section class="stream-row-section"><div class="stream-row-heading"><h2>Em alta no IU PLAY</h2><button data-view="all">Ver catálogo</button></div><div id="streamPopularRow" class="stream-poster-row"></div></section>
 <section class="stream-row-section"><div class="stream-row-heading"><h2>Explore categorias</h2><button data-view="categories">Ver todas</button></div><div id="streamCategoryShortcuts" class="stream-category-shortcuts"></div></section>
 <header class="catalog-heading stream-all-heading"><h2>Todos os doramas</h2><input id="catalogSearchInput" class="catalog-search-input" type="search" placeholder="Pesquisar dorama..." aria-label="Pesquisar títulos" autocomplete="off"><div class="catalog-toolbar"><button id="catalogRefreshButton" class="catalog-refresh-button" type="button">↻ Atualizar catálogo</button></div></header><div id="catalogGrid" class="catalog-grid"><div class="catalog-empty">Carregando catálogo...</div></div>
 </div>
@@ -394,19 +394,19 @@ try{if(navigator.storage&&typeof navigator.storage.persist==='function')navigato
 const feed=document.getElementById('feed');
 
 
-const DORAMAX_LOGS_STORAGE_KEY='doramax_fullscreen_logs_v1';
+const IU PLAY_LOGS_STORAGE_KEY='doramax_fullscreen_logs_v1';
 let doramaxLogBuffer=[];
 try{
- const savedLogs=JSON.parse(localStorage.getItem(DORAMAX_LOGS_STORAGE_KEY)||'[]');
+ const savedLogs=JSON.parse(localStorage.getItem(IU PLAY_LOGS_STORAGE_KEY)||'[]');
  if(Array.isArray(savedLogs))doramaxLogBuffer=savedLogs.filter(item=>item&&typeof item==='object').slice(-500);
 }catch(_){doramaxLogBuffer=[];}
 function doramaxPersistLogs(){
- try{localStorage.setItem(DORAMAX_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer.slice(-500)));}
- catch(error){try{doramaxLogBuffer.splice(0,Math.max(1,doramaxLogBuffer.length-250));localStorage.setItem(DORAMAX_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer));}catch(_){}}
+ try{localStorage.setItem(IU PLAY_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer.slice(-500)));}
+ catch(error){try{doramaxLogBuffer.splice(0,Math.max(1,doramaxLogBuffer.length-250));localStorage.setItem(IU PLAY_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer));}catch(_){}}
 }
 let doramaxLogPersistTimer=null;
 function doramaxLog(event,details={}){try{doramaxLogBuffer.push({t:new Date().toISOString(),event,...details});if(doramaxLogBuffer.length>500)doramaxLogBuffer.splice(0,doramaxLogBuffer.length-500);if(!doramaxLogPersistTimer)doramaxLogPersistTimer=setTimeout(()=>{doramaxLogPersistTimer=null;doramaxPersistLogs();},2500);if(doramaxLogsPanel?.classList.contains('open'))doramaxRefreshLogsText();}catch(_){}}
-const DORAMAX_DIAGNOSTICS_URL='https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/player-diagnostics';
+const IU PLAY_DIAGNOSTICS_URL='https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/player-diagnostics';
 const doramaxSentDiagnostics=new Set();
 const doramaxStartTimeouts=new WeakMap();
 const doramaxStartRetries=new WeakMap();
@@ -466,7 +466,7 @@ function doramaxSendDiagnostic(event,frame,errorCode=null,details=null){
   const diagnosticToken=window.doramaxGetDiagnosticAuthToken?.();
   if(diagnosticApiKey)diagnosticHeaders.apikey=diagnosticApiKey;
   if(diagnosticToken)diagnosticHeaders.Authorization='Bearer '+diagnosticToken;
-  fetch(DORAMAX_DIAGNOSTICS_URL,{method:'POST',headers:diagnosticHeaders,body:JSON.stringify({video_id:id,video_title:title,event,error_code:errorCode,details:safeDetails})}).catch(()=>{});
+  fetch(IU PLAY_DIAGNOSTICS_URL,{method:'POST',headers:diagnosticHeaders,body:JSON.stringify({video_id:id,video_title:title,event,error_code:errorCode,details:safeDetails})}).catch(()=>{});
  }catch(_){}
 }
 function doramaxCurrentState(){const card=activeFrame?.closest('.video')||null;const frame=card?.querySelector('iframe')||activeFrame;return{videoId:videoId(frame)||null,scrollTop:Math.round(feed.scrollTop),cardIndex:card?cards.indexOf(card):-1,iframeConnected:!!frame?.isConnected};}
@@ -781,7 +781,7 @@ function shuffleDoramasCatalog(){
  // Atualiza o catálogo web mantendo paginação em lotes de 12 e toda a lista.
  renderCatalog();
  // Atualiza as fileiras da tela inicial com a mesma nova ordem de Doramas.
- try{streamCollections();}catch(error){console.warn('[DORAMAX] Não foi possível atualizar as fileiras após embaralhar:',error);}
+ try{streamCollections();}catch(error){console.warn('[IU PLAY] Não foi possível atualizar as fileiras após embaralhar:',error);}
  // Se a lista web estiver aberta, ela também recebe a nova ordem completa.
  const allGrid=document.getElementById('streamAllGrid');
  if(allGrid&&!document.getElementById('streamAll').hidden){
@@ -918,7 +918,7 @@ function playCatalogVideo(id){
  doramaxReleaseCatalogBackgroundPreload(id);
  let target=findVideoCard(id);
  if(!target)target=ensureVideoCardLoaded(id);
- if(!target){console.warn('[DORAMAX] Vídeo não encontrado no catálogo:',id);return;}
+ if(!target){console.warn('[IU PLAY] Vídeo não encontrado no catálogo:',id);return;}
  feed.classList.toggle('fruit-only-mode',target.dataset.fruitSource==='true');
  if(typeof window.doramaxCanPlayCard!=='function'||!window.doramaxCanPlayCard(target)){
   openPlayerMode();
@@ -1150,7 +1150,7 @@ window.doramaxRevealPlayerControls=function(){
 window.doramaxSeekBy=function(seconds){
  const frame=activeFrame;if(!frame||!document.body.classList.contains("player-open"))return;
  const player=players.get(frame);if(!player||typeof player.getCurrentTime!=="function"||typeof player.seekTo!=="function")return;
- try{const duration=player.getDuration();const target=Math.max(0,Math.min(duration||Infinity,player.getCurrentTime()+(Number(seconds)||0)));player.seekTo(target,true);showPlayerControls(frame.closest(".video"));}catch(error){console.warn("[DORAMAX] Falha ao buscar trecho:",error);}
+ try{const duration=player.getDuration();const target=Math.max(0,Math.min(duration||Infinity,player.getCurrentTime()+(Number(seconds)||0)));player.seekTo(target,true);showPlayerControls(frame.closest(".video"));}catch(error){console.warn("[IU PLAY] Falha ao buscar trecho:",error);}
 };
 function keepPlayerControlsVisible(card){
  const old=playerControlTimers.get(card);if(old)clearTimeout(old);
@@ -1280,7 +1280,7 @@ function openUpdatePanel(){
   updateConfirm.hidden=false;updateConfirm.textContent=updateDownloaded?'Instalar agora':'Baixar atualização';
   updateStatus.textContent=updateDownloaded?'Versão atual: '+currentVersion+' • Atualização: '+availableAppUpdate.latestVersionName+' (pronta para instalar).':'Versão atual: '+currentVersion+' • Nova versão: '+availableAppUpdate.latestVersionName+'.';
  }else{
-  updateMessage.textContent='Você está usando a versão mais recente do DORAMAX.';
+  updateMessage.textContent='Você está usando a versão mais recente do IU PLAY.';
   updateConfirm.hidden=true;updateStatus.textContent='Versão atual: '+currentVersion+'.';
  }
 }
@@ -1475,7 +1475,7 @@ function resumeVideo(item){
  let target=findVideoCard(item.id);
  if(!target)target=ensureVideoCardLoaded(item.id);
  if(!target){
-  console.warn('[DORAMAX] Vídeo salvo não está disponível no catálogo atual:',item.id);
+  console.warn('[IU PLAY] Vídeo salvo não está disponível no catálogo atual:',item.id);
   return;
  }
  if(typeof window.doramaxCanPlayCard==='function'&&!window.doramaxCanPlayCard(target)){
@@ -1900,9 +1900,9 @@ function applyVideoCatalog(data){
  // Doramas é a tela principal: renderiza antes de executar qualquer rotina da aba de frutas.
  // Uma falha isolada na seção de frutas não pode impedir o catálogo principal de aparecer.
  renderCatalog();
- try{streamCollections();}catch(error){console.error('[DORAMAX] Falha ao montar coleções da página inicial:',error);}
- try{applyFruitCatalog(normalized.filter(video=>video.source==='frutasenlouquecidas'));}catch(error){console.error('[DORAMAX] Falha isolada na seção Novelas das Frutas:',error);}
- console.info('[DORAMAX] Catálogo recebido:',normalized.length,'registros; doramas:',remoteCatalogVideos.length,'frutas:',normalized.filter(video=>video.source==='frutasenlouquecidas').length);
+ try{streamCollections();}catch(error){console.error('[IU PLAY] Falha ao montar coleções da página inicial:',error);}
+ try{applyFruitCatalog(normalized.filter(video=>video.source==='frutasenlouquecidas'));}catch(error){console.error('[IU PLAY] Falha isolada na seção Novelas das Frutas:',error);}
+ console.info('[IU PLAY] Catálogo recebido:',normalized.length,'registros; doramas:',remoteCatalogVideos.length,'frutas:',normalized.filter(video=>video.source==='frutasenlouquecidas').length);
  const known=new Set([...feed.querySelectorAll('iframe')].map(frame=>videoId(frame)).filter(Boolean));
  const slots=Math.max(0,600-feed.querySelectorAll('.video').length);
  catalogQueue=remoteCatalogVideos.filter(video=>{
@@ -1929,12 +1929,12 @@ function loadCachedVideoCatalog(){
    if(key!==VIDEO_CATALOG_CACHE_KEY){
     try{localStorage.setItem(VIDEO_CATALOG_CACHE_KEY,JSON.stringify({schemaVersion:3,savedAt:Number(parsed?.savedAt)||0,videos:validVideos}));}catch(_){}
    }
-   console.info('[DORAMAX] Catálogo local aplicado imediatamente:',validVideos.length,'vídeos');
+   console.info('[IU PLAY] Catálogo local aplicado imediatamente:',validVideos.length,'vídeos');
    return true;
-  }catch(error){console.warn('[DORAMAX] Falha ao ler cache local',key,error);}
+  }catch(error){console.warn('[IU PLAY] Falha ao ler cache local',key,error);}
  }
  catalogCacheApplied=false;
- console.info('[DORAMAX] Nenhum cache local válido encontrado; aguardando Supabase.');
+ console.info('[IU PLAY] Nenhum cache local válido encontrado; aguardando Supabase.');
  return false;
 }
 const DORAMAS_CATALOG_REFRESH_INTERVAL=24*60*60*1000;
@@ -1944,7 +1944,7 @@ async function loadRemoteVideos(force=false){
  loadCachedVideoCatalog();
 
  // O estado navigator.onLine pode ser incorreto no WebView; o fetch real confirma a conectividade.
- if(!navigator.onLine)console.warn('[DORAMAX] WebView marcou offline; tentando consultar o Supabase mesmo assim.');
+ if(!navigator.onLine)console.warn('[IU PLAY] WebView marcou offline; tentando consultar o Supabase mesmo assim.');
  if(catalogRequest)return catalogRequest;
  const hasDoramas=Array.isArray(remoteCatalogVideos)&&remoteCatalogVideos.some(video=>video&&video.id);
  try{
@@ -1982,7 +1982,7 @@ async function loadRemoteVideos(force=false){
    catalogStartupRetryCount=0;
    if(catalogStartupRetryTimer){clearTimeout(catalogStartupRetryTimer);catalogStartupRetryTimer=null;}
    if(catalogRetryTimer){clearTimeout(catalogRetryTimer);catalogRetryTimer=null;}
-   console.info('[DORAMAX] Supabase conectado; catálogo atualizado:',data.videos.length);
+   console.info('[IU PLAY] Supabase conectado; catálogo atualizado:',data.videos.length);
   }catch(error){
    console.warn('Não foi possível atualizar o catálogo do Supabase; mantendo o cache:',error);
    restoreFeedPosition();
@@ -2000,7 +2000,7 @@ async function loadRemoteVideos(force=false){
      catalogStartupRetryTimer=null;
      if(!remoteCatalogVideos.some(video=>video&&video.id))loadRemoteVideos(true);
     },retryDelay);
-    console.info('[DORAMAX] Nova tentativa automática de carregar os doramas em',retryDelay,'ms');
+    console.info('[IU PLAY] Nova tentativa automática de carregar os doramas em',retryDelay,'ms');
    }
   }
   finally{clearTimeout(timeout);catalogRequest=null;}
@@ -2032,7 +2032,7 @@ window.doramaxOpenSharedVideo = function(sharedVideoId) {
   if(!target&&catalogReady)target=ensureVideoCardLoaded(id);
   if(target){playCatalogVideo(id);return;}
   if(attempts++<40){window.setTimeout(openShared,250);return;}
-  console.warn('[DORAMAX] Dorama compartilhado não encontrado no catálogo:',id);
+  console.warn('[IU PLAY] Dorama compartilhado não encontrado no catálogo:',id);
  };
  openShared();
  return true;
