@@ -31,7 +31,7 @@ import java.security.MessageDigest
 import java.util.concurrent.Executors
 import android.util.LruCache
 
-/** Catálogo nativo de produção do DORAMAX GRÁTIS. */
+/** Catálogo nativo de produção do IU PLAY. */
 class NativeCatalogView(context: Context) : FrameLayout(context) {
     private lateinit var adapter: NativeCatalogGridAdapter
     private lateinit var searchInput: EditText
@@ -160,7 +160,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
         }
         val heading = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         heading.addView(TextView(context).apply {
-            text = "DORAMAX GRÁTIS"
+            text = "IU PLAY"
             textSize = 11f
             setTextColor(Color.rgb(229, 9, 20))
             typeface = Typeface.DEFAULT_BOLD
@@ -249,7 +249,7 @@ class NativeCatalogView(context: Context) : FrameLayout(context) {
                 val id = item.optString("id").trim()
                 if (!id.matches(Regex("^[A-Za-z0-9_-]{11}$"))) continue
                 val title = item.optString("title", "Dorama").trim().take(180).ifBlank { "Dorama" }
-                add(Video(id, title, "DORAMAX GRÁTIS"))
+                add(Video(id, title, "IU PLAY"))
             }
         }
     }.getOrDefault(emptyList())
