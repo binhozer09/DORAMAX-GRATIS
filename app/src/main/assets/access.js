@@ -280,10 +280,6 @@
   // Ao encerrar o processo e abrir novamente, os conjuntos começam vazios.
   const rewardedUnlockedVideoIds = new Set();
   const rewardedPendingVideoIds = new Set();
-  // Conta somente tentativas feitas pelo botão TENTAR NOVAMENTE que retornaram NO_FILL.
-  const rewardedNoFillRetryCounts = new Map();
-  const rewardedNoFillRetryAllowedIds = new Set();
-  const rewardedPendingRetryAttempts = new Map();
 
   function getRewardedVideoId(card) {
     const frame = card && card.querySelector("iframe");
@@ -322,10 +318,6 @@
         description.textContent = "O anúncio premiado só está disponível no aplicativo Android.";
         return;
       }
-      const isNoFillRetry = rewardedNoFillRetryAllowedIds.has(id);
-      const retryAttempt = isNoFillRetry ? (rewardedNoFillRetryCounts.get(id) || 0) + 1 : null;
-      rewardedNoFillRetryAllowedIds.delete(id);
-      rewardedPendingRetryAttempts.set(id, retryAttempt);
       // Prepara o player em silêncio enquanto o anúncio premiado é exibido.
       // A reprodução continua bloqueada até a confirmação da recompensa pelo Android.
       if (typeof window.doramaxPrepareRewardVideo === "function") {
@@ -334,14 +326,11 @@
       rewardedPendingVideoIds.add(id);
       button.disabled = true;
       button.textContent = "CARREGANDO ANÚNCIO...";
-      description.textContent = isNoFillRetry
-        ? "Tentativa " + retryAttempt + "/10: verificando se há anúncio disponível..."
-        : "Aguarde o anúncio carregar. O vídeo será liberado após a recompensa.";
+      description.textContent = "Aguarde o anúncio carregar. O vídeo será liberado após a recompensa.";
       try {
         bridge.requestRewardedVideo(id);
       } catch (error) {
         rewardedPendingVideoIds.delete(id);
-        rewardedPendingRetryAttempts.delete(id);
         button.disabled = false;
         button.textContent = "TENTAR NOVAMENTE";
         description.textContent = "Não foi possível abrir o anúncio. Tente novamente.";
@@ -370,9 +359,6 @@
   window.doramaxResetRewardSession = function () {
     rewardedUnlockedVideoIds.clear();
     rewardedPendingVideoIds.clear();
-    rewardedNoFillRetryCounts.clear();
-    rewardedNoFillRetryAllowedIds.clear();
-    rewardedPendingRetryAttempts.clear();
     updateGate();
   };
 
@@ -380,14 +366,10 @@
   window.doramaxRewardResult = function (videoId, earned, message, noAdAvailable = false) {
     const id = String(videoId || "");
     rewardedPendingVideoIds.delete(id);
-    const retryAttempt = rewardedPendingRetryAttempts.get(id);
-    rewardedPendingRetryAttempts.delete(id);
     const card = cards.find(item => getRewardedVideoId(item) === id) ||
       [...document.querySelectorAll("#feed .video")].find(item => getRewardedVideoId(item) === id);
     if (earned === true) {
       rewardedUnlockedVideoIds.add(id);
-      rewardedNoFillRetryCounts.delete(id);
-      rewardedNoFillRetryAllowedIds.delete(id);
       updateGate();
       if (card && typeof window.doramaxPlayUnlockedCard === "function") {
         window.doramaxPlayUnlockedCard(card);
@@ -399,44 +381,23 @@
     const button = cover?.querySelector(".dm-cover-button");
     const description = cover?.querySelector(".dm-cover-description");
 
-    // Somente NO_FILL conta. Fechar anúncio sem recompensa, erro de rede,
-    // falha ao exibir e outros erros nunca liberam o vídeo por esta regra.
+    // Falta de anúncio, falha de rede ou anúncio fechado sem recompensa nunca liberam o vídeo.
     if (noAdAvailable === true) {
-      rewardedNoFillRetryAllowedIds.add(id);
-      if (retryAttempt !== null) rewardedNoFillRetryCounts.set(id, retryAttempt);
-      const count = rewardedNoFillRetryCounts.get(id) || 0;
-      if (count >= 10) {
-        rewardedUnlockedVideoIds.add(id);
-        rewardedNoFillRetryCounts.delete(id);
-        rewardedNoFillRetryAllowedIds.delete(id);
-        updateGate();
-        if (card && typeof window.doramaxPlayUnlockedCard === "function") {
-          window.doramaxPlayUnlockedCard(card);
-        }
-        return;
-      }
       if (button) {
         button.disabled = false;
         button.textContent = "TENTAR NOVAMENTE";
       }
       if (description) {
-        description.textContent = (count > 0
-          ? "Nenhum anúncio disponível. Tentativas sem anúncio: " + count + "/10. "
-          : "Nenhum anúncio disponível neste momento. ")
-          + "Toque em TENTAR NOVAMENTE para verificar de novo. Ao chegar a 10 tentativas sem anúncio, este vídeo será liberado automaticamente.\n"
-          + "Aguarde alguns instantes antes de tentar novamente. Não toque repetidamente no botão.";
+        description.textContent = "Nenhum anúncio disponível neste momento. Aguarde alguns instantes e tente novamente.";
       }
       return;
     }
-
-    rewardedNoFillRetryAllowedIds.delete(id);
     if (button) {
       button.disabled = false;
       button.textContent = "TENTAR NOVAMENTE";
     }
     if (description) {
-      description.textContent = (message || "O vídeo não foi liberado. Assista ao anúncio até receber a recompensa.") +
-        "\nA contagem de 10 tentativas só vale quando nenhum anúncio estiver disponível.";
+      description.textContent = message || "O vídeo não foi liberado. Assista ao anúncio até receber a recompensa.";
     }
   };
 
