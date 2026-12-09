@@ -4,14 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Monograma IU em branco, com play vermelho: identidade IU PLAY -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M20,31 L29,31 L29,77 L20,77 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M37,31 L46,31 L46,59 C46,72 62,72 62,59 L62,31 L71,31 L71,60 C71,86 37,86 37,60 Z" />
+    <!-- Play ampliado ao fundo; monograma IU menor, elevado e em primeiro plano. -->
     <path
         android:fillColor="#E5092A"
-        android:pathData="M76,39 L94,54 L76,69 Z" />
+        android:pathData="M58,22 L96,54 L58,86 Z" />
+    <group
+        android:translateX="6"
+        android:translateY="-15"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M20,31 L29,31 L29,77 L20,77 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M37,31 L46,31 L46,59 C46,72 62,72 62,59 L62,31 L71,31 L71,60 C71,86 37,86 37,60 Z" />
+    </group>
 </vector>
