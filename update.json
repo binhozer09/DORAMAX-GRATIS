@@ -1,9 +1,9 @@
 {
   "enabled": true,
-  "versionCode": 265,
-  "versionName": "6.128",
+  "versionCode": 266,
+  "versionName": "6.129",
   "apkFile": "DORAMAX-GRATIS.apk",
-  "apkSha256": "f0ba6db5d6023c35f5e4ad12edbf4449ab768f0699c846c187f852f804a67bb5",
-  "apkSizeBytes": 8728012,
-  "apkUrl": "https://github.com/binhozer09/IU-PLAY/releases/download/doramax-v6.128/DORAMAX-GRATIS.apk"
+  "apkSha256": "99072c61587b883cab50447f86baa298184118ec3a62e27a2390a4baf4811b79",
+  "apkSizeBytes": 8728020,
+  "apkUrl": "https://github.com/binhozer09/IU-PLAY/releases/download/doramax-v6.129/DORAMAX-GRATIS.apk"
 }
