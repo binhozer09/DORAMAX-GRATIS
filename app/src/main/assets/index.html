@@ -394,19 +394,19 @@ try{if(navigator.storage&&typeof navigator.storage.persist==='function')navigato
 const feed=document.getElementById('feed');
 
 
-const IU PLAY_LOGS_STORAGE_KEY='doramax_fullscreen_logs_v1';
+const DORAMAX_LOGS_STORAGE_KEY='doramax_fullscreen_logs_v1';
 let doramaxLogBuffer=[];
 try{
- const savedLogs=JSON.parse(localStorage.getItem(IU PLAY_LOGS_STORAGE_KEY)||'[]');
+ const savedLogs=JSON.parse(localStorage.getItem(DORAMAX_LOGS_STORAGE_KEY)||'[]');
  if(Array.isArray(savedLogs))doramaxLogBuffer=savedLogs.filter(item=>item&&typeof item==='object').slice(-500);
 }catch(_){doramaxLogBuffer=[];}
 function doramaxPersistLogs(){
- try{localStorage.setItem(IU PLAY_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer.slice(-500)));}
- catch(error){try{doramaxLogBuffer.splice(0,Math.max(1,doramaxLogBuffer.length-250));localStorage.setItem(IU PLAY_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer));}catch(_){}}
+ try{localStorage.setItem(DORAMAX_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer.slice(-500)));}
+ catch(error){try{doramaxLogBuffer.splice(0,Math.max(1,doramaxLogBuffer.length-250));localStorage.setItem(DORAMAX_LOGS_STORAGE_KEY,JSON.stringify(doramaxLogBuffer));}catch(_){}}
 }
 let doramaxLogPersistTimer=null;
 function doramaxLog(event,details={}){try{doramaxLogBuffer.push({t:new Date().toISOString(),event,...details});if(doramaxLogBuffer.length>500)doramaxLogBuffer.splice(0,doramaxLogBuffer.length-500);if(!doramaxLogPersistTimer)doramaxLogPersistTimer=setTimeout(()=>{doramaxLogPersistTimer=null;doramaxPersistLogs();},2500);if(doramaxLogsPanel?.classList.contains('open'))doramaxRefreshLogsText();}catch(_){}}
-const IU PLAY_DIAGNOSTICS_URL='https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/player-diagnostics';
+const DORAMAX_DIAGNOSTICS_URL='https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/player-diagnostics';
 const doramaxSentDiagnostics=new Set();
 const doramaxStartTimeouts=new WeakMap();
 const doramaxStartRetries=new WeakMap();
@@ -466,7 +466,7 @@ function doramaxSendDiagnostic(event,frame,errorCode=null,details=null){
   const diagnosticToken=window.doramaxGetDiagnosticAuthToken?.();
   if(diagnosticApiKey)diagnosticHeaders.apikey=diagnosticApiKey;
   if(diagnosticToken)diagnosticHeaders.Authorization='Bearer '+diagnosticToken;
-  fetch(IU PLAY_DIAGNOSTICS_URL,{method:'POST',headers:diagnosticHeaders,body:JSON.stringify({video_id:id,video_title:title,event,error_code:errorCode,details:safeDetails})}).catch(()=>{});
+  fetch(DORAMAX_DIAGNOSTICS_URL,{method:'POST',headers:diagnosticHeaders,body:JSON.stringify({video_id:id,video_title:title,event,error_code:errorCode,details:safeDetails})}).catch(()=>{});
  }catch(_){}
 }
 function doramaxCurrentState(){const card=activeFrame?.closest('.video')||null;const frame=card?.querySelector('iframe')||activeFrame;return{videoId:videoId(frame)||null,scrollTop:Math.round(feed.scrollTop),cardIndex:card?cards.indexOf(card):-1,iframeConnected:!!frame?.isConnected};}
