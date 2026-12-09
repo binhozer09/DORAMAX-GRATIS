@@ -123,7 +123,7 @@ body.player-open.player-controls-visible .social-actions{opacity:1;visibility:vi
 
 
 
-<div class="topbar"><div class="brand"><span class="brand-name"><b style="color:var(--accent)">IU</b> <span style="color:#fff">PLAY</span></span><svg class="brand-play-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M8 3 L36 20 L8 37 Z" fill="#E5092A"/></svg></div><div class="top-actions"><button id="streamSearchTrigger" class="topbar-search" type="button" aria-label="Pesquisar" title="Pesquisar">⌕</button><button class="donate" id="pixDonateButton" type="button" aria-label="Doar via PIX para apoiar o IU PLAY" title="Doar via PIX">DOAR</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
+<div class="topbar"><div class="brand"><span class="brand-name"><b style="color:var(--accent)">IU</b> <span style="color:#fff">PLAY</span></span><svg class="brand-play-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M8 3 L36 20 L8 37 Z" fill="#E5092A"/></svg></div><div class="top-actions"><button id="streamSearchTrigger" class="topbar-search" type="button" aria-label="Pesquisar" title="Pesquisar">⌕</button><button class="account-avatar" id="accountMenuButton" type="button" aria-label="Abrir conta e notificações"><span id="accountAvatarText">D</span><i id="updateDot" hidden></i></button></div></div>
 <button class="back-catalog" id="backCatalogBtn" type="button">‹ VOLTAR AO CATÁLOGO</button>
 <div id="customSeekBar" role="slider" aria-label="Progresso do vídeo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="seek-time-row"><span id="seekCurrentTime">00:00</span><span id="seekTotalTime">00:00</span></div><div class="seek-track"><div class="seek-fill"></div><div class="seek-thumb"></div></div></div>
 
@@ -737,7 +737,6 @@ function renderCatalog(){
  catalogCardNodes.clear();
  catalogGrid.replaceChildren();
  if(!catalogRenderItems.length){catalogGrid.innerHTML='<div class="catalog-empty">Não foi possível carregar os doramas agora. Toque em Atualizar catálogo para tentar novamente.</div>';return;}
- // O botão de pagamento/doação permanece fora do grid e visível desde a abertura.
  const firstEnd=Math.min(CATALOG_GRID_BATCH_SIZE,catalogRenderItems.length);
  const fragment=document.createDocumentFragment();
  for(;catalogRenderIndex<firstEnd;catalogRenderIndex++)fragment.appendChild(buildCatalogCard(catalogRenderItems[catalogRenderIndex],catalogRenderIndex));
@@ -2055,37 +2054,6 @@ window.addEventListener('pagehide',()=>{
 </script>
 <script src="./access.js"></script>
 <script src="./social.js"></script>
-<script>
-(() => {
- const button = document.getElementById('pixDonateButton');
- if (!button) return;
- const pixCode = '00020126330014br.gov.bcb.pix01110804216150652040000530398654045.005802BR5925ROBERT SATURNINO DE CARVA6009Sao Paulo62290525REC6B01EC29E0A5F84122310663043889';
- button.addEventListener('click', async () => {
-  try {
-   if (navigator.clipboard && navigator.clipboard.writeText) {
-    await navigator.clipboard.writeText(pixCode);
-   } else {
-    const field = document.createElement('textarea');
-    field.value = pixCode;
-    field.setAttribute('readonly', '');
-    field.style.position = 'fixed';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    const copied = document.execCommand('copy');
-    field.remove();
-    if (!copied) throw new Error('Não foi possível copiar');
-   }
-   const original = button.textContent;
-   button.textContent = 'PIX COPIADO!';
-   window.setTimeout(() => { button.textContent = original; }, 2200);
-   window.alert('Código PIX de R$ 5,00 copiado! Abra seu banco, escolha Pix Copia e Cola e cole o código.');
-  } catch (error) {
-   window.prompt('Copie o código PIX de R$ 5,00:', pixCode);
-  }
- });
-})();
-</script>
 
 </body>
 </html>
