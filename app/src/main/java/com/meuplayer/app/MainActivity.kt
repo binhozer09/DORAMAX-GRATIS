@@ -1061,6 +1061,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // Resolve solicitações pendentes quando o pré-carregador informa falha/esgotamento.
+    // Nunca libera o vídeo sem a confirmação real da recompensa.
+    private fun resolvePendingRewardedIfUnavailable(unitId: String, message: String) {
+        rewardedPreloadHandler.post {
+            val pending = pendingRewardVideoId ?: return@post
+            if (rewardedAdShowing || isFinishing || isDestroyed) return@post
+            val available = runCatching {
+                RewardedAdPreloader.isAdAvailable(unitId)
+            }.getOrDefault(false)
+            if (available) {
+                showRewardedVideo(pending)
+            } else {
+                pendingRewardVideoId = null
+                notifyRewardedResult(pending, false, message, true)
+            }
+        }
+    }
+
     // O SDK mantém anúncios premiados pré-carregados em memória, renova os expirados
     // e tenta novamente solicitações sem preenchimento, sem gravar vídeos de anúncios em disco.
     private fun startRewardedAdPreloading() {
@@ -1072,10 +1090,18 @@ class MainActivity : AppCompatActivity() {
             val callback = object : PreloadCallback {
                 override fun onAdFailedToPreload(preloadId: String, adError: LoadAdError) {
                     Log.w(TAG, "Rewarded preload failed: ${adError.code} ${adError.message}")
+                    resolvePendingRewardedIfUnavailable(
+                        unitId,
+                        "Nenhum anúncio disponível neste momento. Aguarde alguns instantes e tente novamente."
+                    )
                 }
 
                 override fun onAdsExhausted(preloadId: String) {
                     Log.w(TAG, "Rewarded preload cache exhausted; SDK will manage retries")
+                    resolvePendingRewardedIfUnavailable(
+                        unitId,
+                        "Nenhum anúncio disponível neste momento. Aguarde alguns instantes e tente novamente."
+                    )
                 }
 
                 override fun onAdPreloaded(preloadId: String, responseInfo: ResponseInfo) {
