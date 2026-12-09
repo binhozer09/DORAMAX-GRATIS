@@ -1370,15 +1370,20 @@ function ensurePlayer(frame){
      // Registra a instância recebida no próprio evento para não descartar o onReady.
      if(!players.has(frame))players.set(frame,event.target);
      if(players.get(frame)!==event.target)return;
+     const isRewardPreload=frame.dataset.doramaxRewardPreload==='1';
      frame.dataset.doramaxPlayerReady='1';
-     if(frame.dataset.doramaxRewardPreload==='1'){
+     if(isRewardPreload){
       delete frame.dataset.doramaxRewardPreload;
       const preloadId=videoId(frame);
       try{
+       const saved=history.find(item=>item.id===preloadId);
+       const pending=pendingSeek.get(preloadId);
+       const resumeAt=Number.isFinite(pending)?pending:(saved?Number(saved.seconds):0);
+       if(resumeAt>0)pendingSeek.set(preloadId,resumeAt);
        if(preloadId&&typeof event.target.cueVideoById==='function'){
-        event.target.cueVideoById({videoId:preloadId,suggestedQuality:'large'});
+        event.target.cueVideoById({videoId:preloadId,startSeconds:Math.max(0,resumeAt||0),suggestedQuality:'large'});
         event.target.pauseVideo();
-        doramaxLog('youtube_reward_video_cued',{videoId:preloadId});
+        doramaxLog('youtube_reward_video_cued',{videoId:preloadId,resumeAt:Math.max(0,resumeAt||0)});
        }
       }catch(error){doramaxLog('youtube_reward_video_cue_error',{videoId:preloadId||null,message:String(error)});}
      }
@@ -1391,7 +1396,7 @@ function ensurePlayer(frame){
      const isActiveCard=!!card&&card===activeFrame?.closest('.video');
      const tapAt=Number(frame.dataset.doramaxTapAt)||0;
      doramaxLog('youtube_player_ready',{videoId:videoId(frame)||null,isActiveCard,iframeConnected:frame.isConnected,tapToReadyMs:tapAt?Math.max(0,Date.now()-tapAt):null,iframeSrc:frame.getAttribute('src')||'',...doramaxCurrentState()});
-     if(card&&activeFrame===frame&&(isActiveCard||(card.getBoundingClientRect().top<innerHeight*0.65&&card.getBoundingClientRect().bottom>innerHeight*0.35))){
+     if(!isRewardPreload&&card&&activeFrame===frame&&(isActiveCard||(card.getBoundingClientRect().top<innerHeight*0.65&&card.getBoundingClientRect().bottom>innerHeight*0.35))){
       doramaxWatchStartTimeout(frame);
       try{event.target.playVideo();}catch(error){doramaxLog('youtube_play_on_ready_error',{message:String(error)});}
      }else{
@@ -1522,10 +1527,14 @@ window.doramaxPrepareRewardVideo=function(card){
   const id=videoId(frame);
   try{
    if(id&&typeof player.cueVideoById==='function'){
-    player.cueVideoById({videoId:id,suggestedQuality:'large'});
+    const saved=history.find(item=>item.id===id);
+    const pending=pendingSeek.get(id);
+    const resumeAt=Number.isFinite(pending)?pending:(saved?Number(saved.seconds):0);
+    if(resumeAt>0)pendingSeek.set(id,resumeAt);
+    player.cueVideoById({videoId:id,startSeconds:Math.max(0,resumeAt||0),suggestedQuality:'large'});
     player.pauseVideo();
     delete frame.dataset.doramaxRewardPreload;
-    doramaxLog('youtube_reward_video_cued',{videoId:id});
+    doramaxLog('youtube_reward_video_cued',{videoId:id,resumeAt:Math.max(0,resumeAt||0)});
    }
   }catch(error){doramaxLog('youtube_reward_video_cue_error',{videoId:id||null,message:String(error)});}
  }
