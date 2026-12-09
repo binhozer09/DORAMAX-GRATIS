@@ -326,6 +326,11 @@
       const retryAttempt = isNoFillRetry ? (rewardedNoFillRetryCounts.get(id) || 0) + 1 : null;
       rewardedNoFillRetryAllowedIds.delete(id);
       rewardedPendingRetryAttempts.set(id, retryAttempt);
+      // Prepara o player em silêncio enquanto o anúncio premiado é exibido.
+      // A reprodução continua bloqueada até a confirmação da recompensa pelo Android.
+      if (typeof window.doramaxPrepareRewardVideo === "function") {
+        window.doramaxPrepareRewardVideo(card);
+      }
       rewardedPendingVideoIds.add(id);
       button.disabled = true;
       button.textContent = "CARREGANDO ANÚNCIO...";
