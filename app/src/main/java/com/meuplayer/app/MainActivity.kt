@@ -202,14 +202,14 @@ class MainActivity : AppCompatActivity() {
             if (!safeId.matches(Regex("^[A-Za-z0-9_-]{11}$"))) return false
             val safeTitle = title.trim().take(180).ifBlank { "Dorama completo" }
             val watchUrl = "https://www.youtube.com/watch?v=$safeId"
-            val downloadUrl = "https://doramax-gratis-site.vercel.app/"
+            val downloadUrl = "https://iu-play-site-binhozer09-2720.vercel.app/"
             val deepLink = "intent://video/$safeId#Intent;scheme=doramax;package=com.meuplayer.app;S.browser_fallback_url=https%3A%2F%2Fdoramax-gratis-site.vercel.app%2F;end"
-            val shareText = "$safeTitle\n\nAssista no DORAMAX GRÁTIS: $deepLink\nSe preferir, assista no YouTube: $watchUrl\nBaixe o aplicativo: $downloadUrl"
+            val shareText = "$safeTitle\n\nAssista no IU PLAY: $deepLink\nSe preferir, assista no YouTube: $watchUrl\nBaixe o aplicativo: $downloadUrl"
             return try {
                 runOnUiThread {
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "DORAMAX GRÁTIS - $safeTitle")
+                        putExtra(Intent.EXTRA_SUBJECT, "IU PLAY - $safeTitle")
                         putExtra(Intent.EXTRA_TEXT, shareText)
                     }
                     startActivity(Intent.createChooser(sendIntent, "Compartilhar dorama"))
@@ -623,11 +623,11 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 7401
         private const val TAG = "DORAMAX_ADS"
-        // DORAMAX GRÁTIS production AdMob App ID.
+        // IU PLAY production AdMob App ID.
         private const val ADMOB_APP_ID = "ca-app-pub-2488297391470541~6107052736"
-        // DORAMAX GRÁTIS catalog banner ad unit (kept unchanged).
+        // IU PLAY catalog banner ad unit (kept unchanged).
         private const val BANNER_AD_UNIT_ID = "ca-app-pub-2488297391470541/6110171134"
-        // DORAMAX GRÁTIS native video ad unit used only over the player.
+        // IU PLAY native video ad unit used only over the player.
         private const val PLAYER_VIDEO_AD_UNIT_ID = "ca-app-pub-2488297391470541/8547706179"
         // One production interstitial shown at most once per app process launch.
         private const val INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-2488297391470541/7114056223"
