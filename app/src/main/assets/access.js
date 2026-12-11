@@ -280,6 +280,8 @@
   // Ao encerrar o processo e abrir novamente, os conjuntos começam vazios.
   const rewardedUnlockedVideoIds = new Set();
   const rewardedPendingVideoIds = new Set();
+  const rewardedNoAdAttempts = new Map();
+  const MAX_NO_AD_ATTEMPTS = 10;
 
   function getRewardedVideoId(card) {
     const frame = card && card.querySelector("iframe");
@@ -359,6 +361,7 @@
   window.doramaxResetRewardSession = function () {
     rewardedUnlockedVideoIds.clear();
     rewardedPendingVideoIds.clear();
+    rewardedNoAdAttempts.clear();
     updateGate();
   };
 
@@ -369,6 +372,7 @@
     const card = cards.find(item => getRewardedVideoId(item) === id) ||
       [...document.querySelectorAll("#feed .video")].find(item => getRewardedVideoId(item) === id);
     if (earned === true) {
+      rewardedNoAdAttempts.delete(id);
       rewardedUnlockedVideoIds.add(id);
       updateGate();
       if (card && typeof window.doramaxPlayUnlockedCard === "function") {
@@ -381,14 +385,26 @@
     const button = cover?.querySelector(".dm-cover-button");
     const description = cover?.querySelector(".dm-cover-description");
 
-    // Falta de anúncio nunca libera o vídeo: somente a recompensa confirmada pode desbloquear.
+    // Cada resposta imediata de "sem anúncio" conta como uma tentativa.
+    // Na décima tentativa sem preenchimento, libera somente este vídeo nesta sessão.
     if (noAdAvailable === true) {
+      const attempts = (rewardedNoAdAttempts.get(id) || 0) + 1;
+      rewardedNoAdAttempts.set(id, attempts);
+      if (attempts >= MAX_NO_AD_ATTEMPTS) {
+        rewardedUnlockedVideoIds.add(id);
+        rewardedPendingVideoIds.delete(id);
+        updateGate();
+        if (card && typeof window.doramaxPlayUnlockedCard === "function") {
+          window.doramaxPlayUnlockedCard(card);
+        }
+        return;
+      }
       if (button) {
         button.disabled = false;
         button.textContent = "TENTAR NOVAMENTE";
       }
       if (description) {
-        description.textContent = "Nenhum anúncio disponível neste momento. Tente novamente em alguns instantes.";
+        description.textContent = "Nenhum anúncio disponível. Tentativa " + attempts + " de " + MAX_NO_AD_ATTEMPTS + ". Toque para tentar novamente.";
       }
       return;
     }
