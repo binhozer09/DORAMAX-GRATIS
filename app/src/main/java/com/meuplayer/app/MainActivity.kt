@@ -1160,9 +1160,15 @@ class MainActivity : AppCompatActivity() {
             null
         }
         if (ad == null) {
-            Log.i(TAG, "No rewarded ad ready yet; waiting up to 8 seconds before restoring retry button")
-            scheduleRewardedPendingTimeout(videoId, unitId)
+            Log.i(TAG, "No rewarded ad ready; returning retry button immediately")
+            pendingRewardVideoId = null
             startRewardedAdPreloading()
+            notifyRewardedResult(
+                videoId,
+                false,
+                "Nenhum anúncio disponível. Toque em TENTAR NOVAMENTE.",
+                true
+            )
             return
         }
         cancelRewardedPendingTimeout()
