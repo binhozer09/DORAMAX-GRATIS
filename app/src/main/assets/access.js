@@ -393,15 +393,6 @@
       return;
     }
     if (button) {
-        button.disabled = false;
-        button.textContent = "TENTAR NOVAMENTE";
-      }
-      if (description) {
-        description.textContent = "Nenhum anúncio disponível. Tentativa " + attempts + " de " + MAX_NO_AD_ATTEMPTS + ". Toque em TENTAR NOVAMENTE; se não houver anúncio após 10 tentativas, este vídeo será liberado nesta sessão.";
-      }
-      return;
-    }
-    if (button) {
       button.disabled = false;
       button.textContent = "TENTAR NOVAMENTE";
     }
