@@ -280,8 +280,6 @@
   // Ao encerrar o processo e abrir novamente, os conjuntos começam vazios.
   const rewardedUnlockedVideoIds = new Set();
   const rewardedPendingVideoIds = new Set();
-  const rewardedNoAdAttempts = new Map();
-  const MAX_NO_AD_ATTEMPTS = 10;
 
   function getRewardedVideoId(card) {
     const frame = card && card.querySelector("iframe");
@@ -361,7 +359,6 @@
   window.doramaxResetRewardSession = function () {
     rewardedUnlockedVideoIds.clear();
     rewardedPendingVideoIds.clear();
-    rewardedNoAdAttempts.clear();
     updateGate();
   };
 
@@ -384,21 +381,18 @@
     const button = cover?.querySelector(".dm-cover-button");
     const description = cover?.querySelector(".dm-cover-description");
 
-    // Se o AdMob ficar sem anúncios, permite até 10 novas tentativas. Na décima
-    // falha por indisponibilidade, libera este vídeo somente durante a sessão,
-    // para evitar que a falta de anúncios impeça a pessoa de continuar no app.
+    // Falta de anúncio nunca libera o vídeo: somente a recompensa confirmada pode desbloquear.
     if (noAdAvailable === true) {
-      const attempts = (rewardedNoAdAttempts.get(id) || 0) + 1;
-      rewardedNoAdAttempts.set(id, attempts);
-      if (attempts >= MAX_NO_AD_ATTEMPTS) {
-        rewardedUnlockedVideoIds.add(id);
-        updateGate();
-        if (card && typeof window.doramaxPlayUnlockedCard === "function") {
-          window.doramaxPlayUnlockedCard(card);
-        }
-        return;
-      }
       if (button) {
+        button.disabled = false;
+        button.textContent = "TENTAR NOVAMENTE";
+      }
+      if (description) {
+        description.textContent = "Nenhum anúncio disponível neste momento. Tente novamente em alguns instantes.";
+      }
+      return;
+    }
+    if (button) {
         button.disabled = false;
         button.textContent = "TENTAR NOVAMENTE";
       }
