@@ -84,3 +84,5 @@ dependencies {
 // Rebuild: correct updater manifest source priority (Raw GitHub before jsDelivr).
 
 // Solicitação de recompilação manual: 2026-12-08.
+
+// Solicitação de republicação para sincronizar o atualizador Android, 2026-12-11.
