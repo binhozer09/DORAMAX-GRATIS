@@ -70,6 +70,7 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var adsInitialized = false
     private var rewardedPreloadStarted = false
     private val rewardedPreloadHandler = Handler(Looper.getMainLooper())
+    private var rewardedPendingTimeoutRunnable: Runnable? = null
     private var pendingRewardVideoId: String? = null
     // Impede que callbacks repetidos do pré-carregador exibam mais de um anúncio para a mesma solicitação.
     private var rewardedAdShowing = false
@@ -1061,10 +1062,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun cancelRewardedPendingTimeout() {
+        rewardedPendingTimeoutRunnable?.let { rewardedPreloadHandler.removeCallbacks(it) }
+        rewardedPendingTimeoutRunnable = null
+    }
+
+    private fun scheduleRewardedPendingTimeout(videoId: String, unitId: String) {
+        cancelRewardedPendingTimeout()
+        val timeout = Runnable {
+            if (pendingRewardVideoId == videoId && !rewardedAdShowing) {
+                Log.w(TAG, "Rewarded ad preload timed out for video $videoId; returning retry state")
+                resolvePendingRewardedIfUnavailable(
+                    unitId,
+                    "O anúncio está demorando para carregar. Toque em TENTAR NOVAMENTE em alguns instantes."
+                )
+            }
+        }
+        rewardedPendingTimeoutRunnable = timeout
+        rewardedPreloadHandler.postDelayed(timeout, 8_000L)
+    }
+
     // Resolve solicitações pendentes quando o pré-carregador informa falha/esgotamento.
     // Nunca libera o vídeo sem a confirmação real da recompensa.
     private fun resolvePendingRewardedIfUnavailable(unitId: String, message: String) {
         rewardedPreloadHandler.post {
+            cancelRewardedPendingTimeout()
             val pending = pendingRewardVideoId ?: return@post
             if (rewardedAdShowing || isFinishing || isDestroyed) return@post
             val available = runCatching {
@@ -1106,6 +1128,7 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onAdPreloaded(preloadId: String, responseInfo: ResponseInfo) {
                     Log.i(TAG, "Rewarded ad available in preload cache")
+                    cancelRewardedPendingTimeout()
                     // Poll fora do callback, conforme a orientação do GMA Next-Gen SDK.
                     rewardedPreloadHandler.post {
                         val pending = pendingRewardVideoId
@@ -1137,10 +1160,12 @@ class MainActivity : AppCompatActivity() {
             null
         }
         if (ad == null) {
-            Log.i(TAG, "No rewarded ad ready yet; keeping request pending until preload completes")
+            Log.i(TAG, "No rewarded ad ready yet; waiting up to 8 seconds before restoring retry button")
+            scheduleRewardedPendingTimeout(videoId, unitId)
             startRewardedAdPreloading()
             return
         }
+        cancelRewardedPendingTimeout()
         // Trava antes de configurar/exibir. Callbacks repetidos de pré-carga não podem
         // consumir outro anúncio enquanto este estiver carregando ou em tela cheia.
         rewardedAdShowing = true
